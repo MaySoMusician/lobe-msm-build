@@ -15,6 +15,10 @@ vi.mock('react-rnd', () => ({
   Rnd: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));
 
+vi.mock('@/business/client/hooks/useBusinessModelListGuard', () => ({
+  useBusinessModelListGuard: () => ({}),
+}));
+
 vi.mock('@/business/client/hooks/useBusinessModelPricing', () => ({
   useBusinessModelPricingPrefetch: vi.fn(),
 }));
@@ -39,17 +43,6 @@ vi.mock('../hooks/usePanelSize', () => ({
     panelHeight: 460,
     panelWidth: 460,
   }),
-}));
-
-vi.mock('../hooks/usePanelState', () => ({
-  usePanelState: () => ({
-    groupMode: 'byModel',
-    handleGroupModeChange: vi.fn(),
-  }),
-}));
-
-vi.mock('./Toolbar', () => ({
-  Toolbar: () => <div data-testid="toolbar" />,
 }));
 
 vi.mock('./List', () => ({

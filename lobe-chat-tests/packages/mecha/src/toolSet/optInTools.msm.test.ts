@@ -48,7 +48,7 @@ describe('msm initialToolSelection', () => {
     expect(selection.toolIds).toContain(MemoryManifest.identifier);
   });
 
-  it('defers them (all but web browsing) once the agent turned the activator on', () => {
+  it('defers them (all but the core capabilities) once the agent turned the activator on', () => {
     const selection = initialToolSelection(
       [LobeActivatorIdentifier, WebBrowsingManifest.identifier, MemoryManifest.identifier],
       agentMode,

@@ -79,4 +79,28 @@ describe('msm MessagesEngine additives', () => {
     expect(content).not.toContain('2024');
     expect(content).not.toContain('Current date:');
   });
+
+  it('does not replay runtime configuration (environment, device, reply language) as a message', async () => {
+    const result = await new MessagesEngine(
+      createParams({
+        contextReplay: {
+          invocationId: 'msm-invocation',
+          runtimeContext: {
+            deviceId: 'msm-device-1',
+            environment: 'local',
+            replyLanguage: 'ja-JP',
+          },
+        },
+      }),
+    ).process();
+    const serialized = JSON.stringify(result.messages);
+
+    expect(result.messages.filter((m) => m.role === 'user')).toHaveLength(1);
+    expect(serialized).not.toContain('runtime_configuration');
+    expect(serialized).not.toContain('runtime_context');
+    expect(serialized).not.toContain('replyLanguage');
+    expect(serialized).not.toContain('ja-JP');
+    expect(serialized).not.toContain('msm-device-1');
+    expect(JSON.stringify(result.metadata?.contextReplaySnapshot ?? {})).not.toContain('ja-JP');
+  });
 });

@@ -109,30 +109,30 @@
   },
   {
     "name": "@vercel/functions",
-    "version": "3.11.3",
-    "publishedAt": "2026-11-13T23:55:21.128Z",
-    "integrity": "sha512-WOOYeJXbA1CeqQzCu9JLCJQnNdisrGpNgS3K5qSTyMPsXlfs4y47S3EiRCyDPYw6vajPoqQffbFI05zgjYIJcQ==",
+    "version": "3.12.0",
+    "publishedAt": "2026-11-27T19:05:37.582Z",
+    "integrity": "sha512-nblcv/WNBBgiqPbD0bYywmPsQ8gYzfqDmuWFHnGSoD1kkO29C6AfTyQ5ZBpv0mpeaw9XK5dkfMvWAyw8TBogyA==",
     "tarballHost": "registry.npmjs.org",
-    "reason": "Checked 2026-11-23, high-risk trust downgrade required by ^3.9.2 on release 20261118. Same Vercel publishers as 3.11.1 (GitHub Actions trusted publisher, no provenance).",
-    "expiresOn": "2027-02-23"
+    "reason": "Checked 2026-12-06, high-risk trust downgrade required by ^3.9.2 on release 20261203. Same Vercel publishers as 3.11.3 (GitHub Actions trusted publisher, oidcConfigId 6c77ac7d, no provenance).",
+    "expiresOn": "2027-03-06"
   },
   {
     "name": "@vercel/oidc",
-    "version": "4.0.9",
-    "publishedAt": "2026-11-12T15:58:49.209Z",
-    "integrity": "sha512-LBNEPlKHv3ZAhOX2Dcj1hrxdmqYrdzxukGltouKbyjU8IeJvAFSuOHn5X0ZWg0qG2huANcgrHAb03giWeUyubQ==",
+    "version": "5.0.0",
+    "publishedAt": "2026-11-25T20:49:07.438Z",
+    "integrity": "sha512-lDKpcgVemApinr+DfFd3LYUac9yarx+Q/I0yJpdSfTdYQMK/Qso7BBYIc1YIgo6czRnpBi3hZTGBrmOrm/A+Xg==",
     "tarballHost": "registry.npmjs.org",
-    "reason": "Checked 2026-11-23, high-risk trust downgrade required by @vercel/functions@3.11.3 on release 20261118. Same Vercel publishers as 4.0.8 (GitHub Actions trusted publisher, no provenance).",
-    "expiresOn": "2027-02-23"
+    "reason": "Checked 2026-12-06, high-risk trust downgrade required by @vercel/functions@3.12.0 on release 20261203. Same Vercel publishers as 4.0.9 (GitHub Actions trusted publisher, oidcConfigId fe405ed9, no provenance).",
+    "expiresOn": "2027-03-06"
   },
   {
     "name": "tsrs",
-    "version": "0.20.1-ts7.1.0-beta",
-    "publishedAt": "2026-10-28T07:47:01.545Z",
-    "integrity": "sha512-9BiTYTorhgJTEjlJmU0yy14wx2kJBbPIE5aSQjZ3G1cDKZFWRRThAASNlwt870EN1oiuiibxdjxxoIW3jBRDBg==",
+    "version": "7.1.0-beta.tsrs6",
+    "publishedAt": "2026-11-29T01:12:08.238Z",
+    "integrity": "sha512-In0vDGTLuIoGkW+yN8cwvyxJq04TEgrPJqA5I4l8Y4RBzDuORr1own/9Dj6jfXQRnKYixvZJN0ylUgSbY905bA==",
     "tarballHost": "registry.npmjs.org",
-    "reason": "Checked 2026-11-03, high-risk trust downgrade required by v2.3.1 devDependencies. Ranked below the manual 0.0.0-bootstrap.0 by the sole maintainer; 0.12+ are OIDC trusted publishing with SLSA provenance from oxc-project/tsrs release.yml.",
-    "expiresOn": "2027-02-03"
+    "reason": "Checked 2026-12-06, high-risk trust downgrade required by release 20261203 devDependencies (root and apps/desktop pin 7.1.0-beta.tsrs6). Ranked below the manual 0.0.0-bootstrap.0 by the sole maintainer; same OIDC trusted publisher (oidcConfigId 5ef4a9f1) with SLSA provenance as the previously excepted 0.20.1-ts7.1.0-beta.",
+    "expiresOn": "2027-03-06"
   },
   {
     "name": "open-bot-avatar",
