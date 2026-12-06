@@ -63,8 +63,9 @@ Repos and paths (all relative to this repo's root; run commands from there):
 - Do trial runs only in scratch clones made with `git clone --reference ../<repo> <upstream url>`.
   - Inside those throwaway clones only, `git -c user.name=x -c user.email=x@x am …` is fine.
 - Use the Node binary required by the user's Node runtime rule for every Node command (`node` below), never the agent's bundled runtime. Before editing any `package.json`, lockfile, or `engines.node`, run the version checks that rule asks for.
-- If a commit hook needs a tool that isn't installed (e.g. lobe-ui's `tsrs`), use `HUSKY=0` and say so in the report. Make sure the full build still passes afterwards.
-- Run long jobs (installs, builds, tsc, Docker) in the background and wait for their completion notice. Don't poll.
+- If a commit hook needs a tool that isn't installed, use `HUSKY=0` and say so in the report. Make sure the full build still passes afterwards.
+  - Read the hook first to see what it runs: lobe-ui `.husky/pre-commit`, lobe-chat `.githooks/pre-commit`.
+- Run long jobs (installs, builds, type checks, Docker) in the background and wait for their completion notice. Don't poll.
 
 ## 4. Survey before changing anything
 
@@ -153,6 +154,8 @@ Do **not** touch `lobe-ui.patch` or `lobe-chat.patch` yet. They are regenerated 
 
 Details are in `DEVELOPMENT.md` and `.github/workflows/build.yml`. The audited registry is `https://npm.flatt.tech/`.
 
+For upstream checks (type check, lint, tests), run the script the target defines in its `package.json`. Read that script and the target's `AGENTS.md` first. Don't call a compiler or linter binary directly: upstream switches these tools.
+
 CI consumes patch files, so verify **candidate** patches written to the scratchpad, never the repo's patch files:
 
 1. **Candidate patches and plain `git am`:**
@@ -168,11 +171,13 @@ CI consumes patch files, so verify **candidate** patches written to the scratchp
    - Wire `@lobehub/ui` to `file:<tgz>` in `package.json` `dependencies` and the `pnpm-workspace.yaml` `overrides`. Use the same script as the "Apply lobe-chat patch and wire patched @lobehub/ui" step.
    - Set the audited registry and run `pnpm install`. Grep the log for `was published at` (age gate) and trust-downgrade errors.
    - It's fine to experiment with exceptions in the scratch tree to find the full set `pnpm install` demands.
-   - Type check: `NODE_OPTIONS=--max-old-space-size=12288 pnpm exec tsc --noEmit -p tsconfig.type-check.json`.
-     - Not `-p tsconfig.json`: an error in its project setup can make tsc skip type checking entirely.
-     - Only errors that an unpatched checkout of the target doesn't also report count as failures.
+   - Type check: run the target's own `type-check` script, `pnpm run type-check`.
+     - As of this writing it runs `tsrs` over `tsconfig.type-check.json`. Upstream has changed this tool before (tsc → tsgo → tsrs), so read the script instead of assuming.
+     - Don't substitute another checker or project file (e.g. `tsc -p tsconfig.json`). A different compiler or an error in a project's setup can skip type checking entirely or report different errors. If the script's tool can't run here, stop and report it.
+     - Raise the heap with `NODE_OPTIONS=--max-old-space-size=…` only if a Node-based checker runs out of memory.
+     - Only errors that an unpatched checkout of the target doesn't also report count as failures. Get that baseline by running the same script on an unpatched checkout.
 4. **MSM Vitest:** `LOBE_CHAT_DIR=<scratch> ./scripts/apply-lobe-chat-msm-tests.sh && node scripts/run-lobe-chat-msm-tests.mjs`.
-   - If `bunx` is missing, put a shim on `PATH` from the scratchpad (`#!/bin/sh` + `exec pnpm exec "$@"`), or ask before installing bun 1.4.2 (the CI version).
+   - If `bunx` is missing, put a shim on `PATH` from the scratchpad (`#!/bin/sh` + `exec pnpm exec "$@"`), or ask before installing the `bun-version` pinned in `.github/workflows/build.yml`.
 5. **Behavior suite (Docker, heavy, run in the background):** `LOBE_UI_TARBALL=$PWD/.artifacts/lobehub-ui.tgz LOBE_CHAT_DIR=<scratch> AUDITED_NPM_REGISTRY=https://npm.flatt.tech/ node scripts/run-lobe-chat-behavior-tests.mjs`.
    - Set `MSM_INSTALL_BROWSER=1` on the first run.
    - Confirm that new or changed tests actually ran and weren't among the skips.
