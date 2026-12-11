@@ -39,7 +39,7 @@ describe('msm resolveAgentConfig opt-in tools in Agent mode', () => {
             { builtinOverride: true, identifier: 'lobe-activator', mode: 'auto' },
             { identifier: 'my-connector', mode: 'auto' },
             'legacy-pinned-plugin',
-            { identifier: 'lobe-skills', mode: 'disabled' },
+            { identifier: 'builtin-skills', mode: 'disabled' },
           ],
           provider: 'openai',
           systemRole: '',
@@ -51,7 +51,24 @@ describe('msm resolveAgentConfig opt-in tools in Agent mode', () => {
     expect(result.plugins).toEqual(
       expect.arrayContaining(['lobe-activator', 'my-connector', 'legacy-pinned-plugin']),
     );
-    expect(result.plugins).not.toContain('lobe-skills');
+    expect(result.plugins).not.toContain('builtin-skills');
+  });
+
+  it('keeps an explicit Skills opt-in saved under its pre-rename id', () => {
+    const result = resolveAgentConfig(
+      { agentId: 'test-agent' },
+      snapshot({
+        agentConfig: {
+          model: 'gpt-5',
+          plugins: [{ builtinOverride: true, identifier: 'lobe-skills', mode: 'auto' }],
+          provider: 'openai',
+          systemRole: '',
+        } as never,
+        chatConfig: agentMode,
+      }),
+    );
+
+    expect(result.plugins).toContain('builtin-skills');
   });
 
   it('loads nothing the agent has not turned on', () => {

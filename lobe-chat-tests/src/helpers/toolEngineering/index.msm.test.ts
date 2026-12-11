@@ -189,6 +189,7 @@ describe('msm createAgentToolsEngine Agent mode opt-in', () => {
 
     expect(result.enabledToolIds).toContain('lobe-image-generation');
     expect(result.enabledToolIds).not.toContain('lobe-activator');
+    expect(result.enabledToolIds).not.toContain('builtin-skills');
     expect(result.enabledToolIds).not.toContain('lobe-skills');
   });
 

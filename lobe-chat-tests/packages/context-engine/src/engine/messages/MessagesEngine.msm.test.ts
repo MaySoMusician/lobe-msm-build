@@ -103,4 +103,25 @@ describe('msm MessagesEngine additives', () => {
     expect(serialized).not.toContain('msm-device-1');
     expect(JSON.stringify(result.metadata?.contextReplaySnapshot ?? {})).not.toContain('ja-JP');
   });
+
+  it('does not tag a user message with the device it was sent from', async () => {
+    const result = await new MessagesEngine(
+      createParams({
+        messages: [
+          {
+            ...messages[0],
+            metadata: {
+              sourceDevice: { id: 'msm-source-device', name: 'MSM Mac', platform: 'darwin' },
+            },
+          } as UIChatMessage,
+        ],
+      }),
+    ).process();
+    const serialized = JSON.stringify(result.messages);
+
+    expect(serialized).toContain('Hello');
+    expect(serialized).not.toContain('sent_from_device');
+    expect(serialized).not.toContain('msm-source-device');
+    expect(serialized).not.toContain('MSM Mac');
+  });
 });

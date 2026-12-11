@@ -91,12 +91,12 @@
   },
   {
     "name": "@vercel/cli-exec",
-    "version": "1.0.1",
-    "publishedAt": "2026-08-03T22:24:21.265Z",
-    "integrity": "sha512-g9XerViJ/paZujufXYcu5XYI2vU2rtB4sgdpjUHde5RnOkdmpu0ngH46LCFGHoPXO/C+qDPSczIHIRN+8Q2YKQ==",
+    "version": "1.1.0",
+    "publishedAt": "2026-12-03T00:55:39.906Z",
+    "integrity": "sha512-g7i9LUiBddzrXTi26DzMMbqcFGsKT++2f4ju+JjCVdpMFzVQz/K2eoossmvq0Ca7KryE4hpHcSAE2vY8fWct5Q==",
     "tarballHost": "registry.npmjs.org",
-    "reason": "Checked 2026-09-24, required transitively by @vercel/functions",
-    "expiresOn": "2026-12-23"
+    "reason": "Checked 2026-12-11, high-risk trust downgrade required by @vercel/oidc@5.0.1 on release 20261211. Same Vercel publishers as 1.0.1 (GitHub Actions trusted publisher, oidcConfigId 1ab34e39, no provenance).",
+    "expiresOn": "2027-03-11"
   },
   {
     "name": "@vercel/cli-config",
@@ -109,21 +109,21 @@
   },
   {
     "name": "@vercel/functions",
-    "version": "3.12.0",
-    "publishedAt": "2026-11-27T19:05:37.582Z",
-    "integrity": "sha512-nblcv/WNBBgiqPbD0bYywmPsQ8gYzfqDmuWFHnGSoD1kkO29C6AfTyQ5ZBpv0mpeaw9XK5dkfMvWAyw8TBogyA==",
+    "version": "3.12.1",
+    "publishedAt": "2026-12-03T00:53:18.054Z",
+    "integrity": "sha512-SuKIj/2jfPFoIOBQVv0EWyVa8gZH2hkzypncDwT7hK9p7LoazDmMSVPtN2Kd5TUPBIT7L7Bz3KwfN0+B2ISJMg==",
     "tarballHost": "registry.npmjs.org",
-    "reason": "Checked 2026-12-06, high-risk trust downgrade required by ^3.9.2 on release 20261203. Same Vercel publishers as 3.11.3 (GitHub Actions trusted publisher, oidcConfigId 6c77ac7d, no provenance).",
-    "expiresOn": "2027-03-06"
+    "reason": "Checked 2026-12-11, high-risk trust downgrade required by ^3.9.2 on release 20261211. Same Vercel publishers as 3.12.0 (GitHub Actions trusted publisher, oidcConfigId 6c77ac7d, no provenance).",
+    "expiresOn": "2027-03-11"
   },
   {
     "name": "@vercel/oidc",
-    "version": "5.0.0",
-    "publishedAt": "2026-11-25T20:49:07.438Z",
-    "integrity": "sha512-lDKpcgVemApinr+DfFd3LYUac9yarx+Q/I0yJpdSfTdYQMK/Qso7BBYIc1YIgo6czRnpBi3hZTGBrmOrm/A+Xg==",
+    "version": "5.0.1",
+    "publishedAt": "2026-12-03T00:52:58.799Z",
+    "integrity": "sha512-AaJchX1vXUOJy8WsBFRqJ0nANcCzyPebYE5tu4Ld6WC0O4/bMQM9C5EmZrI0lrFXdcGcy2QyVmTma8GcncmTTw==",
     "tarballHost": "registry.npmjs.org",
-    "reason": "Checked 2026-12-06, high-risk trust downgrade required by @vercel/functions@3.12.0 on release 20261203. Same Vercel publishers as 4.0.9 (GitHub Actions trusted publisher, oidcConfigId fe405ed9, no provenance).",
-    "expiresOn": "2027-03-06"
+    "reason": "Checked 2026-12-11, high-risk trust downgrade required by @vercel/functions@3.12.1 on release 20261211. Same Vercel publishers as 5.0.0 (GitHub Actions trusted publisher, oidcConfigId fe405ed9, no provenance).",
+    "expiresOn": "2027-03-11"
   },
   {
     "name": "tsrs",

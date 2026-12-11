@@ -1,7 +1,7 @@
 /**
  * @vitest-environment happy-dom
  */
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +9,7 @@ const handlePanelWidthChange = vi.hoisted(() => vi.fn());
 
 vi.mock('@lobehub/ui', () => ({
   Flexbox: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  createStaticStyles: () => new Proxy({}, { get: (_t, prop) => String(prop) }),
 }));
 
 vi.mock('react-rnd', () => ({
@@ -61,5 +62,11 @@ describe('msm PanelContent phone width', () => {
     render(<PanelContent enabledList={[]} />);
 
     expect(handlePanelWidthChange).toHaveBeenCalledWith(325);
+  });
+
+  it('renders the host footer (reasoning effort and text verbosity) below the list', () => {
+    render(<PanelContent enabledList={[]} footer={<div data-testid="msm-footer" />} />);
+
+    expect(screen.getByTestId('msm-footer')).toBeTruthy();
   });
 });

@@ -54,6 +54,8 @@ test('Agent mode offers no tool the agent did not turn on', async ({ page }) => 
   const names = await sendAndCapture(page, 'MSM tools opt-in untouched');
 
   expect(offersTool(names, 'lobe-activator')).toBe(false);
+  // Skills is `builtin-skills` now; `lobe-skills` is only read from old saved configs.
+  expect(offersTool(names, 'builtin-skills')).toBe(false);
   expect(offersTool(names, 'lobe-skills')).toBe(false);
   expect(offersTool(names, 'lobe-calculator')).toBe(false);
 });
@@ -68,5 +70,7 @@ test('a builtin the agent turned on is offered directly, without an activator', 
 
   expect(offersTool(names, 'lobe-calculator')).toBe(true);
   expect(offersTool(names, 'lobe-activator')).toBe(false);
+  // Skills is `builtin-skills` now; `lobe-skills` is only read from old saved configs.
+  expect(offersTool(names, 'builtin-skills')).toBe(false);
   expect(offersTool(names, 'lobe-skills')).toBe(false);
 });

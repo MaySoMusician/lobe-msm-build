@@ -1,7 +1,7 @@
-From cf32dfcef4c8cdea95d0eeb53419f9b151ae090a Mon Sep 17 00:00:00 2001
+From 4fe3297609aac9dc1b7a7a8577f37754de17931f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:25:10 +0000
-Subject: [PATCH 01/22] 🔒️ build(docker): pin images and harden the image
+Subject: [PATCH 01/23] 🔒️ build(docker): pin images and harden the image
  install
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -26,7 +26,7 @@ index fc4c2e7966..020c7d1022 100644
  .next
  .git
 diff --git a/Dockerfile b/Dockerfile
-index 0ecae9e760..f043172253 100644
+index 387296cf38..80c4bd722d 100644
 --- a/Dockerfile
 +++ b/Dockerfile
 @@ -1,9 +1,13 @@
@@ -92,10 +92,10 @@ index 0ecae9e760..f043172253 100644
 2.39.5
 
 
-From e14aa62713da3de724634b9ee905c604007d1fd8 Mon Sep 17 00:00:00 2001
+From f812d6c9877e54937b99d9ce599fcd125785dd1c Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Sun, 6 Dec 2026 02:32:36 +0000
-Subject: [PATCH 02/22] 🔒️ build(deps): enforce mature trusted dependency
+Date: Fri, 11 Dec 2026 02:10:36 +0000
+Subject: [PATCH 02/23] 🔒️ build(deps): enforce mature trusted dependency
  resolution
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111,23 +111,22 @@ The @hono/node-server override is gone too: trustPolicy already refuses
 the untrusted releases it guarded against, and the MCP SDK ranges resolve
 to a trusted, mature release. Upstream's own excludes stay.
 
-Upstream pins oxlint 1.96.0 exactly, and it pins its 19 platform bindings
-exactly; all are younger than the gate, so they are excluded by exact
-version until they age (2026-12-07T12:57Z).
+Every exact pin upstream makes is older than the gate, so no temporary
+age excludes are needed.
 
 Trust exceptions follow what resolves now: tsrs 7.1.0-beta.tsrs6,
-@vercel/functions 3.12.0 and its exact @vercel/oidc 5.0.0 come from the
-same trusted publishers as the versions excepted before, still ranked
-below older manual or provenance-less releases. @pierre/theme@2.1.0 still
-needs the trust exception 2.0.0 had: same publisher, still without
-provenance.
+@vercel/functions 3.12.1, its exact @vercel/oidc 5.0.1 and that one's
+exact @vercel/cli-exec 1.1.0 come from the same trusted publishers as the
+versions excepted before, still ranked below older manual or
+provenance-less releases. @pierre/theme@2.1.0 still needs the trust
+exception 2.0.0 had: same publisher, still without provenance.
 
 Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
 ---
- apps/cli/pnpm-workspace.yaml     | 23 ++++++++++++++++
- apps/desktop/pnpm-workspace.yaml | 23 ++++++++++++++++
- pnpm-workspace.yaml              | 47 +++++++++++++++++++++++++++++++-
- 3 files changed, 92 insertions(+), 1 deletion(-)
+ apps/cli/pnpm-workspace.yaml     | 23 +++++++++++++++++++++++
+ apps/desktop/pnpm-workspace.yaml | 23 +++++++++++++++++++++++
+ pnpm-workspace.yaml              | 25 ++++++++++++++++++++++++-
+ 3 files changed, 70 insertions(+), 1 deletion(-)
 
 diff --git a/apps/cli/pnpm-workspace.yaml b/apps/cli/pnpm-workspace.yaml
 index 043a7f7af3..ac6356653c 100644
@@ -192,7 +191,7 @@ index 2dd41347fd..f4208f649b 100644
 +blockExoticSubdeps: true
 +strictDepBuilds: true
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index ecb71ca7d0..87d5c9eb39 100644
+index 3da461e59d..8b7041ad6d 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
 @@ -42,7 +42,6 @@ minimumReleaseAgeExclude:
@@ -203,36 +202,7 @@ index ecb71ca7d0..87d5c9eb39 100644
    - '@better-auth/core@1.7.16'
    - '@better-auth/drizzle-adapter@1.7.16'
    - '@better-auth/expo@1.7.16'
-@@ -54,6 +53,28 @@ minimumReleaseAgeExclude:
-   - '@better-auth/telemetry@1.7.16'
-   - better-auth@1.7.16
-   - better-call@1.4.5
-+  # Upstream pins oxlint 1.96.0 exactly, and it pins its 19 platform bindings
-+  # exactly. Published 2026-11-30; drop once they age (all by 2026-12-07T12:57Z).
-+  - oxlint@1.96.0
-+  - '@oxlint/binding-android-arm-eabi@1.96.0'
-+  - '@oxlint/binding-android-arm64@1.96.0'
-+  - '@oxlint/binding-darwin-arm64@1.96.0'
-+  - '@oxlint/binding-darwin-x64@1.96.0'
-+  - '@oxlint/binding-freebsd-x64@1.96.0'
-+  - '@oxlint/binding-linux-arm-gnueabihf@1.96.0'
-+  - '@oxlint/binding-linux-arm-musleabihf@1.96.0'
-+  - '@oxlint/binding-linux-arm64-gnu@1.96.0'
-+  - '@oxlint/binding-linux-arm64-musl@1.96.0'
-+  - '@oxlint/binding-linux-ppc64-gnu@1.96.0'
-+  - '@oxlint/binding-linux-riscv64-gnu@1.96.0'
-+  - '@oxlint/binding-linux-riscv64-musl@1.96.0'
-+  - '@oxlint/binding-linux-s390x-gnu@1.96.0'
-+  - '@oxlint/binding-linux-x64-gnu@1.96.0'
-+  - '@oxlint/binding-linux-x64-musl@1.96.0'
-+  - '@oxlint/binding-openharmony-arm64@1.96.0'
-+  - '@oxlint/binding-win32-arm64-msvc@1.96.0'
-+  - '@oxlint/binding-win32-ia32-msvc@1.96.0'
-+  - '@oxlint/binding-win32-x64-msvc@1.96.0'
- 
- # Build scripts run one at a time. Several peer-variant copies of
- # @lobehub/editor resolve in this workspace and every copy's postinstall
-@@ -121,3 +142,27 @@ patchedDependencies:
+@@ -121,3 +120,27 @@ patchedDependencies:
    '@upstash/qstash': patches/@upstash__qstash.patch
    micromark@4.0.3: patches/micromark@4.0.3.patch
    micromark-extension-gfm-autolink-literal@2.1.0: patches/micromark-extension-gfm-autolink-literal@2.1.0.patch
@@ -252,9 +222,9 @@ index ecb71ca7d0..87d5c9eb39 100644
 +  - '@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1'
 +  - '@pierre/theme@2.1.0'
 +  - '@vercel/cli-config@0.4.0'
-+  - '@vercel/cli-exec@1.0.1'
-+  - '@vercel/functions@3.12.0'
-+  - '@vercel/oidc@5.0.0'
++  - '@vercel/cli-exec@1.1.0'
++  - '@vercel/functions@3.12.1'
++  - '@vercel/oidc@5.0.1'
 +  - 'tsrs@7.1.0-beta.tsrs6'
 +  - 'open-bot-avatar@0.3.0'
 +
@@ -264,10 +234,10 @@ index ecb71ca7d0..87d5c9eb39 100644
 2.39.5
 
 
-From ce65acb462c9e4a2cb1fd7aceac159ff7f617312 Mon Sep 17 00:00:00 2001
+From da9a77d0ac74399bffd3ac99187c282b277f5ea9 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 21:24:23 +0000
-Subject: [PATCH 03/22] ✨ feat(openai): keep GPT requests non-streaming and
+Subject: [PATCH 03/23] ✨ feat(openai): keep GPT requests non-streaming and
  summary-free
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -625,10 +595,10 @@ index a7ebcd844c..0b35e2e216 100644
 2.39.5
 
 
-From d130e8fce5e33de36edcd136ccbe3b53baa93764 Mon Sep 17 00:00:00 2001
+From 69394b2c71e51b3c5cd117d4033279663d187a53 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:28:02 +0000
-Subject: [PATCH 04/22] ✨ feat(openai): preserve detail when converting
+Subject: [PATCH 04/23] ✨ feat(openai): preserve detail when converting
  non-streaming responses
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1145,10 +1115,10 @@ index 9de1c3e498..1830ef0949 100644
 2.39.5
 
 
-From 59119f0c9634352f6885d6b32740d500b3a54e67 Mon Sep 17 00:00:00 2001
+From d872e57bf274d623f5d56c76e3dce6cd20afd7f6 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 21:24:54 +0000
-Subject: [PATCH 05/22] 🐛 fix(openai): use one attempt and a one-hour timeout
+Subject: [PATCH 05/23] 🐛 fix(openai): use one attempt and a one-hour timeout
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1179,10 +1149,10 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  create mode 100644 packages/model-runtime/src/core/openaiCompatible/timeout.ts
 
 diff --git a/apps/server/src/modules/AgentRuntime/adapters/ServerLLMTransport.ts b/apps/server/src/modules/AgentRuntime/adapters/ServerLLMTransport.ts
-index cc48d25917..4956d56a4e 100644
+index 87b177812b..b94d10643f 100644
 --- a/apps/server/src/modules/AgentRuntime/adapters/ServerLLMTransport.ts
 +++ b/apps/server/src/modules/AgentRuntime/adapters/ServerLLMTransport.ts
-@@ -24,7 +24,6 @@ import { BRANDING_PROVIDER } from '@lobechat/business-const';
+@@ -26,7 +26,6 @@ import { BRANDING_PROVIDER } from '@lobechat/business-const';
  import {
    type ChatStreamPayload,
    consumeStreamUntilDone,
@@ -1190,7 +1160,7 @@ index cc48d25917..4956d56a4e 100644
    type ModelRuntime,
  } from '@lobechat/model-runtime';
  import {
-@@ -55,7 +54,6 @@ import { classifyLLMError } from '../llmErrorClassification';
+@@ -57,7 +56,6 @@ import { classifyLLMError } from '../llmErrorClassification';
  import {
    createClientLlmExecutorUnavailableError,
    isClientLlmRelayError,
@@ -1198,7 +1168,7 @@ index cc48d25917..4956d56a4e 100644
  } from '../llmRelay/errors';
  import { buildLlmRelayCallId } from '../llmRelay/protocol';
  import { RelayModelRuntime } from '../llmRelay/RelayModelRuntime';
-@@ -77,6 +75,7 @@ const getErrorMessage = (error: unknown): string => {
+@@ -79,6 +77,7 @@ const getErrorMessage = (error: unknown): string => {
  };
  
  const SERVER_LLM_RETRY_POLICY = {
@@ -1206,7 +1176,7 @@ index cc48d25917..4956d56a4e 100644
    noRetryProviders: [BRANDING_PROVIDER],
  };
  
-@@ -93,61 +92,15 @@ const DEPLOYMENT_NAME_PROVIDERS = new Set<string>([
+@@ -95,61 +94,15 @@ const DEPLOYMENT_NAME_PROVIDERS = new Set<string>([
    ModelProvider.Volcengine,
  ]);
  
@@ -1270,7 +1240,7 @@ index cc48d25917..4956d56a4e 100644
    }
  
    onError({ error }: LLMCallErrorInput) {
-@@ -169,11 +122,8 @@ class ServerLLMRetryPolicy implements LLMRetryPolicy {
+@@ -171,11 +124,8 @@ class ServerLLMRetryPolicy implements LLMRetryPolicy {
      );
    }
  
@@ -1357,10 +1327,10 @@ index c2d047a87e..060ac2699f 100644
    },
    "peerDependencies": {
 diff --git a/packages/model-runtime/src/core/openaiCompatible/index.ts b/packages/model-runtime/src/core/openaiCompatible/index.ts
-index b6ff0eda0b..d2df52d8a9 100644
+index 053a6498e2..70464449f4 100644
 --- a/packages/model-runtime/src/core/openaiCompatible/index.ts
 +++ b/packages/model-runtime/src/core/openaiCompatible/index.ts
-@@ -60,12 +60,14 @@ import type {
+@@ -61,12 +61,14 @@ import type {
  import { generateObject as runGenerateObject } from './generateObject';
  import { listOpenAICompatibleModels } from './models';
  import { createOpenAICompatibleSpeech } from './textToSpeech';
@@ -1375,7 +1345,7 @@ index b6ff0eda0b..d2df52d8a9 100644
  export type {
    CreateImageOptions,
    CreateVideoOptions,
-@@ -130,7 +132,10 @@ export const createOpenAICompatibleRuntime = <T extends Record<string, any> = an
+@@ -131,7 +133,10 @@ export const createOpenAICompatibleRuntime = <T extends Record<string, any> = an
  
        if (!apiKey) throw AgentRuntimeError.createError(ErrorType?.invalidAPIKey);
  
@@ -1387,7 +1357,7 @@ index b6ff0eda0b..d2df52d8a9 100644
  
        // if the custom client is provided, use it as client
        if (customClient?.createClient) {
-@@ -302,12 +307,17 @@ export const createOpenAICompatibleRuntime = <T extends Record<string, any> = an
+@@ -303,12 +308,17 @@ export const createOpenAICompatibleRuntime = <T extends Record<string, any> = an
          baseURL: targetBaseURL,
        } as ConstructorOptions<T>;
  
@@ -1541,7 +1511,7 @@ index 0000000000..447a19f6b2
 +  return options as O & { maxRetries: 0; timeout: number };
 +};
 diff --git a/packages/model-runtime/src/index.ts b/packages/model-runtime/src/index.ts
-index 1517653e6b..2b59a4baff 100644
+index 1ec870109a..b064a1d538 100644
 --- a/packages/model-runtime/src/index.ts
 +++ b/packages/model-runtime/src/index.ts
 @@ -8,6 +8,7 @@ export { mergeModelRuntimeHooks } from './core/mergeHooks';
@@ -1708,10 +1678,10 @@ index c9e060322e..e7fa253229 100644
  
      transpilePackages: ['mermaid'],
 diff --git a/src/store/chat/agents/transports/ClientLLMTransport.ts b/src/store/chat/agents/transports/ClientLLMTransport.ts
-index 0d01692f2c..5df4d46882 100644
+index dd52d8cb8b..0c5e9614b5 100644
 --- a/src/store/chat/agents/transports/ClientLLMTransport.ts
 +++ b/src/store/chat/agents/transports/ClientLLMTransport.ts
-@@ -36,6 +36,7 @@ import type { ClientLLMModelParameters } from './ClientContextBuilder';
+@@ -37,6 +37,7 @@ import type { ClientLLMModelParameters } from './ClientContextBuilder';
  import type { ClientRuntimeSession } from './ClientRuntimeStreamSink';
  
  const CLIENT_LLM_RETRY_POLICY = {
@@ -1723,10 +1693,10 @@ index 0d01692f2c..5df4d46882 100644
 2.39.5
 
 
-From cb7af1020b00b9a5f5c02a669f41ff4f3441362a Mon Sep 17 00:00:00 2001
+From 9196f5f8771d6faa376b5b39335678069a54a785 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Sun, 6 Dec 2026 02:19:39 +0000
-Subject: [PATCH 06/22] ✨ feat(agent): keep prompts explicitly user-controlled
+Date: Fri, 11 Dec 2026 01:59:28 +0000
+Subject: [PATCH 06/23] ✨ feat(agent): keep prompts explicitly user-controlled
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1734,36 +1704,37 @@ Content-Transfer-Encoding: 8bit
 Only the agent's own prompt and user-authored text reach the model.
 The inbox gets no default system role, no reply-language line is appended
 to any agent (getAgentRuntimeConfig and resolveAgentConfig), and the
-system-date, model-info and agent-account injectors are gone. Context
-replay injects no runtime_configuration message either, so runtime facts
-such as the environment, device and reply language stay out of the prompt.
+system-date, model-info, agent-account and source-device injectors are
+gone. Context replay injects no runtime_configuration message either, so
+runtime facts such as the environment, device and reply language stay out
+of the prompt.
 
 Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
 ---
  .../adapters/serverCallLlmContextBuilder.ts   |  6 ---
- .../__tests__/serverMessagesEngine.test.ts    | 35 ++++-------------
+ .../__tests__/serverMessagesEngine.test.ts    | 38 ++++-------------
  .../__tests__/inboxContext.test.ts            | 12 +++---
- .../execAgent.builtinRuntime.test.ts          | 25 ++----------
+ .../execAgent.builtinRuntime.test.ts          | 25 ++---------
  .../__tests__/resolveRunAgentConfig.test.ts   |  4 +-
  .../src/agents/agent-builder/index.test.ts    |  6 +--
  .../builtin-agents/src/agents/inbox/index.ts  |  5 +--
  .../src/agents/inbox/systemRole.test.ts       |  5 +--
- packages/builtin-agents/src/index.ts          | 16 ++------
- .../src/engine/messages/MessagesEngine.ts     | 39 +------------------
+ packages/builtin-agents/src/index.ts          | 16 ++-----
+ .../src/engine/messages/MessagesEngine.ts     | 42 +------------------
  .../messages/__tests__/MessagesEngine.test.ts | 15 +++----
  .../engine/messages/contextReplay/index.ts    | 15 ++-----
- packages/mecha/src/resolveAgentConfig.test.ts | 11 ++----
- packages/mecha/src/resolveAgentConfig.ts      | 28 ++++++-------
+ packages/mecha/src/resolveAgentConfig.test.ts | 11 ++---
+ packages/mecha/src/resolveAgentConfig.ts      | 28 +++++--------
  src/services/chat/chat.test.ts                | 17 +++-----
  .../chat/mecha/agentConfigResolver.test.ts    | 14 +++----
- .../chat/mecha/contextEngineering.test.ts     | 25 ++++--------
- 17 files changed, 70 insertions(+), 208 deletions(-)
+ .../chat/mecha/contextEngineering.test.ts     | 25 ++++-------
+ 17 files changed, 72 insertions(+), 212 deletions(-)
 
 diff --git a/apps/server/src/modules/AgentRuntime/adapters/serverCallLlmContextBuilder.ts b/apps/server/src/modules/AgentRuntime/adapters/serverCallLlmContextBuilder.ts
-index 1d51649941..b0865481f0 100644
+index fcf293dc12..6ee971cc12 100644
 --- a/apps/server/src/modules/AgentRuntime/adapters/serverCallLlmContextBuilder.ts
 +++ b/apps/server/src/modules/AgentRuntime/adapters/serverCallLlmContextBuilder.ts
-@@ -299,12 +299,6 @@ export const buildServerCallLlmContext = async ({
+@@ -310,12 +310,6 @@ export const buildServerCallLlmContext = async ({
              ids,
            ),
          committedSnapshot: snapshots[contextReplay.invocationId],
@@ -1777,7 +1748,7 @@ index 1d51649941..b0865481f0 100644
      }),
      enableMcpAppContext: await isMcpAppsEnabled(ctx.userId),
 diff --git a/apps/server/src/modules/Mecha/ContextEngineering/__tests__/serverMessagesEngine.test.ts b/apps/server/src/modules/Mecha/ContextEngineering/__tests__/serverMessagesEngine.test.ts
-index 5879513441..b1b7f43592 100644
+index e66239dc21..a1e62f9313 100644
 --- a/apps/server/src/modules/Mecha/ContextEngineering/__tests__/serverMessagesEngine.test.ts
 +++ b/apps/server/src/modules/Mecha/ContextEngineering/__tests__/serverMessagesEngine.test.ts
 @@ -4,16 +4,6 @@ import { describe, expect, it, vi } from 'vitest';
@@ -1866,6 +1837,16 @@ index 5879513441..b1b7f43592 100644
      });
  
      it('should include file URLs in server-side file context', async () => {
+@@ -932,7 +911,8 @@ describe('serverMessagesEngine', () => {
+         provider: 'openai',
+         toolDiscoveryConfig,
+       });
+-      return messages.find((message) => message.role === 'system')?.content as string;
++      // MSM: with no inline visuals guide and no injected runtime facts, there is no system message.
++      return (messages.find((message) => message.role === 'system')?.content ?? '') as string;
+     };
+ 
+     it('teaches the a2ui fence by default', async () => {
 diff --git a/apps/server/src/services/agentIdentity/__tests__/inboxContext.test.ts b/apps/server/src/services/agentIdentity/__tests__/inboxContext.test.ts
 index 7b59867d4a..6853e972ad 100644
 --- a/apps/server/src/services/agentIdentity/__tests__/inboxContext.test.ts
@@ -2089,34 +2070,35 @@ index 3f3e8e89a7..cc8ee6968f 100644
 +  return typeof runtime === 'function' ? runtime(ctx) : runtime;
  };
 diff --git a/packages/context-engine/src/engine/messages/MessagesEngine.ts b/packages/context-engine/src/engine/messages/MessagesEngine.ts
-index 9bc99cc8cb..02c68cc6c8 100644
+index c9a3b76c98..d1b1e804e1 100644
 --- a/packages/context-engine/src/engine/messages/MessagesEngine.ts
 +++ b/packages/context-engine/src/engine/messages/MessagesEngine.ts
-@@ -35,7 +35,6 @@ import {
- } from '../../processors';
+@@ -38,7 +38,6 @@ import {
  import {
+   A2UI_TOOL_ID,
    ActiveTopicDocumentContextInjector,
 -  AgentAccountContextInjector,
    AgentBuilderContextInjector,
    AgentDocumentBeforeSystemInjector,
    AgentDocumentChangesInjector,
-@@ -59,7 +58,6 @@ import {
-   HistorySummaryProvider,
+@@ -63,7 +62,6 @@ import {
+   InlineVisualsProvider,
    KnowledgeInjector,
    LocalSystemToolSnapshotInjector,
 -  ModelInfoProvider,
    PlanInjector,
    ProjectContextInjector,
    ProjectInstructionsInjector,
-@@ -72,7 +70,6 @@ import {
+@@ -76,8 +74,6 @@ import {
    SkillChangesInjector,
    SkillContextProvider,
    SkillImportRouteInjector,
+-  SourceDeviceInjector,
 -  SystemDateProvider,
    SystemRoleInjector,
    TaskManagerContextInjector,
    TodoInjector,
-@@ -186,12 +183,9 @@ export class MessagesEngine {
+@@ -192,12 +188,9 @@ export class MessagesEngine {
    private buildProcessors(): ContextProcessor[] {
      const {
        model,
@@ -2129,7 +2111,7 @@ index 9bc99cc8cb..02c68cc6c8 100644
        inputTemplate,
        enableAgentMode,
        enableHistoryCount,
-@@ -232,9 +226,6 @@ export class MessagesEngine {
+@@ -239,9 +232,6 @@ export class MessagesEngine {
        stepContext,
        topicReferences,
        documentReferences,
@@ -2139,7 +2121,7 @@ index 9bc99cc8cb..02c68cc6c8 100644
      } = this.params;
  
      const isAgentBuilderEnabled = !!agentBuilderContext;
-@@ -282,12 +273,6 @@ export class MessagesEngine {
+@@ -289,12 +279,6 @@ export class MessagesEngine {
      const isTodoEnabled = effectiveTodos !== undefined;
  
      const toolIds = toolsConfig?.tools || [];
@@ -2152,7 +2134,7 @@ index 9bc99cc8cb..02c68cc6c8 100644
      const currentUserMessage = [...messages]
        .reverse()
        .find((m) => m.role === 'user' && typeof m.content === 'string')?.content as
-@@ -381,13 +366,6 @@ export class MessagesEngine {
+@@ -391,13 +375,6 @@ export class MessagesEngine {
          enabled: !isGroupContextEnabled,
          identity: agentIdentity,
        }),
@@ -2166,7 +2148,7 @@ index 9bc99cc8cb..02c68cc6c8 100644
        // Eval context (appends envPrompt)
        new EvalContextSystemInjector({ enabled: !!evalContext?.envPrompt, evalContext }),
        // Bot platform context (formatting instructions for non-Markdown platforms)
-@@ -395,23 +373,8 @@ export class MessagesEngine {
+@@ -405,23 +382,8 @@ export class MessagesEngine {
          context: botPlatformContext,
          enabled: !!botPlatformContext,
        }),
@@ -2191,8 +2173,17 @@ index 9bc99cc8cb..02c68cc6c8 100644
        new WorkspaceContextInjector({
          context: workspaceContext,
          enabled: !!workspaceContext,
+@@ -565,8 +527,6 @@ export class MessagesEngine {
+         enabled: true,
+         mcpAppsEnabled: this.params.enableMcpAppContext,
+       }),
+-      // The machine each user message was sent from (`metadata.sourceDevice`)
+-      new SourceDeviceInjector({ enabled: true }),
+       // Local-system file snapshots (replay send-time @file reads as real tool results)
+       new LocalSystemToolSnapshotInjector({ enabled: true }),
+       // Project context (members, linked knowledge, open tasks) for a run inside a project
 diff --git a/packages/context-engine/src/engine/messages/__tests__/MessagesEngine.test.ts b/packages/context-engine/src/engine/messages/__tests__/MessagesEngine.test.ts
-index d63455d50b..73a13edff2 100644
+index 67cfe7c368..fb02af19e6 100644
 --- a/packages/context-engine/src/engine/messages/__tests__/MessagesEngine.test.ts
 +++ b/packages/context-engine/src/engine/messages/__tests__/MessagesEngine.test.ts
 @@ -349,7 +349,7 @@ describe('MessagesEngine', () => {
@@ -2240,7 +2231,7 @@ index d63455d50b..73a13edff2 100644
      });
  
      it('should inject history summary when provided', async () => {
-@@ -583,11 +582,9 @@ describe('MessagesEngine', () => {
+@@ -638,11 +637,9 @@ describe('MessagesEngine', () => {
  
        const result = await engine.process();
  
@@ -2253,10 +2244,10 @@ index d63455d50b..73a13edff2 100644
        expect(userContent).toContain('use an available visual-analysis tool before answering');
        expect(userContent).toMatch(/ref=\\"msg_[^"]+\.image_1\\"/);
 diff --git a/packages/context-engine/src/engine/messages/contextReplay/index.ts b/packages/context-engine/src/engine/messages/contextReplay/index.ts
-index fa80347bb2..bd497e6f25 100644
+index fdec067dd7..a8f77ba3d9 100644
 --- a/packages/context-engine/src/engine/messages/contextReplay/index.ts
 +++ b/packages/context-engine/src/engine/messages/contextReplay/index.ts
-@@ -139,18 +139,9 @@ export class ContextReplayCoordinator {
+@@ -164,18 +164,9 @@ export class ContextReplayCoordinator {
      private variables: Record<string, () => string> = {},
      private tools: UniformTool[] = [],
    ) {
@@ -2541,10 +2532,10 @@ index 76317a8af7..45589cd5ba 100644
 2.39.5
 
 
-From 0253a9bc3f19d2bd0946f5f5cb611e34ff0382da Mon Sep 17 00:00:00 2001
+From 235f53cba8bdb4913f0f6f341bb49c2d3d4a1e68 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Sun, 6 Dec 2026 02:32:38 +0000
-Subject: [PATCH 07/22] ✨ feat(agent): keep tools explicitly user-controlled
+Date: Fri, 11 Dec 2026 02:01:46 +0000
+Subject: [PATCH 07/23] ✨ feat(agent): keep tools explicitly user-controlled
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -2556,45 +2547,51 @@ No tool reaches a run unless the agent turned it on or the runtime adds it:
 - Agent mode uses the same opt-in rule as Chat and Custom: an untouched
   builtin, connector or builtin skill is off, and every entry the agent
   turned on joins the toolset directly. Nothing is discovered by default.
+- Every connector is opt-in, not only a user-defined MCP: one the agent
+  has no entry for is off in every mode.
 - The activator, and with it deferred runtime tools and on-demand
   connectors, exists only when the agent turned it on.
 - Connecting a connector from an agent turns it on for that agent.
 - The agent-account and MCP-events tools are allowed but not defaults.
+- The tool bridge for heterogeneous (CLI) agents lists an MCP connector,
+  Composio app or LobeHub Skill only when the agent turned it on.
 
 Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
 ---
- .../AgentToolsEngine/__tests__/index.test.ts  |  8 +++--
- .../aiAgent/pipeline/toolDiscovery/index.ts   | 18 +++-------
- packages/builtin-tools/src/index.ts           | 24 ++++++--------
- packages/mecha/src/resolveAgentConfig.test.ts |  6 ++--
- packages/mecha/src/resolveAgentConfig.ts      | 14 +++-----
- .../mecha/src/toolSet/builtinSkillGate.ts     | 21 +++++-------
- .../src/toolSet/connectorActivation.test.ts   | 11 ++++---
- .../mecha/src/toolSet/connectorActivation.ts  |  7 ++--
- .../toolSet/discoveryPool.coreTools.test.ts   |  7 +++-
- .../mecha/src/toolSet/discoveryPool.test.ts   | 20 +++++++++--
- packages/mecha/src/toolSet/discoveryPool.ts   |  8 ++++-
- .../toolSet/resolveToolRules.identity.test.ts |  5 +--
- .../resolveToolRules.mcpEvents.test.ts        |  5 +--
- .../src/toolSet/resolveToolRules.test.ts      |  4 +--
- .../mecha/src/toolSet/resolveToolRules.ts     |  8 ++---
- packages/types/src/agent/pluginConfig.test.ts | 10 +++---
- packages/types/src/agent/pluginConfig.ts      | 21 ++++++------
- .../ChatInput/ActionBar/Tools/useControls.tsx |  8 ++---
- src/features/ProfileEditor/AgentTool.tsx      | 33 +++----------------
- .../connectorActivation.test.ts               | 19 ++++++-----
- .../toolEngineering/connectorActivation.ts    | 12 +++----
- src/helpers/toolEngineering/index.ts          |  9 ++---
- .../tool/slices/builtin/selectors.test.ts     |  6 ++--
+ .../AgentToolsEngine/__tests__/index.test.ts  |  8 ++--
+ .../aiAgent/pipeline/toolDiscovery/index.ts   | 13 ++---
+ .../services/heteroToolBridge/index.test.ts   | 28 +++++++++--
+ .../src/services/heteroToolBridge/index.ts    | 14 ++++--
+ packages/builtin-tools/src/index.ts           | 25 ++++------
+ packages/mecha/src/resolveAgentConfig.test.ts |  6 +--
+ packages/mecha/src/resolveAgentConfig.ts      | 14 ++----
+ .../mecha/src/toolSet/builtinSkillGate.ts     | 21 ++++----
+ .../src/toolSet/connectorActivation.test.ts   | 11 +++--
+ .../mecha/src/toolSet/connectorActivation.ts  |  7 ++-
+ .../toolSet/discoveryPool.coreTools.test.ts   |  7 ++-
+ .../mecha/src/toolSet/discoveryPool.test.ts   | 20 +++++++-
+ packages/mecha/src/toolSet/discoveryPool.ts   |  8 +++-
+ .../toolSet/resolveToolRules.identity.test.ts |  5 +-
+ .../resolveToolRules.mcpEvents.test.ts        |  5 +-
+ .../src/toolSet/resolveToolRules.test.ts      |  4 +-
+ .../mecha/src/toolSet/resolveToolRules.ts     |  8 ++--
+ packages/types/src/agent/pluginConfig.test.ts | 10 ++--
+ packages/types/src/agent/pluginConfig.ts      | 31 ++++++------
+ .../ChatInput/ActionBar/Tools/useControls.tsx |  8 ++--
+ src/features/ProfileEditor/AgentTool.tsx      | 41 ++--------------
+ .../connectorActivation.test.ts               | 48 +++++++++++++------
+ .../toolEngineering/connectorActivation.ts    | 12 ++---
+ src/helpers/toolEngineering/index.ts          |  9 +---
+ .../tool/slices/builtin/selectors.test.ts     |  6 +--
  src/store/tool/slices/builtin/selectors.ts    |  1 -
- 24 files changed, 132 insertions(+), 153 deletions(-)
+ 26 files changed, 190 insertions(+), 180 deletions(-)
 
 diff --git a/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts b/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts
-index 06fd63058d..1287a544f4 100644
+index 08d9f802ec..40725faeeb 100644
 --- a/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts
 +++ b/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts
 @@ -682,7 +682,7 @@ describe('createServerAgentToolsEngine', () => {
-   it('rewrites lobe-skills exec descriptions when manifestContext.executionEnv is device-unrouted', () => {
+   it('rewrites builtin-skills exec descriptions when manifestContext.executionEnv is device-unrouted', () => {
      const context = createMockContext();
      const engine = createServerAgentToolsEngine(context, {
 -      agentConfig: { plugins: [] },
@@ -2612,29 +2609,27 @@ index 06fd63058d..1287a544f4 100644
 +      toolIds: [SkillsManifest.identifier],
 +    });
  
--    // lobe-skills is always-on, so the resolved manifest is what the model sees.
+-    // builtin-skills is always-on, so the resolved manifest is what the model sees.
      const skills = result.enabledManifests.find((m) => m.identifier === SkillsManifest.identifier);
      const runCommand = skills?.api.find((a) => a.name === SkillsApiName.runCommand);
      expect(runCommand?.description).toContain('local device but it is offline');
 diff --git a/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.ts b/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.ts
-index 0f5a3f8b59..bf4820fe17 100644
+index 29e00e4c74..1715676a07 100644
 --- a/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.ts
 +++ b/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.ts
-@@ -34,12 +34,7 @@ import {
-   resolveInvocationToolIds,
+@@ -36,11 +36,9 @@ import {
  } from '@lobechat/mecha';
  import type { BuiltinToolResolveContext, FrozenCredentialFacts } from '@lobechat/types';
--import {
+ import {
 -  getActivePluginIds,
--  getOptedInPluginIds,
--  manifestBaseIdentifier,
+   getOptedInPluginIds,
+   manifestBaseIdentifier,
+   normalizeBuiltinToolIdentifier,
 -  resolveToolMode,
--} from '@lobechat/types';
-+import { getOptedInPluginIds, manifestBaseIdentifier } from '@lobechat/types';
+ } from '@lobechat/types';
  import debug from 'debug';
  
- import { loadModels } from '@/business/client/model-bank/loadModels';
-@@ -218,11 +213,8 @@ export const discoverTools = async (
+@@ -223,11 +221,8 @@ export const discoverTools = async (
      isInGroupMember,
      resolvedAgentId,
    });
@@ -2645,10 +2640,10 @@ index 0f5a3f8b59..bf4820fe17 100644
 -      : getOptedInPluginIds(agentConfig?.plugins);
 +  // MSM: every mode runs exactly the entries the agent turned on (no default activator).
 +  const configuredPluginIds = getOptedInPluginIds(agentConfig?.plugins);
+   // Skills ids saved before the rename (`lobe-skills`) resolve to the current
+   // one; agent configs already do so through `parsePluginEntry`.
    let agentPlugins: string[] = exclusivePluginIds
-     ? [...new Set(exclusivePluginIds)]
-     : isGoalTurn
-@@ -257,11 +249,11 @@ export const discoverTools = async (
+@@ -266,11 +261,11 @@ export const discoverTools = async (
      agentPlugins = filterPluginsByShareGate(agentPlugins, shareGate);
    }
  
@@ -2659,21 +2654,143 @@ index 0f5a3f8b59..bf4820fe17 100644
    const optedInIds = [...getOptedInPluginIds(agentConfig?.plugins), ...(ctx.autoSkillIds ?? [])];
 -  const discoverByDefault = toolMode === 'agent' && !evalConnectorSnapshots;
 +  const discoverByDefault = false;
-   const connectorActivation =
+   const connectorActivationRequest =
      exclusivePluginIds || isGoalTurn
        ? undefined
+diff --git a/apps/server/src/services/heteroToolBridge/index.test.ts b/apps/server/src/services/heteroToolBridge/index.test.ts
+index ac51cd2b32..d4fbb1116d 100644
+--- a/apps/server/src/services/heteroToolBridge/index.test.ts
++++ b/apps/server/src/services/heteroToolBridge/index.test.ts
+@@ -137,6 +137,10 @@ describe('HeteroToolBridge', () => {
+ 
+   it('keeps a Composio or LobeHub Skill tool the user set to need approval out of reach', async () => {
+     // The raw manifests carry no stored permissions; without them `needs_approval` ran unasked.
++    mocks.getAgentToolPolicy.mockResolvedValue({
++      chatConfig: {},
++      plugins: [{ identifier: 'github', mode: 'auto' }],
++    });
+     mocks.skillManifests.mockResolvedValue([
+       {
+         ...manifest('github', 'list_issues'),
+@@ -214,6 +218,10 @@ describe('HeteroToolBridge', () => {
+       },
+     ]);
+     mocks.composioManifests.mockResolvedValue([manifest('gmail', 'GMAIL_SEND_EMAIL')]);
++    mocks.getAgentToolPolicy.mockResolvedValue({
++      chatConfig: {},
++      plugins: [{ identifier: 'gmail', mode: 'auto' }],
++    });
+ 
+     const result = await bridge().exec({
+       api: 'GMAIL_SEND_EMAIL',
+@@ -263,7 +271,7 @@ describe('HeteroToolBridge', () => {
+     expect(await listed()).toContain('my-mcp');
+   });
+ 
+-  it('lists a pre-cutoff user-defined MCP for a pre-cutoff agent by default', async () => {
++  it('lists no user-defined MCP by default, even for a pre-cutoff agent (MSM)', async () => {
+     mocks.resolveToolSets.mockResolvedValue([
+       {
+         createdAt: new Date('2026-11-20T00:00:00Z'),
+@@ -301,12 +309,16 @@ describe('HeteroToolBridge', () => {
+     const ids = (
+       (await bridge().search({})) as { categories: { identifier: string }[] }
+     ).categories.map((category) => category.identifier);
+-    expect(ids).toContain('legacy-mcp');
++    expect(ids).not.toContain('legacy-mcp');
+     expect(ids).not.toContain('new-mcp');
+   });
+ 
+   it('runs a LobeHub Skill (e.g. GitHub) through the builtin executor', async () => {
+     mocks.skillManifests.mockResolvedValue([manifest('github', 'list_issues')]);
++    mocks.getAgentToolPolicy.mockResolvedValue({
++      chatConfig: {},
++      plugins: [{ identifier: 'github', mode: 'auto' }],
++    });
+ 
+     await bridge().exec({ api: 'list_issues', arguments: {}, identifier: 'github' });
+ 
+@@ -316,10 +328,20 @@ describe('HeteroToolBridge', () => {
+     );
+   });
+ 
+-  it('lists Composio and LobeHub Skill apps as connector categories', async () => {
++  it('lists Composio and LobeHub Skill apps as connector categories once turned on (MSM)', async () => {
+     mocks.composioManifests.mockResolvedValue([manifest('gmail', 'GMAIL_SEND_EMAIL')]);
+     mocks.skillManifests.mockResolvedValue([manifest('github', 'list_issues')]);
+ 
++    const before = (
++      (await bridge().search({})) as { categories: { identifier: string }[] }
++    ).categories.map((category) => category.identifier);
++    expect(before).not.toContain('gmail');
++    expect(before).not.toContain('github');
++
++    mocks.getAgentToolPolicy.mockResolvedValue({
++      chatConfig: {},
++      plugins: [{ identifier: 'gmail', mode: 'auto' }, { identifier: 'github', mode: 'auto' }],
++    });
+     const result = await bridge().search({});
+ 
+     expect(result).toEqual({
+diff --git a/apps/server/src/services/heteroToolBridge/index.ts b/apps/server/src/services/heteroToolBridge/index.ts
+index d4dc74e051..ab22305aa1 100644
+--- a/apps/server/src/services/heteroToolBridge/index.ts
++++ b/apps/server/src/services/heteroToolBridge/index.ts
+@@ -4,7 +4,6 @@ import {
+   hasCallableMcpEndpoint,
+   hasMandatoryApproval,
+   humanInterventionMayResolveTo,
+-  isOptInMcpConnector,
+ } from '@lobechat/const';
+ import { isSyncedMcpToolVisibleTo } from '@lobechat/const/mcpApp';
+ import type { LobeToolManifest } from '@lobechat/context-engine';
+@@ -574,7 +573,7 @@ export class HeteroToolBridge {
+     this.connectorCatalog ??= (async () => {
+       const ctx = await this.connectorContext();
+       if (!(await ctx.agentModel.existsById(this.run.agentId))) return [];
+-      const [rows, allowed, mcpApps, { agentCreatedAt, optedInIds }] = await Promise.all([
++      const [rows, allowed, mcpApps, { optedInIds }] = await Promise.all([
+         ctx.connectorModel.resolveToolSets({
+           agentId: this.run.agentId,
+           topicId: this.run.topicId,
+@@ -591,8 +590,8 @@ export class HeteroToolBridge {
+           row.status !== 'error' &&
+           row.status !== 'pending_oauth' &&
+           hasCallableMcpEndpoint(row) &&
+-          // A user-defined MCP is off until the agent turns it on, as in native discovery.
+-          (!isOptInMcpConnector(row, agentCreatedAt) || optedInIds.has(row.identifier)),
++          // MSM: every connector is off until the agent turns it on, as in native discovery.
++          optedInIds.has(row.identifier),
+       );
+       const tools = await ctx.connectorToolModel.queryAllByConnectorIds(
+         connectors.map((row) => row.id),
+@@ -628,7 +627,12 @@ export class HeteroToolBridge {
+       const manifests = [
+         ...composio.map((manifest) => ({ execution: 'composio' as const, manifest })),
+         ...skills.map((manifest) => ({ execution: 'lobehubSkill' as const, manifest })),
+-      ].filter(({ manifest }) => !mcpEntries.some((e) => e.identifier === manifest.identifier));
++      ].filter(
++        ({ manifest }) =>
++          // MSM: a Composio app or LobeHub Skill is listed only when the agent turned it on.
++          optedInIds.has(manifest.identifier) &&
++          !mcpEntries.some((e) => e.identifier === manifest.identifier),
++      );
+       const permitted = await this.readStoredToolPermissions(
+         ctx,
+         manifests.map(({ manifest }) => manifest.identifier),
 diff --git a/packages/builtin-tools/src/index.ts b/packages/builtin-tools/src/index.ts
-index a42f620176..74a9ed2369 100644
+index cce1888e59..40a06bc838 100644
 --- a/packages/builtin-tools/src/index.ts
 +++ b/packages/builtin-tools/src/index.ts
-@@ -93,12 +93,11 @@ export const defaultToolIds = [
+@@ -93,13 +93,11 @@ export const defaultToolIds = [
  ];
  
  /**
 - * Builtins enabled by default in Agent mode. The activator loads other tools
-- * on demand, and Skills loads skill instructions and carries the sandbox
-- * shell. A run with no skill to offer keeps only that shell until a skill
-- * arrives (`planSkillsToolDeferral` in `@lobechat/mecha`).
+- * on demand, and Skills loads skill instructions, writes the agent's own
+- * skills and carries the sandbox shell. A run with no skill to offer keeps
+- * only that shell and the authoring APIs until a skill arrives
+- * (`planSkillsToolDeferral` in `@lobechat/mecha`).
 + * Builtins enabled by default regardless of user selection.
 + * MSM keeps all tools under explicit user or runtime control: none are always on.
 + * The activator and Skills are ordinary tools an agent turns on itself.
@@ -2683,7 +2800,7 @@ index a42f620176..74a9ed2369 100644
  
  /** Ignore stale picker preferences for fixed infrastructure in ordinary Agent mode.
   * Only use for saved user choices, never for a share allowlist or runtime exclusion. */
-@@ -325,22 +324,16 @@ const builtinToolRegistry: LobeBuiltinTool[] = [
+@@ -326,22 +324,16 @@ const builtinToolRegistry: LobeBuiltinTool[] = [
      type: 'builtin',
    },
    {
@@ -2706,7 +2823,7 @@ index a42f620176..74a9ed2369 100644
      identifier: SkillsManifest.identifier,
      manifest: SkillsManifest,
      // Context-aware: prefixes exec-class API descriptions with the run's
-@@ -689,15 +682,18 @@ export const getLegacyDisabledBuiltinToolIds = (
+@@ -699,15 +691,18 @@ export const getLegacyDisabledBuiltinToolIds = (
    overrides: readonly string[],
  ) => uninstalled.filter((id) => isOnDemandBuiltinTool(id) && !overrides.includes(id));
  
@@ -3073,10 +3190,10 @@ index c41ec61cad..1446b4c9a6 100644
              ],
      deviceCapable,
 diff --git a/packages/types/src/agent/pluginConfig.test.ts b/packages/types/src/agent/pluginConfig.test.ts
-index 0525a302af..4d195cd851 100644
+index cca19ca935..ea9bd04526 100644
 --- a/packages/types/src/agent/pluginConfig.test.ts
 +++ b/packages/types/src/agent/pluginConfig.test.ts
-@@ -191,8 +191,8 @@ describe('library skills', () => {
+@@ -192,8 +192,8 @@ describe('library skills', () => {
  });
  
  describe('connectors', () => {
@@ -3087,7 +3204,7 @@ index 0525a302af..4d195cd851 100644
      const custom = { toolMode: 'custom' } as const;
      expect(shouldEnableConnectorOnConnect([], 'notion', custom)).toBe(true);
      expect(
-@@ -204,10 +204,10 @@ describe('connectors', () => {
+@@ -205,10 +205,10 @@ describe('connectors', () => {
      ).toBe(false);
    });
  
@@ -3100,34 +3217,49 @@ index 0525a302af..4d195cd851 100644
 +    expect(getConnectorMode(['other'], 'gmail')).toBe('disabled');
    });
  
-   it('reads an explicit auto entry as on and a disabled entry as off', () => {
+   it('keeps a user-defined MCP off until the agent turns it on', () => {
 diff --git a/packages/types/src/agent/pluginConfig.ts b/packages/types/src/agent/pluginConfig.ts
-index bc26048938..44599885cb 100644
+index 101c0f7287..9dc457960c 100644
 --- a/packages/types/src/agent/pluginConfig.ts
 +++ b/packages/types/src/agent/pluginConfig.ts
-@@ -83,10 +83,10 @@ export const getLibrarySkillMode = (
+@@ -110,12 +110,12 @@ export const getLibrarySkillMode = (
+ };
  
  /**
-  * Connectors — the user's MCP connectors, Composio and LobeHub connections and
+- * Connectors — Composio and LobeHub connections, marketplace installs and
 - * installed plugins — are discoverable by default in agent mode. Custom
-- * toolsets only include their explicitly configured connectors.
-+ * installed plugins — are opt-in per agent in every mode: one the agent has no
-+ * entry for is off. MSM never discovers connectors by default.
+- * toolsets only include their explicitly configured connectors, and so does a
+- * user-defined MCP in every mode ({@link OPT_IN_CONNECTOR_IMPLICIT_MODE}).
++ * Connectors — the user's MCP connectors, Composio and LobeHub connections,
++ * marketplace installs and installed plugins — are opt-in per agent in every
++ * mode: one the agent has no entry for is off. MSM never discovers connectors
++ * by default.
   */
 -export const CONNECTOR_IMPLICIT_MODE = 'auto' as const;
 +export const CONNECTOR_IMPLICIT_MODE = 'disabled' as const;
  
- /** The mode the two-state connector switch writes for "on". */
- export const CONNECTOR_ON_MODE: AgentPluginMode = 'auto';
-@@ -99,21 +99,22 @@ export const CONNECTOR_ON_MODE: AgentPluginMode = 'auto';
+ /**
+  * A user-defined MCP (`isOptInMcpConnector` in `@lobechat/const`) is off
+@@ -134,29 +134,26 @@ export const CONNECTOR_ON_MODE: AgentPluginMode = 'auto';
  export const getConnectorMode = (
    plugins: AgentPluginEntry[] | undefined,
    identifier: string,
 -  chatConfig?: Parameters<typeof resolveToolMode>[0],
+-  /** The connector is a user-defined MCP, which has to be turned on per agent. */
+-  optIn = false,
 +  _chatConfig?: Parameters<typeof resolveToolMode>[0],
++  /** The connector is a user-defined MCP. MSM treats every connector as opt-in. */
++  _optIn = false,
  ): 'auto' | 'disabled' => {
-   const entry = plugins?.find((item) => parsePluginEntry(item).identifier === identifier);
--  if (!entry) return resolveToolMode(chatConfig) === 'agent' ? CONNECTOR_IMPLICIT_MODE : 'disabled';
+   const entry = plugins?.find(
+     (item) => parsePluginEntry(item).identifier === normalizeBuiltinToolIdentifier(identifier),
+   );
+-  if (!entry)
+-    return optIn
+-      ? OPT_IN_CONNECTOR_IMPLICIT_MODE
+-      : resolveToolMode(chatConfig) === 'agent'
+-        ? CONNECTOR_IMPLICIT_MODE
+-        : 'disabled';
 +  if (!entry) return CONNECTOR_IMPLICIT_MODE;
    return parsePluginEntry(entry).mode === 'disabled' ? 'disabled' : 'auto';
  };
@@ -3141,16 +3273,14 @@ index bc26048938..44599885cb 100644
    plugins: AgentPluginEntry[] | undefined,
    identifier: string,
 -  chatConfig?: Parameters<typeof resolveToolMode>[0],
--): boolean =>
--  resolveToolMode(chatConfig) !== 'agent' &&
--  !plugins?.some((entry) => parsePluginEntry(entry).identifier === identifier);
 +  _chatConfig?: Parameters<typeof resolveToolMode>[0],
-+): boolean => !plugins?.some((entry) => parsePluginEntry(entry).identifier === identifier);
- 
- const getPluginIdsByMode = (
-   plugins: AgentPluginEntry[] | undefined,
+ ): boolean =>
+-  resolveToolMode(chatConfig) !== 'agent' &&
+   !plugins?.some(
+     (entry) => parsePluginEntry(entry).identifier === normalizeBuiltinToolIdentifier(identifier),
+   );
 diff --git a/src/features/ChatInput/ActionBar/Tools/useControls.tsx b/src/features/ChatInput/ActionBar/Tools/useControls.tsx
-index 9cc3c937e3..9179477ae2 100644
+index a7d335b07f..2098df10a9 100644
 --- a/src/features/ChatInput/ActionBar/Tools/useControls.tsx
 +++ b/src/features/ChatInput/ActionBar/Tools/useControls.tsx
 @@ -4,7 +4,6 @@ import { isOnDemandBuiltinTool } from '@lobechat/builtin-tools';
@@ -3161,7 +3291,7 @@ index 9cc3c937e3..9179477ae2 100644
    setBuiltinPluginMode,
    upsertConnectorEnabled,
    upsertPluginMode,
-@@ -171,10 +170,9 @@ export const useControls = ({
+@@ -173,10 +172,9 @@ export const useControls = ({
    );
    const marketAgentSkills = useToolStore(agentSkillsSelectors.getMarketAgentSkills, isEqual);
    const userAgentSkills = useToolStore(agentSkillsSelectors.getUserAgentSkills, isEqual);
@@ -3176,7 +3306,7 @@ index 9cc3c937e3..9179477ae2 100644
      agentId,
      rawPlugins,
 diff --git a/src/features/ProfileEditor/AgentTool.tsx b/src/features/ProfileEditor/AgentTool.tsx
-index 44688289af..131952f3e7 100644
+index 1314f4f903..07d18e2ce9 100644
 --- a/src/features/ProfileEditor/AgentTool.tsx
 +++ b/src/features/ProfileEditor/AgentTool.tsx
 @@ -15,7 +15,6 @@ import {
@@ -3187,19 +3317,22 @@ index 44688289af..131952f3e7 100644
    setBuiltinPluginMode,
    upsertConnectorEnabled,
    upsertPluginMode,
-@@ -40,10 +39,7 @@ import MarketAgentSkillPopoverContent from '@/features/ChatInput/ActionBar/Tools
+@@ -40,13 +39,8 @@ import LobehubSkillServerItem from '@/features/ChatInput/ActionBar/Tools/Lobehub
+ import MarketAgentSkillPopoverContent from '@/features/ChatInput/ActionBar/Tools/MarketAgentSkillPopoverContent';
  import ToolItem from '@/features/ChatInput/ActionBar/Tools/ToolItem';
  import ToolItemDetailPopover from '@/features/ChatInput/ActionBar/Tools/ToolItemDetailPopover';
+-import { useConnectedCliConnectors } from '@/features/ChatInput/ActionBar/Tools/useCliConnectorItems';
  import { useResourceAccess } from '@/features/ResourcePermission/useResourceAccess';
 -import {
 -  getConnectedConnectorIds,
 -  getConnectorIdentifiers,
+-  getOptInConnectorIds,
 -} from '@/helpers/toolEngineering/connectorActivation';
 +import { getConnectorIdentifiers } from '@/helpers/toolEngineering/connectorActivation';
  import { useFetchInstalledPlugins } from '@/hooks/useFetchInstalledPlugins';
  import { usePermission } from '@/hooks/usePermission';
  import { useAgentStore } from '@/store/agent';
-@@ -125,6 +121,8 @@ export interface AgentToolProps {
+@@ -128,6 +122,8 @@ export interface AgentToolProps {
    variant?: 'chip' | 'list';
  }
  
@@ -3208,20 +3341,33 @@ index 44688289af..131952f3e7 100644
  const AgentTool = memo<AgentToolProps>(
    ({
      agentId,
-@@ -172,10 +170,6 @@ const AgentTool = memo<AgentToolProps>(
-         : builtinToolSelectors.metaList,
+@@ -164,7 +160,6 @@ const AgentTool = memo<AgentToolProps>(
+       () => new Set([...connectorIdList, ...CLI_CONNECTORS.map((c) => c.identifier)]),
+       [connectorIdList],
+     );
+-    const connectedCliConnectors = useConnectedCliConnectors();
+     const updateAgentConfigById = useAgentStore((s) => s.updateAgentConfigById);
+     const installedPluginList = useToolStore(pluginSelectors.installedPluginMetaList, isEqual);
+ 
+@@ -181,15 +176,6 @@ const AgentTool = memo<AgentToolProps>(
        isEqual,
      );
--    const connectedIds = useToolStore(
--      (s) => getConnectedConnectorIds(s, effectiveAgentId),
--      isEqual,
+     const createdAt = useAgentStore((s) => s.agentMap?.[effectiveAgentId]?.createdAt);
+-    // A user-defined MCP is left out unless this agent predates opt-in along with the MCP.
+-    const storeConnectedIds = useToolStore((s) => {
+-      const optIn = new Set(getOptInConnectorIds(s, effectiveAgentId, createdAt));
+-      return getConnectedConnectorIds(s, effectiveAgentId).filter((id) => !optIn.has(id));
+-    }, isEqual);
+-    const connectedIds = useMemo(
+-      () => [...storeConnectedIds, ...connectedCliConnectors.map((c) => c.identifier)],
+-      [storeConnectedIds, connectedCliConnectors],
 -    );
      const installedBuiltinSkills = useToolStore(
        builtinToolSelectors.installedBuiltinSkills,
        isEqual,
-@@ -192,25 +186,8 @@ const AgentTool = memo<AgentToolProps>(
+@@ -205,25 +191,8 @@ const AgentTool = memo<AgentToolProps>(
+       isEqual,
      );
-     const createdAt = useAgentStore((s) => s.agentMap[effectiveAgentId]?.createdAt);
      const implicitSkills = getImplicitBuiltinSkillIds(createdAt, config?.chatConfig);
 -    const implicitToolIds = useMemo(
 -      () =>
@@ -3248,19 +3394,22 @@ index 44688289af..131952f3e7 100644
        () => new Set([...getDisabledPluginIds(config?.plugins), ...legacyDisabledBuiltins]),
        [config?.plugins, legacyDisabledBuiltins],
 diff --git a/src/helpers/toolEngineering/connectorActivation.test.ts b/src/helpers/toolEngineering/connectorActivation.test.ts
-index 53538ceac8..76a659847a 100644
+index bd907abaa9..b91dbe7176 100644
 --- a/src/helpers/toolEngineering/connectorActivation.test.ts
 +++ b/src/helpers/toolEngineering/connectorActivation.test.ts
-@@ -39,11 +39,14 @@ describe('getConnectorIdentifiers', () => {
+@@ -58,13 +58,15 @@ describe('getConnectorIdentifiers', () => {
  });
  
  describe('resolveAgentConnectorActivation', () => {
 -  it('offers a new connection to ordinary agents without injecting it', () => {
 +  it('keeps a new connection off until the agent turns it on (MSM)', () => {
      const { activation, offIds } = resolveAgentConnectorActivation({ plugins: [] }, [], toolState);
--    expect(offIds).toEqual(['agent-only-mcp']);
--    expect(resolveAgentConnectorActivation({ id: 'agent-1' }, [], toolState).offIds).toEqual([]);
+-    expect(offIds).toEqual(['custom-mcp', 'agent-only-mcp']);
+-    expect(resolveAgentConnectorActivation({ id: 'agent-1' }, [], toolState).offIds).toEqual([
+-      'custom-mcp',
+-    ]);
 -    expect(activation.isAllowed('linear')).toBe(true);
++    expect(offIds).toContain('custom-mcp');
 +    expect(offIds).toContain('agent-only-mcp');
 +    expect(offIds).toContain('linear');
 +    expect(resolveAgentConnectorActivation({ id: 'agent-1' }, [], toolState).offIds).toContain(
@@ -3270,7 +3419,60 @@ index 53538ceac8..76a659847a 100644
      expect(activation.isInjected('linear')).toBe(false);
    });
  
-@@ -83,7 +86,7 @@ describe('resolveAgentConnectorActivation', () => {
+@@ -100,7 +102,7 @@ describe('resolveAgentConnectorActivation', () => {
+     ).not.toContain('legacy-custom');
+   });
+ 
+-  it('keeps pre-cutoff user-defined MCPs and legacy custom plugins on for pre-cutoff agents', () => {
++  it('keeps every connector off for pre-cutoff agents until turned on (MSM)', () => {
+     const state = {
+       ...toolState,
+       connectors: [
+@@ -127,10 +129,19 @@ describe('resolveAgentConnectorActivation', () => {
+       [],
+       state,
+     );
+-    expect(legacyAgent.activation.isAllowed('legacy-mcp')).toBe(true);
+-    expect(legacyAgent.activation.isAllowed('legacy-custom')).toBe(true);
++    expect(legacyAgent.activation.isAllowed('legacy-mcp')).toBe(false);
++    expect(legacyAgent.activation.isAllowed('legacy-custom')).toBe(false);
+     expect(legacyAgent.activation.isAllowed('new-mcp')).toBe(false);
+-    expect(legacyAgent.offIds).toEqual(['new-mcp', 'agent-only-mcp']);
++
++    const onLegacyAgent = resolveAgentConnectorActivation(
++      {
++        createdAt: '2026-11-25T00:00:00Z',
++        plugins: [{ identifier: 'legacy-mcp', mode: 'auto' }],
++      },
++      [],
++      state,
++    );
++    expect(onLegacyAgent.activation.isAllowed('legacy-mcp')).toBe(true);
+ 
+     const disabledOnLegacyAgent = resolveAgentConnectorActivation(
+       {
+@@ -151,12 +162,19 @@ describe('resolveAgentConnectorActivation', () => {
+     expect(newAgent.activation.isAllowed('legacy-custom')).toBe(false);
+   });
+ 
+-  it('leaves the connector an agent owns on by default', () => {
++  it('keeps even the connector an agent owns off until the agent turns it on (MSM)', () => {
+     expect(getOptInConnectorIds(toolState, 'agent-1')).toEqual(['custom-mcp']);
+     expect(
+       resolveAgentConnectorActivation({ id: 'agent-1' }, [], toolState).activation.isAllowed(
+         'agent-only-mcp',
+       ),
++    ).toBe(false);
++    expect(
++      resolveAgentConnectorActivation(
++        { id: 'agent-1', plugins: [{ identifier: 'agent-only-mcp', mode: 'auto' }] },
++        [],
++        toolState,
++      ).activation.isAllowed('agent-only-mcp'),
+     ).toBe(true);
+   });
+ 
+@@ -196,7 +214,7 @@ describe('resolveAgentConnectorActivation', () => {
  });
  
  describe('applyAgentConnectorActivation', () => {
@@ -3279,7 +3481,7 @@ index 53538ceac8..76a659847a 100644
      const connectors = resolveAgentConnectorActivation(
        { plugins: ['gmail', 'lobe-image-generation', 'library-skill'] },
        [],
-@@ -95,10 +98,10 @@ describe('applyAgentConnectorActivation', () => {
+@@ -208,10 +226,10 @@ describe('applyAgentConnectorActivation', () => {
          ['gmail', 'lobe-image-generation', 'library-skill'],
          connectors,
        ),
@@ -3292,7 +3494,7 @@ index 53538ceac8..76a659847a 100644
      const connectors = resolveAgentConnectorActivation(
        {
          chatConfig: { skillActivateMode: 'manual' },
-@@ -109,7 +112,7 @@ describe('applyAgentConnectorActivation', () => {
+@@ -222,7 +240,7 @@ describe('applyAgentConnectorActivation', () => {
      );
  
      expect(connectors.offIds).not.toContain('linear');
@@ -3302,10 +3504,10 @@ index 53538ceac8..76a659847a 100644
  
    it('keeps a connector this turn mentions', () => {
 diff --git a/src/helpers/toolEngineering/connectorActivation.ts b/src/helpers/toolEngineering/connectorActivation.ts
-index 20b052dc46..2676a0d3c7 100644
+index 249e6c587a..2727852db2 100644
 --- a/src/helpers/toolEngineering/connectorActivation.ts
 +++ b/src/helpers/toolEngineering/connectorActivation.ts
-@@ -5,12 +5,7 @@ import {
+@@ -6,12 +6,7 @@ import {
    hasConnectorActivator,
    resolveConnectorActivation,
  } from '@lobechat/mecha';
@@ -3317,12 +3519,12 @@ index 20b052dc46..2676a0d3c7 100644
 -} from '@lobechat/types';
 +import { type AgentPluginEntry, getOptedInPluginIds } from '@lobechat/types';
  
+ import { getAgentStoreState } from '@/store/agent';
  import { getToolStoreState } from '@/store/tool';
- import type { ToolStoreState } from '@/store/tool/initialState';
-@@ -94,10 +89,11 @@ export const resolveAgentConnectorActivation = (
-   const unavailable = connectorIds.filter((id) => !available.has(id));
+@@ -138,10 +133,11 @@ export const resolveAgentConnectorActivation = (
+   );
    const activation = resolveConnectorActivation({
-     disabledIds: [...disabledIds, ...unavailable],
+     disabledIds: [...disabledIds, ...unavailable, ...notOptedIn],
 -    discoverByDefault: resolveToolMode(agent.chatConfig) === 'agent',
 +    // MSM: no mode discovers connectors by default; only those the agent turned on.
 +    discoverByDefault: false,
@@ -3332,7 +3534,7 @@ index 20b052dc46..2676a0d3c7 100644
 +      [...(agent.enabledPluginIds ?? getOptedInPluginIds(agent.plugins)), ...turnIds],
        disabledIds,
      ),
-     optedInIds: getOptedInPluginIds(agent.plugins),
+     optedInIds,
 diff --git a/src/helpers/toolEngineering/index.ts b/src/helpers/toolEngineering/index.ts
 index be5cc52901..50015247b8 100644
 --- a/src/helpers/toolEngineering/index.ts
@@ -3372,7 +3574,7 @@ index be5cc52901..50015247b8 100644
        ),
      },
 diff --git a/src/store/tool/slices/builtin/selectors.test.ts b/src/store/tool/slices/builtin/selectors.test.ts
-index 20d3fa3079..f120753e05 100644
+index 9b8de6df5b..2ddee817d3 100644
 --- a/src/store/tool/slices/builtin/selectors.test.ts
 +++ b/src/store/tool/slices/builtin/selectors.test.ts
 @@ -129,14 +129,14 @@ describe('builtinToolSelectors', () => {
@@ -3386,22 +3588,22 @@ index 20d3fa3079..f120753e05 100644
        builtinToolSelectors.metaListIncludingHidden,
      ]) {
        const ids = select(initialState).map((tool) => tool.identifier);
--      expect(ids).not.toContain('lobe-skills');
+-      expect(ids).not.toContain('builtin-skills');
 -      expect(ids).not.toContain('lobe-activator');
-+      expect(ids).toContain('lobe-skills');
++      expect(ids).toContain('builtin-skills');
 +      expect(ids).toContain('lobe-activator');
        expect(ids).toContain('lobe-skill-store');
      }
    });
 diff --git a/src/store/tool/slices/builtin/selectors.ts b/src/store/tool/slices/builtin/selectors.ts
-index 9cb2e180a8..accecad768 100644
+index c917a70343..accecad768 100644
 --- a/src/store/tool/slices/builtin/selectors.ts
 +++ b/src/store/tool/slices/builtin/selectors.ts
 @@ -172,7 +172,6 @@ const EXCLUDED_TOOLS = new Set([
    'lobe-agent-builder',
    'lobe-group-agent-builder',
    'lobe-group-management',
--  'lobe-skills',
+-  'builtin-skills',
  ]);
  
  /**
@@ -3409,10 +3611,10 @@ index 9cb2e180a8..accecad768 100644
 2.39.5
 
 
-From 75047d41075344b79adc9ebcfd84743a82fd8a37 Mon Sep 17 00:00:00 2001
+From 2cdc1ddcb86392ae618029887b927bf0e68d8f97 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:21 +0000
-Subject: [PATCH 08/22] ✨ feat(agent): summarize topics in the conversation
+Subject: [PATCH 08/23] ✨ feat(agent): summarize topics in the conversation
  language
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3454,10 +3656,10 @@ index f8194b9dfd..8473bf11f9 100644
 2.39.5
 
 
-From 2dbbca798b60d4ff032ad446e4ac299fd2c9f909 Mon Sep 17 00:00:00 2001
+From d1d48f38d2896c81a2ba3a22b7dbbeb1f4bf6db7 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:31:23 +0000
-Subject: [PATCH 09/22] 🐛 fix(qstash): construct the client lazily and drop
+Subject: [PATCH 09/23] 🐛 fix(qstash): construct the client lazily and drop
  debug logs
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3637,10 +3839,10 @@ index 2d01dae7ed..cb311c47e6 100644
 2.39.5
 
 
-From e64f6d073e4d0f47a494b4c61545d0f5114129a3 Mon Sep 17 00:00:00 2001
+From 0a27eeefeee283859c0899887aee1719c437f2e3 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 2 Nov 2026 03:55:50 +0000
-Subject: [PATCH 10/22] ✨ feat(ui): keep patched fonts at the app boundary
+Subject: [PATCH 10/23] ✨ feat(ui): keep patched fonts at the app boundary
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -3716,10 +3918,10 @@ index 8a03e28eb6..820463cbd1 100644
  
    <body>
 diff --git a/index.html b/index.html
-index 5c3972c99e..021623e67d 100644
+index de93f363f1..f0d0c6ced4 100644
 --- a/index.html
 +++ b/index.html
-@@ -127,6 +127,12 @@
+@@ -217,6 +217,12 @@
      <script>
        window.__SERVER_CONFIG__ = undefined; /* SERVER_CONFIG */
      </script>
@@ -3832,10 +4034,10 @@ index 33486bce1b..7c4cdb6b27 100644
 2.39.5
 
 
-From e56380a810b429ba64f0b50329a728973ceed2f7 Mon Sep 17 00:00:00 2001
+From ae8c39100acc4cd955a78368463c2b8852c59c6f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:41 +0000
-Subject: [PATCH 11/22] ✨ feat(ui): offer only English and Japanese
+Subject: [PATCH 11/23] ✨ feat(ui): offer only English and Japanese
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -3917,10 +4119,10 @@ index 0dd8228306..e3bb30bc76 100644
 2.39.5
 
 
-From 4a87e76615548c5d0853b839f5ac8d2434030405 Mon Sep 17 00:00:00 2001
+From 21169836b78201ae87473693ca74d033bfdba47b Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 13 Nov 2026 01:05:12 +0000
-Subject: [PATCH 12/22] ✨ feat(ui): keep user-message edits manual
+Subject: [PATCH 12/23] ✨ feat(ui): keep user-message edits manual
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -3952,10 +4154,10 @@ index 4c6ffb7dba..5e7c432f4a 100644
    });
  
 diff --git a/src/features/Conversation/Messages/User/components/MessageContent.test.tsx b/src/features/Conversation/Messages/User/components/MessageContent.test.tsx
-index 5fe45fdd48..33ae350ca1 100644
+index 68ec236bff..d5926b5e0e 100644
 --- a/src/features/Conversation/Messages/User/components/MessageContent.test.tsx
 +++ b/src/features/Conversation/Messages/User/components/MessageContent.test.tsx
-@@ -60,7 +60,7 @@ describe('User MessageContent', () => {
+@@ -81,7 +81,7 @@ describe('User MessageContent', () => {
      expect(document.body.textContent).not.toContain('<speaker');
    });
  
@@ -3964,7 +4166,7 @@ index 5fe45fdd48..33ae350ca1 100644
      render(
        <MessageContent
          content={'markdown-content'}
-@@ -78,8 +78,8 @@ describe('User MessageContent', () => {
+@@ -99,8 +99,8 @@ describe('User MessageContent', () => {
        />,
      );
  
@@ -3976,10 +4178,10 @@ index 5fe45fdd48..33ae350ca1 100644
  
    /**
 diff --git a/src/features/Conversation/Messages/User/components/MessageContent.tsx b/src/features/Conversation/Messages/User/components/MessageContent.tsx
-index 61120040ac..3527d84dc6 100644
+index f0854df23c..e62cad7991 100644
 --- a/src/features/Conversation/Messages/User/components/MessageContent.tsx
 +++ b/src/features/Conversation/Messages/User/components/MessageContent.tsx
-@@ -3,14 +3,11 @@ import { memo, useMemo } from 'react';
+@@ -3,15 +3,12 @@ import { memo, useMemo } from 'react';
  
  import CollapsibleContent from '@/components/CollapsibleContent';
  import MarkdownMessage from '@/features/Conversation/Markdown';
@@ -3990,14 +4192,15 @@ index 61120040ac..3527d84dc6 100644
  import { type UIChatMessage } from '@/types/index';
  
 -import { useStartTopicConversation } from '../../../hooks/useStartTopicConversation';
+ import { readCardAction } from '../cardAction';
 -import { hasRenderableEditorData } from '../editorData';
  import { useMarkdown } from '../useMarkdown';
  import AudioFileListViewer from './AudioFileListViewer';
- import ChannelPromptContent from './ChannelPromptContent';
-@@ -18,13 +15,11 @@ import FileListViewer from './FileListViewer';
+ import CardActionContent from './CardActionContent';
+@@ -19,13 +16,11 @@ import ChannelPromptContent from './ChannelPromptContent';
+ import FileListViewer from './FileListViewer';
  import ImageFileListViewer from './ImageFileListViewer';
  import PageSelections from './PageSelections';
- import ReferencedMessage from './ReferencedMessage';
 -import RichTextMessage from './RichTextMessage';
  import VideoFileListViewer from './VideoFileListViewer';
  
@@ -4006,17 +4209,19 @@ index 61120040ac..3527d84dc6 100644
 +  ({ id, content, imageList, videoList, audioList, fileList, metadata }) => {
      const markdownProps = useMarkdown(id);
 -    const startTopicConversation = useStartTopicConversation();
-     const selections = metadata?.contextSelections?.length
-       ? metadata.contextSelections
-       : metadata?.pageSelections;
-@@ -40,16 +35,8 @@ const UserMessageContent = memo<UIChatMessage>(
-     // A Channel run's prompt shows as the request it answers, its context folded away.
+     const selections = useMemo(() => {
+       const contextSelections = metadata?.contextSelections?.filter(
+         (selection) => selection.source !== 'message',
+@@ -44,18 +39,10 @@ const UserMessageContent = memo<UIChatMessage>(
      const channelPrompt = useMemo(() => parseChannelPrompt(content), [content]);
+     const cardAction = useMemo(() => readCardAction(content), [content]);
  
 -    const hasEditorData = hasRenderableEditorData(editorData);
 -
      const textBody = channelPrompt ? (
        <ChannelPromptContent markdownProps={markdownProps} prompt={channelPrompt} />
+     ) : cardAction ? (
+       <CardActionContent action={cardAction} content={content} markdownProps={markdownProps} />
 -    ) : hasEditorData ? (
 -      // Rich-text folder chips render headlessly, so they receive the
 -      // conversation through context rather than props.
@@ -4160,10 +4365,10 @@ index d5e11d7aa1..16812b2ac2 100644
 2.39.5
 
 
-From 826050907b03e43b2317202132f212bd678983ee Mon Sep 17 00:00:00 2001
+From ec78a11f634932208502a0a01dce1bac66fb22b6 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:55 +0000
-Subject: [PATCH 13/22] ✨ feat(ui): show exact token counts
+Subject: [PATCH 13/23] ✨ feat(ui): show exact token counts
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4244,7 +4449,7 @@ index d1a2efccae..b376602cb9 100644
  };
  
 diff --git a/src/features/Conversation/ChatInput/OpStatusTray.tsx b/src/features/Conversation/ChatInput/OpStatusTray.tsx
-index 70bf5857a9..735d6a713a 100644
+index 4d5815a2ee..6ae035c63b 100644
 --- a/src/features/Conversation/ChatInput/OpStatusTray.tsx
 +++ b/src/features/Conversation/ChatInput/OpStatusTray.tsx
 @@ -168,9 +168,7 @@ const ActivityGlyph = () => (
@@ -4262,10 +4467,10 @@ index 70bf5857a9..735d6a713a 100644
 2.39.5
 
 
-From 4babc45384fcb75f4e59a7dacd777a3a128d1fd7 Mon Sep 17 00:00:00 2001
+From 10ad46d1a9b53b0a0eb5e771175f052c94d70792 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 15:36:06 +0000
-Subject: [PATCH 14/22] ✨ feat(ui): use MSM defaults for model and share
+Subject: [PATCH 14/23] ✨ feat(ui): use MSM defaults for model and share
  panels
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4285,7 +4490,7 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  4 files changed, 11 insertions(+), 6 deletions(-)
 
 diff --git a/src/features/ModelSwitchPanel/components/PanelContent.tsx b/src/features/ModelSwitchPanel/components/PanelContent.tsx
-index e035a54886..a794d94d4d 100644
+index 849197cb0d..bc6d99184a 100644
 --- a/src/features/ModelSwitchPanel/components/PanelContent.tsx
 +++ b/src/features/ModelSwitchPanel/components/PanelContent.tsx
 @@ -1,5 +1,5 @@
@@ -4295,7 +4500,7 @@ index e035a54886..a794d94d4d 100644
  import { useMemo } from 'react';
  import { Rnd } from 'react-rnd';
  
-@@ -88,6 +88,14 @@ export const PanelContent: FC<PanelContentProps> = ({
+@@ -100,6 +100,14 @@ export const PanelContent: FC<PanelContentProps> = ({
      </>
    );
  
@@ -4311,7 +4516,7 @@ index e035a54886..a794d94d4d 100644
      <>
        <div
 diff --git a/src/features/ShareModal/Modal.tsx b/src/features/ShareModal/Modal.tsx
-index d04d3f80f1..dd5c871f69 100644
+index 69d76f64e2..5e7595a674 100644
 --- a/src/features/ShareModal/Modal.tsx
 +++ b/src/features/ShareModal/Modal.tsx
 @@ -25,7 +25,7 @@ export interface OpenShareModalOptions {
@@ -4337,10 +4542,10 @@ index 6249d4dddb..2f904b212e 100644
    withSystemRole: true,
  };
 diff --git a/src/store/global/initialState.ts b/src/store/global/initialState.ts
-index d001709ac3..90f73610bc 100644
+index 0bbbc9f5cb..722bde5813 100644
 --- a/src/store/global/initialState.ts
 +++ b/src/store/global/initialState.ts
-@@ -159,9 +159,6 @@ export type ModelDetailPanelExpandedKey = (typeof MODEL_DETAIL_PANEL_EXPANDED_KE
+@@ -160,9 +160,6 @@ export type ModelDetailPanelExpandedKey = (typeof MODEL_DETAIL_PANEL_EXPANDED_KE
   * newly added sections default to expanded automatically.
   */
  export const MODEL_DETAIL_PANEL_EXPANDABLE_KEYS = [
@@ -4354,10 +4559,10 @@ index d001709ac3..90f73610bc 100644
 2.39.5
 
 
-From 80817f9d1f04177f49f4a016a338dedf766d136d Mon Sep 17 00:00:00 2001
+From 40d5d0f977e8f4193d5a3b813c334c8439030165 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 23 Nov 2026 08:50:31 +0000
-Subject: [PATCH 15/22] ✨ feat(ui): shorten topic previews and honor
+Subject: [PATCH 15/23] ✨ feat(ui): shorten topic previews and honor
  modifier-clicks
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4370,10 +4575,10 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  2 files changed, 39 insertions(+), 10 deletions(-)
 
 diff --git a/src/features/AgentSidebar/Topic/List/Item/index.tsx b/src/features/AgentSidebar/Topic/List/Item/index.tsx
-index a16419eda6..29588d2015 100644
+index 4ffa540586..0001c2da31 100644
 --- a/src/features/AgentSidebar/Topic/List/Item/index.tsx
 +++ b/src/features/AgentSidebar/Topic/List/Item/index.tsx
-@@ -50,6 +50,7 @@ import { operationSelectors } from '@/store/chat/selectors';
+@@ -52,6 +52,7 @@ import { operationSelectors } from '@/store/chat/selectors';
  import { messageMapKey } from '@/store/chat/utils/messageMapKey';
  import { useUserStore } from '@/store/user';
  import { preferenceSelectors, userProfileSelectors } from '@/store/user/selectors';
@@ -4381,7 +4586,7 @@ index a16419eda6..29588d2015 100644
  
  import { useTopicHoverPrefetch } from '../../hooks/topicHoverPrefetch/useTopicHoverPrefetch';
  import { markSidebarTopicActivation } from '../../hooks/useScrollActiveTopicIntoView';
-@@ -329,10 +330,15 @@ const TopicItemRow = memo<TopicItemRowProps>(
+@@ -334,10 +335,15 @@ const TopicItemRow = memo<TopicItemRowProps>(
      // gesture (Cmd/Ctrl+click, middle click, or the context menu): a double
      // click used to open one, and a lagging UI turned repeated clicks into
      // unwanted tabs.
@@ -4402,10 +4607,10 @@ index a16419eda6..29588d2015 100644
      // Double clicking the row, or the menu's Rename, turns the title into an
      // input in place. The first click of a double click has already switched
 diff --git a/src/features/AgentTopicManager/TopicCard.tsx b/src/features/AgentTopicManager/TopicCard.tsx
-index 2c5916afc9..fa46382842 100644
+index 1718b11139..6031a24cc3 100644
 --- a/src/features/AgentTopicManager/TopicCard.tsx
 +++ b/src/features/AgentTopicManager/TopicCard.tsx
-@@ -4,13 +4,14 @@ import { AGENT_CHAT_TOPIC_URL } from '@lobechat/const';
+@@ -4,7 +4,7 @@ import { AGENT_CHAT_TOPIC_URL } from '@lobechat/const';
  import { formatPrice, formatTokenNumber } from '@lobechat/utils/format';
  import { Block, Checkbox, createStaticStyles, cssVar, Flexbox, Icon, Tag, Text } from '@lobehub/ui';
  import { CircleDollarSign, FolderIcon, GitBranchIcon, MessageSquare, Pin, Zap } from 'lucide-react';
@@ -4414,14 +4619,15 @@ index 2c5916afc9..fa46382842 100644
  import { useTranslation } from 'react-i18next';
  
  import { getPlatformIcon } from '@/features/AgentChannel/const';
- import { useWorkspaceAwareNavigate } from '@/features/Workspace/useWorkspaceAwareNavigate';
- import { useActivityTime } from '@/hooks/useActivityTime';
+@@ -13,6 +13,7 @@ import { useActivityTime } from '@/hooks/useActivityTime';
+ import { useDensityTokens } from '@/styles/density';
+ import { densityVars } from '@/styles/densityVars';
  import type { ChatTopic } from '@/types/topic';
 +import { isModifierClick } from '@/utils/navigation';
  
  import StatusDot from './StatusDot';
  import { useTopicsViewStore } from './store';
-@@ -122,6 +123,8 @@ const TopicCard = memo<TopicCardProps>(({ topic, agentId }) => {
+@@ -130,6 +131,8 @@ const TopicCard = memo<TopicCardProps>(({ topic, agentId }) => {
      [selectMode, topic.id, agentId, toggleSelected, navigate],
    );
  
@@ -4430,7 +4636,7 @@ index 2c5916afc9..fa46382842 100644
    const handleCheckboxChange = useCallback(() => {
      if (!selectMode) toggleSelectMode();
      toggleSelected(topic.id);
-@@ -139,10 +142,15 @@ const TopicCard = memo<TopicCardProps>(({ topic, agentId }) => {
+@@ -147,10 +150,15 @@ const TopicCard = memo<TopicCardProps>(({ topic, agentId }) => {
    // Preview priority: user-written description → AI history summary → first user
    // message (sliced server-side when neither richer field exists).
    const firstMessage = topic.firstUserMessage?.trim();
@@ -4450,10 +4656,10 @@ index 2c5916afc9..fa46382842 100644
    const updatedAt = useActivityTime(topic.updatedAt);
    // Postgres `numeric` / `int` round-trip through TRPC/JSON as strings in
    // some shapes, so coerce defensively before any `.toFixed` / format call.
-@@ -178,7 +186,22 @@ const TopicCard = memo<TopicCardProps>(({ topic, agentId }) => {
-           />
-         )}
-         <Text className={styles.title} fontSize={14} weight={600}>
+@@ -191,7 +199,22 @@ const TopicCard = memo<TopicCardProps>(({ topic, agentId }) => {
+           lineHeight={`${tokens.lineHeight}px`}
+           weight={600}
+         >
 -          {topic.title || t('defaultTitle')}
 +          <a
 +            href={href}
@@ -4478,158 +4684,156 @@ index 2c5916afc9..fa46382842 100644
 2.39.5
 
 
-From 822d4f1635f37b2f98cf26a719c3768ed0099309 Mon Sep 17 00:00:00 2001
+From aa3354739eca324e53046612573f285896487ee3 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Fri, 25 Sep 2026 04:09:38 +0000
-Subject: [PATCH 16/22] ✨ feat(ui): add text verbosity to the composer model
- menu
+Date: Fri, 11 Dec 2026 02:02:46 +0000
+Subject: [PATCH 16/23] ✨ feat(ui): add text verbosity to the composer model
+ panel
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-Mobile cannot reach the desktop verbosity slider. Offer Low, Medium, and High on the model menu, writing the same agent chat config the slider already uses.
+Mobile cannot reach the desktop verbosity slider in the Advanced
+Parameters sidebar. The model panel footer, next to the reasoning effort
+bar, now has a Text Verbosity row (Low, Medium, High) that writes the
+same agent chat config the slider already uses. A pinned model still
+opens the footer when verbosity can be changed there.
 
-Co-authored-by: Cursor Grok 4.7 <cursoragent@cursor.com.invalid>
+Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
 ---
- .../ActionBar/Model/SelectorMenu.tsx          | 44 ++++++++++++--
- .../ChatInput/ActionBar/Model/index.tsx       | 14 +++--
- .../hooks/useTextVerbosityControl.ts          | 57 +++++++++++++++++++
- 3 files changed, 106 insertions(+), 9 deletions(-)
+ .../ActionBar/Model/TextVerbosityBar.tsx      | 72 +++++++++++++++++++
+ .../ChatInput/ActionBar/Model/index.tsx       | 21 ++++--
+ .../hooks/useTextVerbosityControl.ts          | 57 +++++++++++++++
+ 3 files changed, 145 insertions(+), 5 deletions(-)
+ create mode 100644 src/features/ChatInput/ActionBar/Model/TextVerbosityBar.tsx
  create mode 100644 src/features/ChatInput/hooks/useTextVerbosityControl.ts
 
-diff --git a/src/features/ChatInput/ActionBar/Model/SelectorMenu.tsx b/src/features/ChatInput/ActionBar/Model/SelectorMenu.tsx
-index ffcb1ec8c6..9a108e0895 100644
---- a/src/features/ChatInput/ActionBar/Model/SelectorMenu.tsx
-+++ b/src/features/ChatInput/ActionBar/Model/SelectorMenu.tsx
-@@ -26,6 +26,7 @@ import type { EnabledProviderWithModels } from '@/types/aiProvider';
- import type { SelectorSubmenuItem } from '../../components/buildSelectorSubmenu';
- import { buildSelectorSubmenu } from '../../components/buildSelectorSubmenu';
- import type { ReasoningEffortControl } from '../../hooks/useReasoningEffortControl';
+diff --git a/src/features/ChatInput/ActionBar/Model/TextVerbosityBar.tsx b/src/features/ChatInput/ActionBar/Model/TextVerbosityBar.tsx
+new file mode 100644
+index 0000000000..20cc26ffae
+--- /dev/null
++++ b/src/features/ChatInput/ActionBar/Model/TextVerbosityBar.tsx
+@@ -0,0 +1,72 @@
++import { Segmented } from '@lobehub/ui';
++import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
++import * as stylex from '@stylexjs/stylex';
++import type { KeyboardEvent } from 'react';
++import { memo } from 'react';
++
 +import type { TextVerbosity, TextVerbosityControl } from '../../hooks/useTextVerbosityControl';
- import { type DropdownPlacement } from '../context';
- 
- const styles = stylex.create({
-@@ -63,6 +64,12 @@ const SubmenuArrow = () => (
-   </svg>
- );
- 
++
++const styles = stylex.create({
++  label: { flexShrink: 0, fontSize: '12px', color: cssVar.colorTextTertiary },
++  root: {
++    display: 'flex',
++    flexShrink: 0,
++    gap: '12px',
++    alignItems: 'center',
++    justifyContent: 'space-between',
++    minHeight: '40px',
++    paddingBlockStart: '4px',
++    paddingBlockEnd: '4px',
++    paddingInline: '12px',
++    backgroundColor: cssVar.colorFillQuaternary,
++  },
++});
++
 +const TEXT_VERBOSITY_LABELS = {
 +  high: 'High',
 +  low: 'Low',
 +  medium: 'Medium',
 +} as const satisfies Record<TextVerbosity, string>;
 +
- interface SelectorMenuProps {
-   canSelectModel: boolean;
-   children: ReactNode;
-@@ -75,12 +82,13 @@ interface SelectorMenuProps {
-   openOnHover?: boolean;
-   placement?: DropdownPlacement;
-   provider: string;
-+  verbosity: TextVerbosityControl;
- }
- 
- /**
-- * Model + reasoning effort as one control: the collapsed menu names both
-- * current values, and each opens its own submenu — the model one mounting the
-- * full model panel. Mirrors the heterogeneous-agent selector so both chat
-+ * Model, reasoning effort, and text verbosity as one control. The chip names the
-+ * model and effort; each setting opens its own submenu, and the model one mounts
-+ * the full model panel. Mirrors the heterogeneous-agent selector so both chat
-  * surfaces read the same way.
-  */
- const SelectorMenu = memo<SelectorMenuProps>(
-@@ -96,6 +104,7 @@ const SelectorMenu = memo<SelectorMenuProps>(
-     openOnHover = false,
-     placement = 'topLeft',
-     provider,
-+    verbosity,
-   }) => {
-     const { t } = useTranslation('chat');
-     const [open, setOpen] = useState(false);
-@@ -147,8 +156,35 @@ const SelectorMenu = memo<SelectorMenuProps>(
-           }),
-         );
- 
-+      if (verbosity.available)
-+        rows.push(
-+          buildSelectorSubmenu({
-+            current: verbosity.value,
-+            label: 'Text Verbosity',
-+            onSelect: verbosity.select,
-+            options: verbosity.levels.map((level) => ({
-+              label: TEXT_VERBOSITY_LABELS[level],
-+              value: level,
-+            })),
-+            valueLabel: TEXT_VERBOSITY_LABELS[verbosity.value],
-+          }),
-+        );
++/** Keys the segmented control acts on; the host menu would take them for item navigation. */
++const CONTROL_KEYS = new Set(['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'Enter']);
 +
-       return rows;
--    }, [effortLevels, effortValue, hasEffort, hasReasoningMode, modeLevels, modeValue, select, t]);
-+    }, [
-+      effortLevels,
-+      effortValue,
-+      hasEffort,
-+      hasReasoningMode,
-+      modeLevels,
-+      modeValue,
-+      select,
-+      t,
-+      verbosity.available,
-+      verbosity.levels,
-+      verbosity.select,
-+      verbosity.value,
-+    ]);
- 
-     const modelMeta = (
-       <DropdownMenuItemExtra className={stylex.props(styles.meta).className}>
++const keepControlKeys = (event: KeyboardEvent) => {
++  if (CONTROL_KEYS.has(event.key)) event.stopPropagation();
++};
++
++interface TextVerbosityBarProps {
++  verbosity: TextVerbosityControl;
++}
++
++/**
++ * Text verbosity of the selected model as one always-visible footer row, next to the
++ * reasoning effort bar. Mobile has no Advanced Parameters sidebar, so this is where it
++ * picks verbosity; it writes the same agent chat config the desktop slider uses.
++ */
++const TextVerbosityBar = memo<TextVerbosityBarProps>(({ verbosity }) => (
++  <div
++    aria-label={'Text Verbosity'}
++    role={'group'}
++    {...stylex.props(styles.root)}
++    onKeyDown={keepControlKeys}
++  >
++    <span {...stylex.props(styles.label)}>Text Verbosity</span>
++    <Segmented
++      size={'small'}
++      value={verbosity.value}
++      variant={'outlined'}
++      options={verbosity.levels.map((level) => ({
++        label: TEXT_VERBOSITY_LABELS[level],
++        value: level,
++      }))}
++      onChange={(level) => {
++        if (level !== verbosity.value) verbosity.select(level as TextVerbosity);
++      }}
++    />
++  </div>
++));
++
++TextVerbosityBar.displayName = 'TextVerbosityBar';
++
++export default TextVerbosityBar;
 diff --git a/src/features/ChatInput/ActionBar/Model/index.tsx b/src/features/ChatInput/ActionBar/Model/index.tsx
-index e531d4ea84..fa5ce738ce 100644
+index e793ad3cb6..ab01a5f630 100644
 --- a/src/features/ChatInput/ActionBar/Model/index.tsx
 +++ b/src/features/ChatInput/ActionBar/Model/index.tsx
-@@ -18,6 +18,7 @@ import { useAgentId } from '../../hooks/useAgentId';
+@@ -20,8 +20,10 @@ import { useAgentId } from '../../hooks/useAgentId';
  import { useAgentModelSelection } from '../../hooks/useAgentModelSelection';
  import { useModelLockTooltip } from '../../hooks/useModelLockTooltip';
  import { useReasoningEffortControl } from '../../hooks/useReasoningEffortControl';
 +import { useTextVerbosityControl } from '../../hooks/useTextVerbosityControl';
  import { useActionBarContext } from '../context';
- import SelectorMenu from './SelectorMenu';
+ import ReasoningEffortBar from './ReasoningEffortBar';
++import TextVerbosityBar from './TextVerbosityBar';
  import { useTopicModelSwitch } from './useTopicModelSwitch';
-@@ -69,8 +70,10 @@ const ModelSwitch = memo(() => {
+ 
+ const styles = stylex.create({
+@@ -81,8 +83,9 @@ const ModelSwitch = memo(() => {
    // second action slot. Like the model, it pins to the composer's topic when
    // there is one and edits the user's per-model default otherwise.
    const effort = useReasoningEffortControl(model, provider, topicId ?? undefined);
 -  // A pinned model still opens the menu when there is an effort to pick there.
 -  const interactive = canSelectModel || effort.hasReasoningParams;
 +  const verbosity = useTextVerbosityControl(model, provider);
-+  // A pinned model still opens the menu when effort or text verbosity can be changed.
-+  const showSelectorMenu = effort.hasReasoningParams || verbosity.available;
-+  const interactive = canSelectModel || showSelectorMenu;
++  // A pinned model still opens the menu when effort or text verbosity can be changed there.
++  const interactive = canSelectModel || effort.hasReasoningParams || verbosity.available;
  
    // Both current values on one chip, the way the heterogeneous selector reads:
    // "GPT-5.6 Sol 中". The effort half is dropped for models without one; the
-@@ -98,9 +101,9 @@ const ModelSwitch = memo(() => {
-   if (!canDisplayModel)
-     return isModelLoading ? <SkeletonBar height={28} radius={6} width={96} /> : null;
+@@ -113,9 +116,17 @@ const ModelSwitch = memo(() => {
+   // The selected model's effort sits in the model panel's footer, so the chip opens one
+   // surface for both settings. Keyed by model: a level held while dragging must not
+   // carry over to another model's levels.
+-  const effortBar = effort.hasReasoningParams ? (
+-    <ReasoningEffortBar effort={effort} key={`${provider}/${model}`} />
+-  ) : undefined;
++  // Text verbosity joins it there as its own row, so mobile (which has no Advanced
++  // Parameters sidebar) can still pick it.
++  const effortBar =
++    effort.hasReasoningParams || verbosity.available ? (
++      <>
++        {effort.hasReasoningParams && (
++          <ReasoningEffortBar effort={effort} key={`${provider}/${model}`} />
++        )}
++        {verbosity.available && <TextVerbosityBar verbosity={verbosity} />}
++      </>
++    ) : undefined;
  
--  // Model + effort in one menu, so the two settings that decide how a turn runs
--  // are picked in the same place (see SelectorMenu).
--  if (effort.hasReasoningParams)
-+  // Model, effort, and text verbosity in one menu, so the settings that decide
-+  // how a turn runs are picked in the same place (see SelectorMenu).
-+  if (showSelectorMenu)
-     return (
-       <SelectorMenu
-         canSelectModel={canSelectModel}
-@@ -111,6 +114,7 @@ const ModelSwitch = memo(() => {
-         modelNotice={modelNotice}
-         placement={dropdownPlacement ?? 'topRight'}
-         provider={provider}
-+        verbosity={verbosity}
-         onModelChange={handleModelChange}
-       >
-         {trigger}
+   // Locked: say which model is pinned AND why it can't be changed here — the
+   // bare model name used to leave the inert chip unexplained.
 diff --git a/src/features/ChatInput/hooks/useTextVerbosityControl.ts b/src/features/ChatInput/hooks/useTextVerbosityControl.ts
 new file mode 100644
 index 0000000000..4b57db4136
@@ -4697,10 +4901,10 @@ index 0000000000..4b57db4136
 2.39.5
 
 
-From 836ef046b4301ba2901568951307aed27d69d14d Mon Sep 17 00:00:00 2001
+From 37cbb0fd00e3331e8542f237ae063db55bf95b28 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:31:44 +0000
-Subject: [PATCH 17/22] ✨ feat(ui): open usage details on click and show the
+Subject: [PATCH 17/23] ✨ feat(ui): open usage details on click and show the
  full count
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4783,10 +4987,10 @@ index f740db0276..b8996209ab 100644
 2.39.5
 
 
-From 8215431fb674ada72ad0fc87140bfe8430790df9 Mon Sep 17 00:00:00 2001
+From 60da9651d1c8cb6a0926be73aecb993f57acd585 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 13 Nov 2026 01:26:51 +0000
-Subject: [PATCH 18/22] ✨ feat(ui): show USD cost in the usage popover
+Subject: [PATCH 18/23] ✨ feat(ui): show USD cost in the usage popover
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4805,11 +5009,11 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  create mode 100644 src/features/Conversation/Messages/components/Extras/Usage/UsageDetail/usageCost.ts
 
 diff --git a/locales/en-US/chat.json b/locales/en-US/chat.json
-index 1cd76ed61f..fc7d1edb93 100644
+index f5a7c19385..37bba0bfcd 100644
 --- a/locales/en-US/chat.json
 +++ b/locales/en-US/chat.json
-@@ -2082,16 +2082,16 @@
-   "messages.channelPrompt.self": "This Agent",
+@@ -2122,16 +2122,16 @@
+   "messages.channelPrompt.self": "This agent",
    "messages.dm.sentTo": "Visible only to {{name}}",
    "messages.dm.title": "DM",
 -  "messages.modelCard.credit": "Cost",
@@ -4826,14 +5030,14 @@ index 1cd76ed61f..fc7d1edb93 100644
 -  "messages.tokenDetails.average": "Average price per 1M tokens",
 +  "messages.tokenDetails.average": "Average unit price",
    "messages.tokenDetails.cacheRate": "Cache rate",
-   "messages.tokenDetails.cliCredits.title": "{{value}} Credits",
+   "messages.tokenDetails.cliCredits.title": "{{value}} credits",
    "messages.tokenDetails.cliCredits.tooltip": "Subscription credits reported by the agent CLI for this turn. The CLI bills in credits instead of reporting tokens; this is separate from your LobeHub usage.",
 diff --git a/packages/locales/src/default/chat.ts b/packages/locales/src/default/chat.ts
-index c25eea8994..125220038c 100644
+index 53480c3f15..22251ea8b0 100644
 --- a/packages/locales/src/default/chat.ts
 +++ b/packages/locales/src/default/chat.ts
-@@ -1396,17 +1396,17 @@ export default {
-   'messages.channelPrompt.self': 'This Agent',
+@@ -1451,17 +1451,17 @@ export default {
+   'messages.channelPrompt.self': 'This agent',
    'messages.dm.sentTo': 'Visible only to {{name}}',
    'messages.dm.title': 'DM',
 -  'messages.modelCard.credit': 'Cost',
@@ -4850,7 +5054,7 @@ index c25eea8994..125220038c 100644
    'messages.modelCard.pricing.writeCacheInputTokens': 'Cache write ${{amount}}/M',
 -  'messages.tokenDetails.average': 'Average price per 1M tokens',
 +  'messages.tokenDetails.average': 'Average unit price',
-   'messages.tokenDetails.cliCredits.title': '{{value}} Credits',
+   'messages.tokenDetails.cliCredits.title': '{{value}} credits',
    'messages.tokenDetails.cliCredits.tooltip':
      'Subscription credits reported by the agent CLI for this turn. The CLI bills in credits instead of reporting tokens; this is separate from your LobeHub usage.',
 diff --git a/packages/model-runtime/package.json b/packages/model-runtime/package.json
@@ -4866,10 +5070,10 @@ index 060ac2699f..8ed9621b55 100644
      "./resolveVideoSinglePrice": "./src/core/usageConverters/utils/resolveVideoSinglePrice.ts",
      "./types/error": "./src/types/error.ts",
 diff --git a/src/features/Conversation/Messages/components/Extras/Usage/UsageDetail/ModelCard.tsx b/src/features/Conversation/Messages/components/Extras/Usage/UsageDetail/ModelCard.tsx
-index 597fc8ef1b..7cc178f540 100644
+index 5a86938bc8..cea2126d1f 100644
 --- a/src/features/Conversation/Messages/components/Extras/Usage/UsageDetail/ModelCard.tsx
 +++ b/src/features/Conversation/Messages/components/Extras/Usage/UsageDetail/ModelCard.tsx
-@@ -64,12 +64,12 @@ const ModelCard = memo<ModelCardProps>(({ pricing, id, provider, displayName, hi
+@@ -65,12 +65,12 @@ const ModelCard = memo<ModelCardProps>(({ pricing, id, provider, displayName, hi
          {canShowCost && (
            <Flexbox>
              <Tabs
@@ -4884,7 +5088,7 @@ index 597fc8ef1b..7cc178f540 100644
                    label: (
                      <Tooltip title={t('messages.modelCard.creditTooltip')}>
                        <span>{t('messages.modelCard.credit')}</span>
-@@ -78,7 +78,7 @@ const ModelCard = memo<ModelCardProps>(({ pricing, id, provider, displayName, hi
+@@ -79,7 +79,7 @@ const ModelCard = memo<ModelCardProps>(({ pricing, id, provider, displayName, hi
                  },
                ]}
                onChange={(key) => {
@@ -5205,10 +5409,10 @@ index 0000000000..1e7e4bf1fc
 2.39.5
 
 
-From 6f8fa6d5dddc28d7a3ddbf6a264475845ac5abac Mon Sep 17 00:00:00 2001
+From 94fd5fe90a8f681d1ecfcaf1aa843df4383da69c Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Sun, 15 Nov 2026 04:10:13 +0000
-Subject: [PATCH 19/22] ✨ feat(ui): keep the agent mode switch on mobile
+Subject: [PATCH 19/23] ✨ feat(ui): keep the agent mode switch on mobile
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5268,10 +5472,10 @@ index b0c366822d..f77467d910 100644
 2.39.5
 
 
-From 8ad58b3169d82ab11d5786a10b12c268da819122 Mon Sep 17 00:00:00 2001
+From afb7a670e0727656c41a476a2b9dc7efe6682c5d Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 16 Nov 2026 22:04:46 +0000
-Subject: [PATCH 20/22] 🏷️ fix(types): pin two order-sensitive inferences
+Subject: [PATCH 20/23] 🏷️ fix(types): pin two order-sensitive inferences
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5336,10 +5540,10 @@ index 072c683afa..f19c29a34c 100644
 2.39.5
 
 
-From 834989550bfb1242b0fb5d7c671474c60ef0f0f1 Mon Sep 17 00:00:00 2001
+From 676d2daceccda12fcd8ad8e76641231b0c36d594 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Sun, 6 Dec 2026 02:32:55 +0000
-Subject: [PATCH 21/22] ✨ feat(ui): keep editors plain text
+Subject: [PATCH 21/23] ✨ feat(ui): keep editors plain text
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5502,7 +5706,7 @@ index 598bdcd467..a8fb457584 100644
                minHeight: 200,
              }}
 diff --git a/packages/builtin-tool-task/src/client/Intervention/CreateGoal.tsx b/packages/builtin-tool-task/src/client/Intervention/CreateGoal.tsx
-index c9895d72e8..81e8b3f6c4 100644
+index a173c50d68..c5eb0ee1d1 100644
 --- a/packages/builtin-tool-task/src/client/Intervention/CreateGoal.tsx
 +++ b/packages/builtin-tool-task/src/client/Intervention/CreateGoal.tsx
 @@ -1,14 +1,6 @@
@@ -5629,7 +5833,7 @@ index 593a2673da..0c65faa480 100644
              editor={editor}
              lineEmptyPlaceholder={t('agentSkillEdit.instructionsPlaceholder')}
 diff --git a/src/features/AgentTasks/AgentTaskDetail/RunReplyEditor.tsx b/src/features/AgentTasks/AgentTaskDetail/RunReplyEditor.tsx
-index b8cd909e50..dd45bb976a 100644
+index 181ee705ae..75cbaade9b 100644
 --- a/src/features/AgentTasks/AgentTaskDetail/RunReplyEditor.tsx
 +++ b/src/features/AgentTasks/AgentTaskDetail/RunReplyEditor.tsx
 @@ -5,6 +5,8 @@ import { memo, useCallback, useState } from 'react';
@@ -5654,7 +5858,7 @@ index b8cd909e50..dd45bb976a 100644
          variant={'chat'}
          onPressEnter={({ event }) => {
 diff --git a/src/features/AttachmentInput/AttachmentMenu.tsx b/src/features/AttachmentInput/AttachmentMenu.tsx
-index 981e725a56..2b66444cdf 100644
+index fd23dcc8e2..8a022c0560 100644
 --- a/src/features/AttachmentInput/AttachmentMenu.tsx
 +++ b/src/features/AttachmentInput/AttachmentMenu.tsx
 @@ -1,7 +1,7 @@
@@ -5690,7 +5894,7 @@ index 981e725a56..2b66444cdf 100644
 -          children: [
 -            {
 -              closeOnClick: false,
--              icon: <Icon icon={FileUp} size={18} />,
+-              icon: <Icon icon={FileUp} />,
 -              key: 'upload',
 -              label: (
 -                <Upload
@@ -5711,7 +5915,7 @@ index 981e725a56..2b66444cdf 100644
 +        children: [
 +          {
 +            closeOnClick: false,
-+            icon: <Icon icon={FileUp} size={18} />,
++            icon: <Icon icon={FileUp} />,
 +            key: 'upload',
 +            label: (
 +              <Upload
@@ -5728,7 +5932,7 @@ index 981e725a56..2b66444cdf 100644
 +            ),
 +          },
 +          {
-+            icon: <Icon icon={LibraryBig} size={18} />,
++            icon: <Icon icon={LibraryBig} />,
 +            key: 'library',
 +            label: t('pageEditor.comments.attachments.chooseLibrary', { ns: 'file' }),
 +            onClick: () => {
@@ -5736,7 +5940,7 @@ index 981e725a56..2b66444cdf 100644
 +              openLibraryFilePicker(onLibraryFiles);
              },
 -            {
--              icon: <Icon icon={LibraryBig} size={18} />,
+-              icon: <Icon icon={LibraryBig} />,
 -              key: 'library',
 -              label: t('pageEditor.comments.attachments.chooseLibrary', { ns: 'file' }),
 -              onClick: () => {
@@ -5825,7 +6029,7 @@ index df33840a23..866b3af742 100644
  
    it('leaves the action size unset without an outer context', () => {
 diff --git a/src/features/ChatInput/ActionBar/Plus/index.tsx b/src/features/ChatInput/ActionBar/Plus/index.tsx
-index 2cc0576916..1fb1994e6f 100644
+index 4aadd52d2e..fed4931520 100644
 --- a/src/features/ChatInput/ActionBar/Plus/index.tsx
 +++ b/src/features/ChatInput/ActionBar/Plus/index.tsx
 @@ -11,7 +11,6 @@ import {
@@ -5855,7 +6059,7 @@ index 2cc0576916..1fb1994e6f 100644
    const editor = useChatInputStore((s) => s.editor);
    const routeLargeFilesToLocalPaths = useLargeFileLocalPath(agentId, editor);
    const { canUploadImage, canUploadVideo, canUploadAudio } = useMediaUploadAbility(
-@@ -186,17 +184,7 @@ const useMessageMenuItems = (close: () => void) => {
+@@ -185,17 +183,7 @@ const useMessageMenuItems = (close: () => void) => {
        },
      ];
  
@@ -5874,7 +6078,7 @@ index 2cc0576916..1fb1994e6f 100644
    }, [
      agentId,
      canUploadAudio,
-@@ -205,8 +193,6 @@ const useMessageMenuItems = (close: () => void) => {
+@@ -204,8 +192,6 @@ const useMessageMenuItems = (close: () => void) => {
      close,
      editor,
      routeLargeFilesToLocalPaths,
@@ -5883,7 +6087,7 @@ index 2cc0576916..1fb1994e6f 100644
      t,
      tEditor,
      upload,
-@@ -229,7 +215,7 @@ const useConversationPlusMenuItems = ({
+@@ -228,7 +214,7 @@ const useConversationPlusMenuItems = ({
    const { t: tSetting } = useTranslation('setting');
    const agentId = useAgentId();
    const { canConfigureResource } = useChatInputResourceAccess();
@@ -5892,7 +6096,7 @@ index 2cc0576916..1fb1994e6f 100644
  
    const { enableKnowledgeBase } = useServerConfigStore(featureFlagsSelectors);
  
-@@ -281,10 +267,9 @@ const useConversationPlusMenuItems = ({
+@@ -280,10 +266,9 @@ const useConversationPlusMenuItems = ({
        skillsMenuItem,
      ];
  
@@ -5905,7 +6109,7 @@ index 2cc0576916..1fb1994e6f 100644
        // Advanced parameter settings — only when resources can be configured.
        ...(canConfigureResource
          ? [
-@@ -331,7 +316,7 @@ const useConversationPlusMenuItems = ({
+@@ -330,7 +315,7 @@ const useConversationPlusMenuItems = ({
          ]
        : uploadItems;
  
@@ -5914,7 +6118,7 @@ index 2cc0576916..1fb1994e6f 100644
      return joinMenuGroups([attachmentsItems, coreItems, goalItems, formatItems]);
    }, [
      canConfigureResource,
-@@ -348,7 +333,6 @@ const useConversationPlusMenuItems = ({
+@@ -347,7 +332,6 @@ const useConversationPlusMenuItems = ({
      t,
      toolsMenuItem,
      tSetting,
@@ -5922,7 +6126,7 @@ index 2cc0576916..1fb1994e6f 100644
      uploadItems,
    ]);
  };
-@@ -357,18 +341,18 @@ const useConversationPlusMenuItems = ({
+@@ -356,18 +340,18 @@ const useConversationPlusMenuItems = ({
   * The menu of a composer that starts a new conversation from outside one
   * (Home). There is no working sidebar to hand off to and no open agent whose
   * knowledge the picker would edit, so only the message rows remain:
@@ -5945,7 +6149,7 @@ index 2cc0576916..1fb1994e6f 100644
    );
  };
  
-@@ -455,8 +439,8 @@ const Plus = () => (
+@@ -454,8 +438,8 @@ const Plus = () => (
  );
  
  /**
@@ -6019,7 +6223,7 @@ index 2da4dbe4ab..f9caf8f2d3 100644
        if (actionKey === '---') {
          return {
 diff --git a/src/features/ChatInput/Desktop/index.tsx b/src/features/ChatInput/Desktop/index.tsx
-index 871bc2db7b..c5e8ff2f2c 100644
+index 75d3515929..7948e3f8ee 100644
 --- a/src/features/ChatInput/Desktop/index.tsx
 +++ b/src/features/ChatInput/Desktop/index.tsx
 @@ -31,7 +31,6 @@ import { useWorkspaceFileDrop } from '../InputEditor/useWorkspaceFileDrop';
@@ -6051,10 +6255,10 @@ index 871bc2db7b..c5e8ff2f2c 100644
              </Flexbox>
            }
 diff --git a/src/features/ChatInput/InputEditor/index.test.tsx b/src/features/ChatInput/InputEditor/index.test.tsx
-index 7f202871dc..64d52612c2 100644
+index f73ff6d377..b6da02a155 100644
 --- a/src/features/ChatInput/InputEditor/index.test.tsx
 +++ b/src/features/ChatInput/InputEditor/index.test.tsx
-@@ -330,30 +330,26 @@ describe('ChatInput InputEditor', () => {
+@@ -389,30 +389,26 @@ describe('ChatInput InputEditor', () => {
      );
    });
  
@@ -6099,7 +6303,7 @@ index 7f202871dc..64d52612c2 100644
  
    it('renders the editor at 16px on mobile', async () => {
 diff --git a/src/features/ChatInput/InputEditor/index.tsx b/src/features/ChatInput/InputEditor/index.tsx
-index 8d190e4fa3..6b8126d0ef 100644
+index 9ba6e0d950..6ea28e5d38 100644
 --- a/src/features/ChatInput/InputEditor/index.tsx
 +++ b/src/features/ChatInput/InputEditor/index.tsx
 @@ -23,6 +23,7 @@ import { useEnterToSend } from '@/hooks/useEnterToSend';
@@ -6135,10 +6339,10 @@ index 8d190e4fa3..6b8126d0ef 100644
      const basePlugins = createChatInputRichPlugins({ linkPlugin: false });
  
      return autoCompletePlugin ? [...basePlugins, autoCompletePlugin] : basePlugins;
-@@ -614,14 +613,13 @@ const InputEditor = memo<{
+@@ -626,14 +625,13 @@ const InputEditor = memo<{
+         onSelect={inputHistory.confirm}
        />
        <Editor
-         autoFocus
 -        pasteAsPlainText
          className={className}
          content={initialContent}
@@ -6963,18 +7167,18 @@ index 16812b2ac2..ed6dc9b69e 100644
  
  export default EditorCanvas;
 diff --git a/src/features/PageEditor/DocumentComments/CommentCard.tsx b/src/features/PageEditor/DocumentComments/CommentCard.tsx
-index 22c803959b..906dfc29e4 100644
+index 87f7229c30..66694b3dc2 100644
 --- a/src/features/PageEditor/DocumentComments/CommentCard.tsx
 +++ b/src/features/PageEditor/DocumentComments/CommentCard.tsx
-@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next';
- import { useFetchWorkspaceMembers } from '@/business/client/hooks/useFetchWorkspaceMembers';
+@@ -19,7 +19,6 @@ import { useFetchWorkspaceMembers } from '@/business/client/hooks/useFetchWorksp
+ import { ICON_SIZE } from '@/const/iconSize';
  import { AttachmentMenu } from '@/features/AttachmentInput';
  import RichTextMessage from '@/features/Conversation/Messages/User/components/RichTextMessage';
 -import { TypoBar } from '@/features/EditorCanvas';
  import {
    getEditorAttachmentStateFromJson,
    insertExistingAttachmentsIntoEditor,
-@@ -27,7 +26,6 @@ import {
+@@ -28,7 +27,6 @@ import {
  import MemberProfilePopup from '@/features/MemberProfileCard/MemberProfilePopup';
  import { useActivityTime } from '@/hooks/useActivityTime';
  import { useEnterToSend } from '@/hooks/useEnterToSend';
@@ -6982,7 +7186,7 @@ index 22c803959b..906dfc29e4 100644
  import { documentCommentService } from '@/services/documentComment';
  
  import AnchorQuote from './anchor/AnchorQuote';
-@@ -111,10 +109,6 @@ const CommentCard = memo<CommentCardProps>(
+@@ -112,10 +110,6 @@ const CommentCard = memo<CommentCardProps>(
      const editEditor = useEditor();
      const editorRef = useRef<DocumentCommentEditorRef>(null);
      const editInputRef = useRef<HTMLDivElement>(null);
@@ -6993,7 +7197,7 @@ index 22c803959b..906dfc29e4 100644
      const [mutating, setMutating] = useState(false);
      const { locateInBody, orphanedRootIds, setHoveredRootId } = useCommentAnchors();
      const anchor = comment.selectionAnchor;
-@@ -331,7 +325,6 @@ const CommentCard = memo<CommentCardProps>(
+@@ -332,7 +326,6 @@ const CommentCard = memo<CommentCardProps>(
            ) : editing ? (
              <ChatInput
                className={styles.editComposer}
@@ -7001,7 +7205,7 @@ index 22c803959b..906dfc29e4 100644
                maxHeight={COMMENT_INPUT_MAX_HEIGHT}
                minHeight={64}
                resize={false}
-@@ -342,9 +335,7 @@ const CommentCard = memo<CommentCardProps>(
+@@ -343,9 +336,7 @@ const CommentCard = memo<CommentCardProps>(
                    left={
                      <AttachmentMenu
                        disabled={mutating}
@@ -7721,10 +7925,10 @@ index 538c00df67..e65f816bc0 100644
          children: (
            <Switch
 diff --git a/src/features/SettingsSearch/items.ts b/src/features/SettingsSearch/items.ts
-index d3abdab8cc..8fbdacd5e4 100644
+index 6ffb831cc5..9ec3da7a7d 100644
 --- a/src/features/SettingsSearch/items.ts
 +++ b/src/features/SettingsSearch/items.ts
-@@ -487,13 +487,6 @@ export const SETTINGS_SEARCH_ITEMS: SettingsSearchItem[] = [
+@@ -491,13 +491,6 @@ export const SETTINGS_SEARCH_ITEMS: SettingsSearchItem[] = [
      tab: SettingsTabs.Conversation,
      visible: (ctx) => !ctx.isMobile,
    },
@@ -8245,7 +8449,7 @@ index 0000000000..e8aeafa2ef
 +  pasteVSCodeAsCodeBlock: false,
 +} as const;
 diff --git a/src/routes/(main)/agent/features/Conversation/HeterogeneousChatInput/HeteroPlus.tsx b/src/routes/(main)/agent/features/Conversation/HeterogeneousChatInput/HeteroPlus.tsx
-index 4a33775111..53e1bacc8b 100644
+index fc99670eb7..fa30cf557d 100644
 --- a/src/routes/(main)/agent/features/Conversation/HeterogeneousChatInput/HeteroPlus.tsx
 +++ b/src/routes/(main)/agent/features/Conversation/HeterogeneousChatInput/HeteroPlus.tsx
 @@ -3,7 +3,7 @@
@@ -8458,10 +8662,10 @@ index c0d830c129..b1c5dc6646 100644
 2.39.5
 
 
-From 632b79caf98c36840063cbc9bf1417c4e30f1182 Mon Sep 17 00:00:00 2001
+From 19f8b814c3e7231132a32d56c80adcbacb836a8e Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 15:36:26 +0000
-Subject: [PATCH 22/22] ✨ feat(ui): show message usage by default
+Subject: [PATCH 22/23] ✨ feat(ui): show message usage by default
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -8477,7 +8681,7 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  2 files changed, 8 insertions(+), 12 deletions(-)
 
 diff --git a/src/store/user/slices/settings/selectors/general.test.ts b/src/store/user/slices/settings/selectors/general.test.ts
-index e547911aad..137dcb8737 100644
+index cf554c34b8..ebec04c76f 100644
 --- a/src/store/user/slices/settings/selectors/general.test.ts
 +++ b/src/store/user/slices/settings/selectors/general.test.ts
 @@ -45,21 +45,21 @@ describe('settingsSelectors', () => {
@@ -8509,7 +8713,7 @@ index e547911aad..137dcb8737 100644
  
        expect(userGeneralSettingsSelectors.showMessageUsage(s)).toBe(false);
 diff --git a/src/store/user/slices/settings/selectors/general.ts b/src/store/user/slices/settings/selectors/general.ts
-index c05a07a1f7..1b8a6ecbb0 100644
+index da360ac6ac..f9ca8491e0 100644
 --- a/src/store/user/slices/settings/selectors/general.ts
 +++ b/src/store/user/slices/settings/selectors/general.ts
 @@ -44,12 +44,8 @@ const enablePasteAutoConvert = (s: UserStore) =>
@@ -8526,7 +8730,844 @@ index c05a07a1f7..1b8a6ecbb0 100644
 +const showMessageUsage = (s: UserStore) => generalConfig(s).showMessageUsage ?? true;
  const fontAntialiasing = (s: UserStore) => generalConfig(s).fontAntialiasing ?? true;
  const interfaceDensity = (s: UserStore): InterfaceDensity =>
-   generalConfig(s).interfaceDensity ?? 'loose';
+   generalConfig(s).interfaceDensity ?? 'compact';
+-- 
+2.39.5
+
+
+From 87e20ae9f9623351eb91dffbf198b9b527fcd9fe Mon Sep 17 00:00:00 2001
+From: MaySoMusician <maysomusician@gmail.com>
+Date: Fri, 11 Dec 2026 02:05:00 +0000
+Subject: [PATCH 23/23] ✨ feat(agent): never compress or summarize chats
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+No chat is compressed or summarized, automatically or on request:
+
+- call_llm never gets a compression budget, so neither the context-window
+  threshold nor the cold prompt-cache early compression can trigger, on
+  the server or the client runtime, whatever an agent has saved.
+- New agents default to enableContextCompression: false, and the
+  runtime fallback reads false too.
+- The composer's Auto-compress context switch and the Service Model
+  Context compression row are gone.
+- /compact is no longer a command, and the context-window error card
+  offers no Compact button; its text no longer suggests compacting.
+
+Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+---
+ .../AgentRuntimeService/runtimeFactory.ts     |   2 +-
+ .../GeneralChatAgent.compression.test.ts      | 109 ++++--------------
+ .../agents/__tests__/GeneralChatAgent.test.ts |  56 +++------
+ .../src/agents/compressionBudget.ts           |  25 ++--
+ packages/business/const/src/index.ts          |   3 +-
+ packages/const/src/settings/agent.ts          |   3 +-
+ .../ChatInput/ActionBar/Params/Controls.tsx   |  16 ---
+ .../ChatInput/InputEditor/ActionTag/types.ts  |   1 -
+ .../ActionTag/useSlashActionItems.ts          |   3 +-
+ .../Error/ExceededContextWindowError.tsx      |  64 ++--------
+ .../actions/entries/commandBus/handlers.ts    |   8 --
+ .../actions/entries/commandBus/index.ts       |   3 +-
+ .../commandBus/processCommands.test.ts        |   6 +-
+ .../client/streamingExecutor/index.ts         |   2 +-
+ .../__snapshots__/settings.test.ts.snap       |   4 +-
+ 15 files changed, 73 insertions(+), 232 deletions(-)
+
+diff --git a/apps/server/src/services/agentRuntime/AgentRuntimeService/runtimeFactory.ts b/apps/server/src/services/agentRuntime/AgentRuntimeService/runtimeFactory.ts
+index d6dc1f8f16..f903a84c8a 100644
+--- a/apps/server/src/services/agentRuntime/AgentRuntimeService/runtimeFactory.ts
++++ b/apps/server/src/services/agentRuntime/AgentRuntimeService/runtimeFactory.ts
+@@ -293,7 +293,7 @@ export async function createAgentRuntime(
+   const generalConfig = {
+     agentConfig: world?.agent,
+     compressionConfig: {
+-      enabled: world?.agent?.chatConfig?.enableContextCompression ?? true,
++      enabled: world?.agent?.chatConfig?.enableContextCompression ?? false,
+       maxWindowToken: contextWindowTokens ?? undefined,
+     },
+     dynamicInterventionAudits: {
+diff --git a/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.compression.test.ts b/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.compression.test.ts
+index ee57f636c1..a18a4e6773 100644
+--- a/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.compression.test.ts
++++ b/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.compression.test.ts
+@@ -134,7 +134,7 @@ const createMockHost = (
+ };
+ 
+ describe('Post-Context-Engine compression flow', () => {
+-  it('short-circuits call_llm into compression_required when CE injections push payload over threshold, preserving placeholder', async () => {
++  it('never short-circuits call_llm into compression_required over the threshold (MSM)', async () => {
+     const agent = new GeneralChatAgent({
+       agentConfig: { maxSteps: 100 },
+       compressionConfig: {
+@@ -161,61 +161,23 @@ describe('Post-Context-Engine compression flow', () => {
+       ] as any,
+     });
+ 
+-    // 1. Agent emits call_llm carrying compressionBudget (not pre-CE compress_context)
++    // MSM: the agent never forwards a compression budget, so call_llm sends the
++    // over-threshold request to the model instead of short-circuiting.
+     const callInstruction = (await agent.runner(
+       createMockContext('tool_result', { parentMessageId: 'a1' }),
+       state,
+     )) as AgentInstructionCallLLM;
+     expect(callInstruction.type).toBe('call_llm');
+-    expect(callInstruction.payload.compressionBudget).toEqual({
+-      keepRecentTokens: 8_000,
+-      maxWindowToken: 200_000,
+-      thresholdRatio: 0.5,
+-    });
++    expect(callInstruction.payload.compressionBudget).toBeUndefined();
+ 
+-    // 2. ContextBuilder injects 35k system/tools → total 105k (> 100k threshold)
+-    const { commitContextReplay, host, publishEvent, runAttempt } = createMockHost(
+-      createAccounting(105_000, 20_000, 15_000),
+-    );
++    const { host, runAttempt } = createMockHost(createAccounting(105_000, 20_000, 15_000));
+     const execResult = await callLlm(host)(callInstruction, state);
+ 
+-    // Must not emit stream_start, commit replay, or call the LLM
+-    expect(publishEvent).not.toHaveBeenCalled();
+-    expect(commitContextReplay).not.toHaveBeenCalled();
+-    expect(runAttempt).not.toHaveBeenCalled();
+-    expect(execResult.nextContext?.phase).toBe('compression_required');
+-    expect(execResult.newState.pendingAssistantMessageId).toBe('asst-created-1');
+-
+-    // 3. Agent converts compression_required into compress_context
+-    const compressInstruction = await agent.runner(execResult.nextContext!, execResult.newState);
+-    // The fixture's assistant turn carries no timestamp, so the cache counts as
+-    // cold and the interrupted request is not carried along.
+-    expect(compressInstruction).toEqual({
+-      payload: {
+-        cache: { ttlMs: 300_000, warm: false },
+-        currentTokenCount: 105_000,
+-        existingSummary: undefined,
+-        keepRecentTokens: 8_000,
+-        messages: state.messages,
+-      },
+-      type: 'compress_context',
+-    });
+-
+-    // 4. After compression completes, compression_result reuses the pending placeholder and omits compressionBudget
+-    const postCompressCall = (await agent.runner(
+-      createMockContext('compression_result', {
+-        compressedMessages: [{ content: 'Summary', id: 'cg1', role: 'compressedGroup' }],
+-        groupId: 'cg1',
+-        parentMessageId: 'a1',
+-      }),
+-      execResult.newState,
+-    )) as AgentInstructionCallLLM;
+-    expect(postCompressCall.type).toBe('call_llm');
+-    expect((postCompressCall.payload as any).assistantMessageId).toBe('asst-created-1');
+-    expect(postCompressCall.payload.compressionBudget).toBeUndefined();
++    expect(execResult.nextContext?.phase).not.toBe('compression_required');
++    expect(runAttempt).toHaveBeenCalledTimes(1);
+   });
+ 
+-  it('caps the kept tail at 15% of the threshold and passes the same budget to compress_context', async () => {
++  it('caps the kept tail at 15% of the threshold in compress_context, with no call_llm budget (MSM)', async () => {
+     const agent = new GeneralChatAgent({
+       agentConfig: { maxSteps: 100 },
+       compressionConfig: { enabled: true, maxWindowToken: 32_000, thresholdRatio: 0.5 },
+@@ -239,7 +201,7 @@ describe('Post-Context-Engine compression flow', () => {
+     )) as any;
+ 
+     // 16k threshold → 2.4k tail, below the 8k default.
+-    expect(callInstruction.payload.compressionBudget?.keepRecentTokens).toBe(2400);
++    expect(callInstruction.payload.compressionBudget).toBeUndefined();
+     expect(compressInstruction.payload.keepRecentTokens).toBe(2400);
+   });
+ 
+@@ -265,7 +227,7 @@ describe('Post-Context-Engine compression flow', () => {
+     expect(compressInstruction.payload).not.toHaveProperty('keepRecentTokens');
+   });
+ 
+-  it('carries the interrupted request to compress_context while the prompt cache is warm', async () => {
++  it('sends the request to the model even while the prompt cache is warm (MSM)', async () => {
+     const agent = new GeneralChatAgent({
+       agentConfig: { maxSteps: 100 },
+       compressionConfig: { enabled: true, maxWindowToken: 200_000, thresholdRatio: 0.5 },
+@@ -292,25 +254,15 @@ describe('Post-Context-Engine compression flow', () => {
+       createMockContext('tool_result', { parentMessageId: 'a1' }),
+       state,
+     )) as AgentInstructionCallLLM;
+-    const { host } = createMockHost(createAccounting(105_000, 20_000, 15_000));
++    const { host, runAttempt } = createMockHost(createAccounting(105_000, 20_000, 15_000));
+     const execResult = await callLlm(host)(callInstruction, state);
+-    const compressInstruction = (await agent.runner(
+-      execResult.nextContext!,
+-      execResult.newState,
+-    )) as any;
+ 
+-    expect(compressInstruction.type).toBe('compress_context');
+-    expect(compressInstruction.payload.cache).toMatchObject({ ttlMs: 300_000, warm: true });
+-    const { messages: _messages, ...requestWithoutMessages } = callInstruction.payload;
+-    expect(compressInstruction.payload.prefix).toEqual({
+-      assistantMessageId: 'asst-created-1',
+-      model: 'claude-opus',
+-      payload: requestWithoutMessages,
+-      provider: 'anthropic',
+-    });
++    expect(callInstruction.payload.compressionBudget).toBeUndefined();
++    expect(execResult.nextContext?.phase).not.toBe('compression_required');
++    expect(runAttempt).toHaveBeenCalledTimes(1);
+   });
+ 
+-  it('judges a new turn cold from the previous reply, not from its own placeholder', async () => {
++  it('sends a new turn to the model after the cache expired (MSM)', async () => {
+     const agent = new GeneralChatAgent({
+       agentConfig: { maxSteps: 100 },
+       compressionConfig: { enabled: true, maxWindowToken: 200_000, thresholdRatio: 0.5 },
+@@ -339,16 +291,11 @@ describe('Post-Context-Engine compression flow', () => {
+       createMockContext('tool_result', { parentMessageId: 'u2' }),
+       state,
+     )) as AgentInstructionCallLLM;
+-    const { host } = createMockHost(createAccounting(105_000, 20_000, 15_000));
++    const { host, runAttempt } = createMockHost(createAccounting(105_000, 20_000, 15_000));
+     const execResult = await callLlm(host)(callInstruction, state);
+-    const compressInstruction = (await agent.runner(
+-      execResult.nextContext!,
+-      execResult.newState,
+-    )) as any;
+ 
+-    expect(compressInstruction.type).toBe('compress_context');
+-    expect(compressInstruction.payload.cache).toMatchObject({ warm: false });
+-    expect(compressInstruction.payload.prefix).toBeUndefined();
++    expect(execResult.nextContext?.phase).not.toBe('compression_required');
++    expect(runAttempt).toHaveBeenCalledTimes(1);
+   });
+ 
+   it('dispatches directly to LLM without compressing when CE trimming brings oversized raw history under threshold', async () => {
+@@ -434,7 +381,7 @@ describe('Post-Context-Engine compression flow', () => {
+     expect(execResult.nextContext?.phase).toBe('llm_result');
+   });
+ 
+-  it('preserves pendingAssistantMessageId and does not increment state.llmCalls when AgentRuntime.step() short-circuits to compression_required', async () => {
++  it('never short-circuits AgentRuntime.step() to compression_required (MSM)', async () => {
+     const agent = new GeneralChatAgent({
+       agentConfig: { maxSteps: 100 },
+       compressionConfig: {
+@@ -476,11 +423,9 @@ describe('Post-Context-Engine compression flow', () => {
+       createMockContext('tool_result', { parentMessageId: 'a1' }),
+     );
+ 
+-    expect(publishEvent).not.toHaveBeenCalled();
+-    expect(runAttempt).not.toHaveBeenCalled();
+-    expect(stepResult.nextContext?.phase).toBe('compression_required');
+-    expect(stepResult.newState.pendingAssistantMessageId).toBe('asst-created-1');
+-    expect(stepResult.newState.llmCalls).toBe(0);
++    expect(publishEvent).toHaveBeenCalled();
++    expect(runAttempt).toHaveBeenCalledTimes(1);
++    expect(stepResult.nextContext?.phase).not.toBe('compression_required');
+   });
+ 
+   describe('cold prompt cache below the threshold', () => {
+@@ -524,15 +469,11 @@ describe('Post-Context-Engine compression flow', () => {
+       return { execResult, runAttempt };
+     };
+ 
+-    it('compresses first, with the cheaper model only, after an hour away', async () => {
++    it('sends the history as is even after an hour away (MSM)', async () => {
+       const { execResult, runAttempt } = await run(90 * MINUTE);
+ 
+-      expect(runAttempt).not.toHaveBeenCalled();
+-      expect(execResult.nextContext?.phase).toBe('compression_required');
+-      expect(execResult.nextContext?.payload).toMatchObject({
+-        cache: { warm: false },
+-        cheapModelOnly: true,
+-      });
++      expect(runAttempt).toHaveBeenCalledTimes(1);
++      expect(execResult.nextContext?.phase).not.toBe('compression_required');
+     });
+ 
+     it('sends the history as is after a pause shorter than an hour', async () => {
+diff --git a/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.test.ts b/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.test.ts
+index 10d9dfe510..79fa9bcc41 100644
+--- a/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.test.ts
++++ b/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.test.ts
+@@ -140,7 +140,6 @@ describe('GeneralChatAgent', () => {
+       expect(result).toEqual({
+         type: 'call_llm',
+         payload: {
+-          compressionBudget: { keepRecentTokens: 8_000 },
+           messages: state.messages,
+           model: 'gpt-4o-mini',
+           provider: 'openai',
+@@ -164,7 +163,6 @@ describe('GeneralChatAgent', () => {
+       expect(result).toEqual({
+         type: 'call_llm',
+         payload: {
+-          compressionBudget: { keepRecentTokens: 8_000 },
+           messages: state.messages,
+           message: { role: 'user', content: 'What is the weather?' },
+           tools: undefined,
+@@ -202,7 +200,7 @@ describe('GeneralChatAgent', () => {
+       expect((result as any).payload.allowedToolNames).toEqual(['workspace____read']);
+     });
+ 
+-    it('should forward thresholdRatio in compressionBudget on init', async () => {
++    it('never forwards a compressionBudget on init, even with a threshold configured (MSM)', async () => {
+       const agent = new GeneralChatAgent({
+         agentConfig: { maxSteps: 100 },
+         compressionConfig: {
+@@ -229,17 +227,14 @@ describe('GeneralChatAgent', () => {
+ 
+       expect(result).toMatchObject({
+         payload: {
+-          compressionBudget: {
+-            maxWindowToken: 200_000,
+-            thresholdRatio: 0.5,
+-          },
+           messages: state.messages,
+         },
+         type: 'call_llm',
+       });
++      expect((result as any).payload.compressionBudget).toBeUndefined();
+     });
+ 
+-    it('should carry a persisted compressedGroup summary in compressionBudget on init', async () => {
++    it('never forwards a compressionBudget on init, even with a persisted summary (MSM)', async () => {
+       const agent = createCompressionAgent();
+       const state = createMockState({
+         messages: [
+@@ -264,15 +259,11 @@ describe('GeneralChatAgent', () => {
+ 
+       expect(result).toMatchObject({
+         payload: {
+-          compressionBudget: {
+-            existingSummary: 'Outdated decisions\n\nEarlier decisions and constraints',
+-            maxWindowToken: 1,
+-            thresholdRatio: 0.65,
+-          },
+           messages: state.messages,
+         },
+         type: 'call_llm',
+       });
++      expect((result as any).payload.compressionBudget).toBeUndefined();
+     });
+   });
+ 
+@@ -854,7 +845,6 @@ describe('GeneralChatAgent', () => {
+         type: 'call_llm',
+         payload: {
+           assistantMessageId: undefined,
+-          compressionBudget: { keepRecentTokens: 8_000 },
+           messages: state.messages,
+           model: 'gpt-4o-mini',
+           parentMessageId: 'tool-msg-1',
+@@ -889,7 +879,6 @@ describe('GeneralChatAgent', () => {
+         type: 'call_llm',
+         payload: {
+           assistantMessageId: 'msg_seeded_placeholder',
+-          compressionBudget: { keepRecentTokens: 8_000 },
+           messages: state.messages,
+           model: 'gpt-4o-mini',
+           parentMessageId: 'tool-msg-1',
+@@ -899,7 +888,7 @@ describe('GeneralChatAgent', () => {
+       });
+     });
+ 
+-    it('should forward compressionBudget on tool_result so call_llm checks assembled context', async () => {
++    it('never forwards a compressionBudget on tool_result (MSM)', async () => {
+       const agent = createCompressionAgent();
+ 
+       const state = createMockState({
+@@ -918,14 +907,14 @@ describe('GeneralChatAgent', () => {
+ 
+       expect(result).toMatchObject({
+         payload: {
+-          compressionBudget: { maxWindowToken: 1 },
+           messages: state.messages,
+         },
+         type: 'call_llm',
+       });
++      expect((result as any).payload.compressionBudget).toBeUndefined();
+     });
+ 
+-    it('should use the default 0.65 recompression hysteresis ratio when an existing summary is present', async () => {
++    it('never forwards a recompression budget when an existing summary is present (MSM)', async () => {
+       const agent = new GeneralChatAgent({
+         agentConfig: { maxSteps: 100 },
+         compressionConfig: {
+@@ -955,18 +944,14 @@ describe('GeneralChatAgent', () => {
+ 
+       expect(result).toMatchObject({
+         payload: {
+-          compressionBudget: {
+-            existingSummary: 'Existing summary',
+-            maxWindowToken: 64_000,
+-            thresholdRatio: 0.65,
+-          },
+           messages: state.messages,
+         },
+         type: 'call_llm',
+       });
++      expect((result as any).payload.compressionBudget).toBeUndefined();
+     });
+ 
+-    it('should honor an explicit recompression threshold below the initial threshold', async () => {
++    it('never forwards a recompression budget for an explicit threshold (MSM)', async () => {
+       const agent = new GeneralChatAgent({
+         agentConfig: { maxSteps: 100 },
+         compressionConfig: {
+@@ -996,14 +981,10 @@ describe('GeneralChatAgent', () => {
+ 
+       expect(result).toMatchObject({
+         payload: {
+-          compressionBudget: {
+-            existingSummary: 'Existing summary',
+-            maxWindowToken: 64_000,
+-            thresholdRatio: 0.6,
+-          },
+         },
+         type: 'call_llm',
+       });
++      expect((result as any).payload.compressionBudget).toBeUndefined();
+     });
+ 
+     it('should return request_human_approve when there are pending tools', async () => {
+@@ -1229,7 +1210,6 @@ describe('GeneralChatAgent', () => {
+         type: 'call_llm',
+         payload: {
+           assistantMessageId: undefined,
+-          compressionBudget: { keepRecentTokens: 8_000 },
+           messages: state.messages,
+           model: 'gpt-4o-mini',
+           parentMessageId: 'tool-msg-2',
+@@ -1385,7 +1365,7 @@ describe('GeneralChatAgent', () => {
+       });
+     });
+ 
+-    it('should forward compressionBudget on tools_batch_result', async () => {
++    it('never forwards a compressionBudget on tools_batch_result (MSM)', async () => {
+       const agent = createCompressionAgent();
+ 
+       const state = createMockState({
+@@ -1405,11 +1385,11 @@ describe('GeneralChatAgent', () => {
+ 
+       expect(result).toMatchObject({
+         payload: {
+-          compressionBudget: { maxWindowToken: 1 },
+           messages: state.messages,
+         },
+         type: 'call_llm',
+       });
++      expect((result as any).payload.compressionBudget).toBeUndefined();
+     });
+   });
+ 
+@@ -1792,7 +1772,6 @@ describe('GeneralChatAgent', () => {
+       expect(result).toEqual({
+         type: 'call_llm',
+         payload: {
+-          compressionBudget: { keepRecentTokens: 8_000 },
+           messages: state.messages,
+           model: 'gpt-4o-mini',
+           parentMessageId: 'task-parent-msg',
+@@ -1827,7 +1806,6 @@ describe('GeneralChatAgent', () => {
+       expect(result).toEqual({
+         type: 'call_llm',
+         payload: {
+-          compressionBudget: { keepRecentTokens: 8_000 },
+           messages: state.messages,
+           model: 'gpt-4o-mini',
+           parentMessageId: 'task-parent-msg',
+@@ -1837,7 +1815,7 @@ describe('GeneralChatAgent', () => {
+       });
+     });
+ 
+-    it('should forward compressionBudget on sub_agent_result', async () => {
++    it('never forwards a compressionBudget on sub_agent_result (MSM)', async () => {
+       const agent = createCompressionAgent();
+ 
+       const state = createMockState({
+@@ -1856,11 +1834,11 @@ describe('GeneralChatAgent', () => {
+ 
+       expect(result).toMatchObject({
+         payload: {
+-          compressionBudget: { maxWindowToken: 1 },
+           messages: state.messages,
+         },
+         type: 'call_llm',
+       });
++      expect((result as any).payload.compressionBudget).toBeUndefined();
+     });
+   });
+ 
+@@ -1890,7 +1868,6 @@ describe('GeneralChatAgent', () => {
+       expect(result).toEqual({
+         type: 'call_llm',
+         payload: {
+-          compressionBudget: { keepRecentTokens: 8_000 },
+           messages: [
+             ...state.messages,
+             {
+@@ -1960,7 +1937,6 @@ describe('GeneralChatAgent', () => {
+       expect(result).toEqual({
+         type: 'call_llm',
+         payload: {
+-          compressionBudget: { keepRecentTokens: 8_000 },
+           messages: [
+             ...state.messages,
+             {
+@@ -1977,7 +1953,7 @@ describe('GeneralChatAgent', () => {
+       });
+     });
+ 
+-    it('should forward compressionBudget and preserve the follow-up prompt on sub_agents_batch_result', async () => {
++    it('never forwards a compressionBudget and preserves the follow-up prompt on sub_agents_batch_result (MSM)', async () => {
+       const agent = createCompressionAgent();
+ 
+       const state = createMockState({
+@@ -1997,7 +1973,6 @@ describe('GeneralChatAgent', () => {
+ 
+       expect(result).toMatchObject({
+         payload: {
+-          compressionBudget: { maxWindowToken: 1 },
+           messages: [
+             ...state.messages,
+             {
+@@ -2009,6 +1984,7 @@ describe('GeneralChatAgent', () => {
+         },
+         type: 'call_llm',
+       });
++      expect((result as any).payload.compressionBudget).toBeUndefined();
+     });
+   });
+ 
+diff --git a/packages/agent-runtime/src/agents/compressionBudget.ts b/packages/agent-runtime/src/agents/compressionBudget.ts
+index 522626f979..5d3b58c003 100644
+--- a/packages/agent-runtime/src/agents/compressionBudget.ts
++++ b/packages/agent-runtime/src/agents/compressionBudget.ts
+@@ -68,21 +68,12 @@ export const getCompressionThresholdFor = (config: CompressionConfig, messages:
+ export const getKeepRecentTokensFor = (config: CompressionConfig, messages: any[]): number =>
+   getKeepRecentTokens(getCompressionThresholdFor(config, messages), config?.keepRecentTokens);
+ 
+-/** Budget `call_llm` evaluates after context engineering; undefined when disabled. */
++/**
++ * Budget `call_llm` evaluates after context engineering; undefined when disabled.
++ * MSM: no chat is ever compressed automatically, whatever an agent has saved, so there
++ * is never a budget to compress against.
++ */
+ export const getCompressionBudgetPayload = (
+-  config: CompressionConfig,
+-  messages: any[],
+-): CompressionBudget | undefined => {
+-  if (config?.enabled === false) return undefined;
+-
+-  const existingSummary = findExistingSummary(messages);
+-  const thresholdRatio = getCompressionThresholdRatio(config, messages);
+-  const keepRecentTokens = getKeepRecentTokensFor(config, messages);
+-
+-  return {
+-    ...(existingSummary !== undefined && { existingSummary }),
+-    ...(keepRecentTokens > 0 && { keepRecentTokens }),
+-    ...(config?.maxWindowToken !== undefined && { maxWindowToken: config.maxWindowToken }),
+-    ...(thresholdRatio !== undefined && { thresholdRatio }),
+-  };
+-};
++  _config: CompressionConfig,
++  _messages: any[],
++): CompressionBudget | undefined => undefined;
+diff --git a/packages/business/const/src/index.ts b/packages/business/const/src/index.ts
+index 258d786d2d..05626ee596 100644
+--- a/packages/business/const/src/index.ts
++++ b/packages/business/const/src/index.ts
+@@ -20,7 +20,8 @@ export const ENABLE_TOOL_CHANNEL_SETTINGS = true;
+  * and its `SYSTEM_AGENT` default still apply when hidden; a distribution can
+  * hide the row to keep that model an operator choice.
+  */
+-export const ENABLE_CONTEXT_COMPRESSION_MODEL_SETTING = true;
++// MSM: chats are never compressed, so the compression model has nothing to pick.
++export const ENABLE_CONTEXT_COMPRESSION_MODEL_SETTING = false;
+ 
+ /**
+  * Master switch for the (now removed) conversational agent-onboarding flow.
+diff --git a/packages/const/src/settings/agent.ts b/packages/const/src/settings/agent.ts
+index 490cbac880..dd748374ed 100644
+--- a/packages/const/src/settings/agent.ts
++++ b/packages/const/src/settings/agent.ts
+@@ -25,7 +25,8 @@ export const DEFAULT_AGENT_SEARCH_FC_MODEL = {
+ export const DEFAULT_AGENT_CHAT_CONFIG: LobeAgentChatConfig = {
+   enableAgentMode: true,
+   enableCompressHistory: true,
+-  enableContextCompression: true,
++  // MSM: chats are never compressed automatically.
++  enableContextCompression: false,
+   enableFollowUpChips: false,
+   enableHistoryCount: false,
+   enableStaleToolResultTrim: true,
+diff --git a/src/features/ChatInput/ActionBar/Params/Controls.tsx b/src/features/ChatInput/ActionBar/Params/Controls.tsx
+index ff3ac55d99..c3b9374c23 100644
+--- a/src/features/ChatInput/ActionBar/Params/Controls.tsx
++++ b/src/features/ChatInput/ActionBar/Params/Controls.tsx
+@@ -444,7 +444,6 @@ const Controls = ({ variant = 'popover' }: ControlsProps) => {
+   );
+   const [, refreshFormValues] = useState(0);
+ 
+-  const enableContextCompression = form.getValue('chatConfig.enableContextCompression');
+   const enableMaxTokens = form.getValue('chatConfig.enableMaxTokens');
+   const enableHistoryCount = form.getValue('chatConfig.enableHistoryCount');
+   const historyCountValue = form.getValue('chatConfig.historyCount');
+@@ -752,21 +751,6 @@ const Controls = ({ variant = 'popover' }: ControlsProps) => {
+                       })
+               }
+             />
+-            <ControlRow
+-              tag="compression"
+-              title={t('settingModel.params.panel.contextCompression')}
+-              tooltip={t('settingModel.enableContextCompression.desc')}
+-              action={
+-                <Switch
+-                  checked={Boolean(enableContextCompression)}
+-                  disabled={!canCreate}
+-                  size={'small'}
+-                  onChange={(checked) => {
+-                    handleFieldChange('chatConfig.enableContextCompression', checked);
+-                  }}
+-                />
+-              }
+-            />
+             <ControlRow
+               tag="history"
+               title={t('settingModel.params.panel.historyLimit')}
+diff --git a/src/features/ChatInput/InputEditor/ActionTag/types.ts b/src/features/ChatInput/InputEditor/ActionTag/types.ts
+index 00ec671d6a..bf5d665713 100644
+--- a/src/features/ChatInput/InputEditor/ActionTag/types.ts
++++ b/src/features/ChatInput/InputEditor/ActionTag/types.ts
+@@ -48,5 +48,4 @@ export interface ActionTagData {
+ // Built-in commands — line-start only, client-side execution
+ export const BUILTIN_COMMANDS: ActionTagData[] = [
+   { category: 'command', label: 'newTopic', type: 'newTopic' },
+-  { category: 'command', label: 'compact', type: 'compact' },
+ ];
+diff --git a/src/features/ChatInput/InputEditor/ActionTag/useSlashActionItems.ts b/src/features/ChatInput/InputEditor/ActionTag/useSlashActionItems.ts
+index 06cd535976..eefb876448 100644
+--- a/src/features/ChatInput/InputEditor/ActionTag/useSlashActionItems.ts
++++ b/src/features/ChatInput/InputEditor/ActionTag/useSlashActionItems.ts
+@@ -4,7 +4,7 @@ import type { IEditor, SlashOptions } from '@lobehub/editor';
+ import { SkillsIcon } from '@lobehub/ui/icons';
+ import Fuse from 'fuse.js';
+ import { $getSelection, $isRangeSelection } from 'lexical';
+-import { ArchiveIcon, MessageSquarePlusIcon, TargetIcon } from 'lucide-react';
++import { MessageSquarePlusIcon, TargetIcon } from 'lucide-react';
+ import { useCallback, useMemo } from 'react';
+ import { useTranslation } from 'react-i18next';
+ 
+@@ -39,7 +39,6 @@ interface SlashMenuOption {
+ }
+ 
+ const COMMAND_ICONS: Record<string, any> = {
+-  compact: ArchiveIcon,
+   newTopic: MessageSquarePlusIcon,
+ };
+ 
+diff --git a/src/features/Conversation/Error/ExceededContextWindowError.tsx b/src/features/Conversation/Error/ExceededContextWindowError.tsx
+index 2317a3518f..bf418b3d1d 100644
+--- a/src/features/Conversation/Error/ExceededContextWindowError.tsx
++++ b/src/features/Conversation/Error/ExceededContextWindowError.tsx
+@@ -1,38 +1,31 @@
+-import { Button, Icon } from '@lobehub/ui';
++import { Icon } from '@lobehub/ui';
+ import { Minimize2 } from 'lucide-react';
+-import { memo, useCallback } from 'react';
++import { memo } from 'react';
+ import { useTranslation } from 'react-i18next';
+ 
+ import { ICON_SIZE } from '@/const/iconSize';
+-import { useChatStore } from '@/store/chat';
+ 
+-import { useConversationStore } from '../store';
+ import BaseErrorForm from './BaseErrorForm';
+-import { useRetryParentMessage } from './useRetryParentMessage';
+ 
+ /**
+- * Copy for the failure that compaction recovers from. Both an over-long history and an
+- * oversized request body (e.g. many large images inlined by the provider) shrink once the
+- * history is summarized into text, so they share the compact-and-retry action.
++ * Copy for an over-long history and an oversized request body (e.g. many large images
++ * inlined by the provider). MSM never compresses a chat, so the card offers no
++ * compact-and-retry action and its description does not suggest one.
+  */
+ const COPY = {
+   exceededContext: {
+-    desc: 'exceededContext.desc',
++    desc: 'The conversation has exceeded the context window limit. Start a new topic, or edit or delete earlier messages, to continue.',
+     title: 'exceededContext.title',
+   },
+   requestBodyTooLarge: {
+-    desc: 'requestBodyTooLarge.desc',
++    desc: 'This request is too large for the model provider, often because the conversation contains many large images or files. If the large files are in the message you just sent, edit it to remove some of them first.',
+     title: 'requestBodyTooLarge.title',
+   },
+ } as const;
+ 
+ interface ExceededContextWindowErrorProps {
+-  /**
+-   * Whether the user may write to this conversation. Supplied by the error renderer so the
+-   * card shares its retry gate (workspace permission plus `use` access to the agent or group);
+-   * the compression route rejects anyone else.
+-   */
+-  canCompact: boolean;
++  /** Kept for the error renderer's call sites; MSM offers no compaction. */
++  canCompact?: boolean;
+   id: string;
+   /** Parent user message of an assistant group, whose `id` is a nested content block. */
+   parentId?: string;
+@@ -40,49 +33,14 @@ interface ExceededContextWindowErrorProps {
+ }
+ 
+ const ExceededContextWindowError = memo<ExceededContextWindowErrorProps>(
+-  ({ canCompact, id, parentId: groupParentId, reason = 'exceededContext' }) => {
++  ({ reason = 'exceededContext' }) => {
+     const { t } = useTranslation('error');
+ 
+-    const context = useConversationStore((s) => s.context);
+-    const { disabled, loading, parentId, retryParentMessage } = useRetryParentMessage(
+-      id,
+-      groupParentId,
+-    );
+-
+-    const handleCompact = useCallback(async () => {
+-      if (!canCompact || !context.topicId) return;
+-
+-      // Leave the failed turn out of the summary so it can be regenerated afterwards. A failed
+-      // compaction keeps the original history, so retrying would hit the same error again.
+-      // The failure toast's Retry reruns this whole flow, not only the compaction: once a bare
+-      // compaction succeeds, compacting again from this card finds nothing to summarize and
+-      // would skip the regeneration.
+-      const compactAndRetry = (): Promise<void> =>
+-        retryParentMessage(() =>
+-          useChatStore.getState().executeCompression(context, '', {
+-            beforeMessageId: parentId,
+-            onRetry: () => void compactAndRetry(),
+-          }),
+-        );
+-
+-      await compactAndRetry();
+-    }, [canCompact, context, parentId, retryParentMessage]);
+-
+     return (
+       <BaseErrorForm
+         avatar={<Icon icon={Minimize2} size={ICON_SIZE.xxl} />}
+-        desc={t(COPY[reason].desc)}
++        desc={COPY[reason].desc}
+         title={t(COPY[reason].title)}
+-        action={
+-          <Button
+-            disabled={!canCompact || !context.topicId || disabled}
+-            loading={loading}
+-            variant={'primary'}
+-            onClick={handleCompact}
+-          >
+-            {t('exceededContext.compact')}
+-          </Button>
+-        }
+       />
+     );
+   },
+diff --git a/src/store/chat/slices/agentRun/actions/entries/commandBus/handlers.ts b/src/store/chat/slices/agentRun/actions/entries/commandBus/handlers.ts
+index 0949390c18..076f4abfb5 100644
+--- a/src/store/chat/slices/agentRun/actions/entries/commandBus/handlers.ts
++++ b/src/store/chat/slices/agentRun/actions/entries/commandBus/handlers.ts
+@@ -7,11 +7,3 @@ import type { CommandHandler } from './types';
+ export const newTopicHandler: CommandHandler = () => {
+   return { forceNewTopic: true };
+ };
+-
+-/**
+- * /compact — Compress the current conversation context.
+- * Triggers a history summarization instead of normal AI response.
+- */
+-export const compactHandler: CommandHandler = () => {
+-  return { triggerCompression: true };
+-};
+diff --git a/src/store/chat/slices/agentRun/actions/entries/commandBus/index.ts b/src/store/chat/slices/agentRun/actions/entries/commandBus/index.ts
+index 65bab8c1d3..4187348684 100644
+--- a/src/store/chat/slices/agentRun/actions/entries/commandBus/index.ts
++++ b/src/store/chat/slices/agentRun/actions/entries/commandBus/index.ts
+@@ -1,7 +1,7 @@
+ import type { CommandType } from '@/features/ChatInput/InputEditor/ActionTag/types';
+ 
+ import type { SendMessageWithContextParams } from '../conversationLifecycle';
+-import { compactHandler, newTopicHandler } from './handlers';
++import { newTopicHandler } from './handlers';
+ import { parseCommandsFromEditorData } from './parseCommands';
+ import type { CommandHandlerContext, CommandRegistry, CommandSendOverrides } from './types';
+ 
+@@ -21,7 +21,6 @@ export {
+ export type { CommandSendOverrides } from './types';
+ 
+ const COMMAND_REGISTRY: CommandRegistry = {
+-  compact: compactHandler,
+   newTopic: newTopicHandler,
+ };
+ 
+diff --git a/src/store/chat/slices/agentRun/actions/entries/commandBus/processCommands.test.ts b/src/store/chat/slices/agentRun/actions/entries/commandBus/processCommands.test.ts
+index 8ab6e2a5a6..6f043f8535 100644
+--- a/src/store/chat/slices/agentRun/actions/entries/commandBus/processCommands.test.ts
++++ b/src/store/chat/slices/agentRun/actions/entries/commandBus/processCommands.test.ts
+@@ -67,7 +67,7 @@ describe('processCommands', () => {
+     expect(result.forceNewTopic).toBe(true);
+   });
+ 
+-  it('should return triggerCompression for compact command', () => {
++  it('ignores a compact command tag: chats are never compressed (MSM)', () => {
+     const params = {
+       ...baseParams,
+       editorData: {
+@@ -91,7 +91,7 @@ describe('processCommands', () => {
+     };
+ 
+     const result = processCommands(params);
+-    expect(result.triggerCompression).toBe(true);
++    expect(result.triggerCompression).toBeUndefined();
+   });
+ 
+   it('should merge overrides from multiple commands', () => {
+@@ -125,6 +125,6 @@ describe('processCommands', () => {
+ 
+     const result = processCommands(params);
+     expect(result.forceNewTopic).toBe(true);
+-    expect(result.triggerCompression).toBe(true);
++    expect(result.triggerCompression).toBeUndefined();
+   });
+ });
+diff --git a/src/store/chat/slices/agentRun/actions/transports/client/streamingExecutor/index.ts b/src/store/chat/slices/agentRun/actions/transports/client/streamingExecutor/index.ts
+index 4d56f2350b..6d16241775 100644
+--- a/src/store/chat/slices/agentRun/actions/transports/client/streamingExecutor/index.ts
++++ b/src/store/chat/slices/agentRun/actions/transports/client/streamingExecutor/index.ts
+@@ -688,7 +688,7 @@ export class StreamingExecutorActionImpl {
+     const agent = new GeneralChatAgent({
+       agentConfig: { maxSteps: 1000 },
+       compressionConfig: {
+-        enabled: agentConfigData.chatConfig?.enableContextCompression ?? true, // Default to enabled
++        enabled: agentConfigData.chatConfig?.enableContextCompression ?? false, // MSM: off
+         maxWindowToken: contextWindowTokens ?? undefined,
+       },
+       dynamicInterventionAudits: clientInterventionAudits,
+diff --git a/src/store/user/slices/settings/selectors/__snapshots__/settings.test.ts.snap b/src/store/user/slices/settings/selectors/__snapshots__/settings.test.ts.snap
+index 75cd56bffa..0ee18c51d0 100644
+--- a/src/store/user/slices/settings/selectors/__snapshots__/settings.test.ts.snap
++++ b/src/store/user/slices/settings/selectors/__snapshots__/settings.test.ts.snap
+@@ -154,7 +154,7 @@ exports[`settingsSelectors > defaultAgent > should merge DEFAULT_AGENT and s.set
+     "chatConfig": {
+       "enableAgentMode": true,
+       "enableCompressHistory": true,
+-      "enableContextCompression": true,
++      "enableContextCompression": false,
+       "enableFollowUpChips": false,
+       "enableHistoryCount": false,
+       "enableStaleToolResultTrim": true,
+@@ -201,7 +201,7 @@ exports[`settingsSelectors > defaultAgentConfig > should merge DEFAULT_AGENT_CON
+   "chatConfig": {
+     "enableAgentMode": true,
+     "enableCompressHistory": true,
+-    "enableContextCompression": true,
++    "enableContextCompression": false,
+     "enableFollowUpChips": false,
+     "enableHistoryCount": false,
+     "enableStaleToolResultTrim": true,
 -- 
 2.39.5
 

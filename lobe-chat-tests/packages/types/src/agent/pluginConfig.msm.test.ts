@@ -10,6 +10,15 @@ describe('msm connector opt-in', () => {
     expect(getConnectorMode([], 'my-connector', agentMode)).toBe('disabled');
   });
 
+  it('reads an untouched connector as off whether or not it is a user-defined MCP', () => {
+    expect(getConnectorMode(undefined, 'my-connector', agentMode, false)).toBe('disabled');
+    expect(getConnectorMode(undefined, 'my-mcp', agentMode, true)).toBe('disabled');
+  });
+
+  it('reads a Skills entry saved under its pre-rename id as the current tool', () => {
+    expect(getConnectorMode(['lobe-skills'], 'builtin-skills', agentMode)).toBe('auto');
+  });
+
   it('reads an explicit on entry, or a legacy pinned one, as on', () => {
     expect(
       getConnectorMode([{ identifier: 'my-connector', mode: 'auto' }], 'my-connector', agentMode),

@@ -1,4 +1,5 @@
 import { ImageGenerationManifest } from '@lobechat/builtin-tool-image-generation';
+import { SkillsManifest } from '@lobechat/builtin-tool-skills';
 import { describe, expect, it } from 'vitest';
 
 import { alwaysOnToolIds, builtinTools, chatModeAllowedToolIds } from './index';
@@ -16,7 +17,7 @@ describe('msm chatModeAllowedToolIds', () => {
 });
 
 describe('msm opt-in tool visibility', () => {
-  it.each(['lobe-verify', 'lobe-activator', 'lobe-skills'])('exposes %s', (identifier) => {
+  it.each(['lobe-verify', 'lobe-activator', SkillsManifest.identifier])('exposes %s', (identifier) => {
     const tool = builtinTools.find((item) => item.identifier === identifier);
 
     expect(tool).toBeDefined();
@@ -31,8 +32,8 @@ describe('msm getUnavailableBuiltinToolIds', () => {
 
     const unavailable = getUnavailableBuiltinToolIds(['lobe-activator'], { enableAgentMode: true });
 
-    expect(onDemandBuiltinToolIds).toContain('lobe-skills');
-    expect(unavailable).toContain('lobe-skills');
+    expect(onDemandBuiltinToolIds).toContain(SkillsManifest.identifier);
+    expect(unavailable).toContain(SkillsManifest.identifier);
     expect(unavailable).not.toContain('lobe-activator');
   });
 });

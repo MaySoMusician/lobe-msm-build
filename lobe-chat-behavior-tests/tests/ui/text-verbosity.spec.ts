@@ -1,97 +1,62 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { gotoInbox } from '../../support/ui.js';
+import {
+  closeModelPanel,
+  gotoInbox,
+  modelPanel,
+  openModelPanel,
+  selectModel,
+  waitForModelConfigSave,
+} from '../../support/ui.js';
 
-const modelChip = (page: Page) =>
-  page
-    .locator('[data-testid="chat-input"] [aria-label]')
-    .filter({ has: page.locator('svg.lucide-chevron-down') });
+// MSM patch: mobile has no Advanced Parameters sidebar, so the model panel the composer's
+// model chip opens carries a Text Verbosity row in its footer, next to reasoning effort.
+// It writes the same agent chat config the desktop slider uses. Runs on desktop and mobile.
 
-const verbosityItem = (page: Page) => page.getByRole('menuitem', { name: /^Text Verbosity\b/ });
+const verbosityControl = (page: Page) =>
+  modelPanel(page).getByRole('group', { name: 'Text Verbosity', exact: true });
 
-const waitForConfigSave = (page: Page) =>
-  page.waitForResponse(
-    (response) =>
-      response.request().method() === 'POST' &&
-      response.ok() &&
-      /updateAgentConfig|updateTopicModel/.test(response.url()),
-  );
+// Reasoning effort uses the same Low / Medium / High labels, so stay inside the row.
+const verbosityLevel = (page: Page, level: 'Low' | 'Medium' | 'High') =>
+  verbosityControl(page).getByRole('button', { name: level, exact: true });
 
-const openModelMenu = async (page: Page) => {
-  const chip = modelChip(page).first();
-  await expect(chip).toBeVisible({ timeout: 30_000 });
-  await chip.click();
-  await expect(page.getByRole('menuitem', { name: /^Model\b/ })).toBeVisible();
-};
-
-const closeModelMenu = async (page: Page) => {
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('menuitem', { name: /^Model\b/ })).toHaveCount(0);
-};
-
-const chipModelName = (page: Page) => modelChip(page).first().locator('span').first();
-
-const selectModel = async (page: Page, name: string) => {
-  if ((await chipModelName(page).textContent())?.trim() === name) {
+const chooseVerbosity = async (page: Page, level: 'Low' | 'Medium' | 'High') => {
+  const option = verbosityLevel(page, level);
+  await expect(option).toBeVisible();
+  if ((await option.getAttribute('aria-pressed')) === 'true') {
     return;
   }
 
-  await openModelMenu(page);
-  await page.getByRole('menuitem', { name: /^Model\b/ }).click();
-  const search = page.getByPlaceholder('Search models...');
-  await expect(search).toBeVisible();
-  await search.fill(name);
-
-  // Match the display-name element inside the model submenu. Effort and price
-  // sit beside that name, and a longer name such as "… Flash Vision Exp" is a
-  // different string, so neither is selected.
-  const option = page
-    .getByRole('menu', { name: /^Model\b/ })
-    .getByRole('menuitem')
-    .filter({ has: page.getByText(name, { exact: true }) });
-  await expect(option).toBeVisible();
-  const saved = waitForConfigSave(page);
+  const saved = waitForModelConfigSave(page);
   await option.click();
   await saved;
-  await expect(chipModelName(page)).toHaveText(name);
+  await expect(option).toHaveAttribute('aria-pressed', 'true');
 };
 
-const chooseVerbosity = async (page: Page, level: 'Low' | 'Medium' | 'High') => {
-  // Reasoning Effort uses the same Low / Medium / High labels.
-  const levelItem = page
-    .getByRole('menu', { name: /^Text Verbosity\b/ })
-    .getByRole('menuitem', { name: level, exact: true });
-  if (!(await levelItem.isVisible().catch(() => false))) {
-    await verbosityItem(page).click();
-  }
-  await expect(levelItem).toBeVisible();
-  const saved = waitForConfigSave(page);
-  await levelItem.click();
-  await saved;
-  await expect(verbosityItem(page)).toContainText(level);
-};
-
-test('sets text verbosity from the composer model menu', async ({ page }) => {
+test('sets text verbosity from the model panel footer', async ({ page }) => {
   await gotoInbox(page);
 
   // DeepSeek V4 Flash has reasoning effort and not text verbosity. Select it
   // first so a previous run that left a GPT model selected still hits this case.
   await selectModel(page, 'DeepSeek V4 Flash');
-  await openModelMenu(page);
-  await expect(page.getByRole('menuitem', { name: /^Model\b/ })).toBeVisible();
-  await expect(verbosityItem(page)).toHaveCount(0);
-  await closeModelMenu(page);
+  await openModelPanel(page);
+  await expect(modelPanel(page).getByText(/^Reasoning effort$/i)).toBeVisible();
+  await expect(verbosityControl(page)).toHaveCount(0);
+  await closeModelPanel(page);
 
   await selectModel(page, 'GPT-5.6 Sol');
-  await openModelMenu(page);
-  await expect(verbosityItem(page)).toBeVisible();
+  await openModelPanel(page);
+  await expect(verbosityControl(page)).toBeVisible();
+  await expect(verbosityControl(page)).toBeInViewport();
 
   await chooseVerbosity(page, 'Medium');
   await chooseVerbosity(page, 'High');
+  await closeModelPanel(page);
 
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await openModelMenu(page);
-  await expect(verbosityItem(page)).toContainText('High');
+  await openModelPanel(page);
+  await expect(verbosityLevel(page, 'High')).toHaveAttribute('aria-pressed', 'true');
 
   await chooseVerbosity(page, 'Low');
+  await closeModelPanel(page);
 });

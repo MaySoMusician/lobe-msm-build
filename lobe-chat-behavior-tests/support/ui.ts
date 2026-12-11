@@ -5,7 +5,7 @@ export const gotoInbox = async (page: Page) => {
   await expect(page.locator('body')).toBeVisible();
 
   if (!(await findChatInput(page, 5000).catch(() => null))) {
-    const newTopicLinks = page.getByText('Start New Topic', { exact: true });
+    const newTopicLinks = page.getByText(/^Start new topic$/i);
     let clicked = false;
     for (let index = 0; index < (await newTopicLinks.count()); index += 1) {
       const link = newTopicLinks.nth(index);
@@ -132,4 +132,75 @@ export const selectMobileMode = async (page: Page, mode: ChatMode) => {
   await page.getByText(mode, { exact: true }).filter({ visible: true }).last().click();
   await saved;
   await expect(mobileModePill(page)).toHaveText(mode);
+};
+
+/** The composer's model chip: the model name (and effort) with a chevron. */
+export const modelChip = (page: Page) =>
+  page
+    .locator('[data-testid="chat-input"] [aria-label]')
+    .filter({ has: page.locator('svg.lucide-chevron-down') })
+    .first();
+
+/** The chip's model name. */
+export const modelChipName = (page: Page) => modelChip(page).locator('span').first();
+
+/** The model panel the chip opens: the model list, with the selected model's settings as its footer. */
+export const modelPanel = (page: Page) =>
+  page.getByRole('menu').filter({ has: page.getByPlaceholder('Search models...') });
+
+/** Resolves on the next agent-config or topic-model save. */
+export const waitForModelConfigSave = (page: Page) =>
+  page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      response.ok() &&
+      /updateAgentConfig|updateTopicModel/.test(response.url()),
+  );
+
+/** The panel's model search box: visible exactly while the panel is open. */
+const modelSearch = (page: Page) => page.getByPlaceholder('Search models...');
+
+export const openModelPanel = async (page: Page) => {
+  const chip = modelChip(page);
+  await expect(chip).toBeVisible({ timeout: 30_000 });
+  if (!(await modelSearch(page).isVisible())) {
+    await chip.click();
+  }
+  await expect(modelSearch(page)).toBeVisible();
+};
+
+/**
+ * Closes the panel with a tap on empty conversation space above it. The panel stops Escape,
+ * and tapping the chip again races on touch screens (the tap closes the panel and the click
+ * reopens it), so retry the outside tap until the panel stays closed.
+ */
+export const closeModelPanel = async (page: Page) => {
+  await expect(async () => {
+    if (await modelSearch(page).isVisible()) {
+      const viewport = page.viewportSize();
+      await page.mouse.click((viewport?.width ?? 400) / 2, 150);
+    }
+    await expect(modelSearch(page)).toBeHidden({ timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
+};
+
+/** Picks a model from the chip's panel and waits for the selection to save. */
+export const selectModel = async (page: Page, name: string) => {
+  await expect(modelChip(page)).toBeVisible({ timeout: 30_000 });
+  if ((await modelChipName(page).textContent())?.trim() === name) {
+    return;
+  }
+
+  await openModelPanel(page);
+  await modelSearch(page).fill(name);
+
+  // Click the display name itself: the row's favorite star sits on top of the row on touch
+  // screens, and a longer name such as "… Flash Vision Exp" is a different string.
+  const option = modelPanel(page).getByRole('menuitem').getByText(name, { exact: true }).first();
+  await expect(option).toBeVisible();
+  const saved = waitForModelConfigSave(page);
+  await option.click();
+  await saved;
+  await expect(modelChipName(page)).toHaveText(name);
+  await closeModelPanel(page);
 };

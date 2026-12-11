@@ -38,7 +38,7 @@ test('the chat input offers no formatting toolbar', async ({ page }) => {
   if (plus) {
     await plus.click();
     await expect(page.getByRole('menu').first()).toBeVisible();
-    await expect(page.getByText('Formatting Tool', { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/^Formatting tool$/i)).toHaveCount(0);
     await page.keyboard.press('Escape');
   }
 });
@@ -188,16 +188,16 @@ test.describe('paste conversion stays off whatever the stored setting says', () 
 test('Settings and settings search offer no paste conversion switch', async ({ page }) => {
   test.skip(test.info().project.name === 'mobile', 'Settings search lives in the desktop sidebar.');
   await page.goto('/settings/conversation', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Voice Message', { exact: true }).first()).toBeVisible({
+  await expect(page.getByText('Voice message', { exact: true }).first()).toBeVisible({
     timeout: 30_000,
   });
-  await expect(page.getByText('Format Markdown on Paste', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/^Format Markdown on paste$/i)).toHaveCount(0);
 
   const search = page.getByPlaceholder('Search settings...').filter({ visible: true }).first();
   await search.fill('paste');
-  await expect(page.getByText('Format Markdown on Paste')).toHaveCount(0);
+  await expect(page.getByText(/Format Markdown on paste/i)).toHaveCount(0);
 
   // The search itself still works.
   await search.fill('voice message');
-  await expect(page.getByText('Voice Message').first()).toBeVisible();
+  await expect(page.getByText(/Voice message/i).first()).toBeVisible();
 });

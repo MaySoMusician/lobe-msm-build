@@ -29,6 +29,10 @@ vi.mock('@lobehub/ui', () => ({
   },
 }));
 
+vi.mock('@/styles/density', () => ({
+  useDensityTokens: () => ({ fontSize: 14, lineHeight: 22, spaceSm: 8 }),
+}));
+
 vi.mock('@lobechat/const', () => ({
   AGENT_CHAT_TOPIC_URL: (agentId: string, topicId: string) => `/agent/${agentId}/topic/${topicId}`,
 }));
