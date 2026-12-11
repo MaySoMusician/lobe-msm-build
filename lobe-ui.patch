@@ -1,4 +1,4 @@
-From d4f5f1d026cc28f83bf623fec70284a091e025cc Mon Sep 17 00:00:00 2001
+From a822674b7575aa9a185860f9f7f1cb7c6c4b3645 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 2 Nov 2026 03:54:27 +0000
 Subject: [PATCH 1/7] Change font list for Japanese
@@ -226,7 +226,7 @@ index 49ea42e3..526336cc 100644
 2.39.5
 
 
-From 708ba6e700362237ef617ca19c1dac808564b86b Mon Sep 17 00:00:00 2001
+From a8960d04ad1fea0ba1f8d9cc3a1209fb28077b3e Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 30 Oct 2026 04:07:12 +0000
 Subject: [PATCH 2/7] Do not load default EN & CN fonts
@@ -254,7 +254,7 @@ index 39130fef..be7989ef 100644
 2.39.5
 
 
-From c243821dd79c43176688a9063ea8ad9526c762f4 Mon Sep 17 00:00:00 2001
+From e66feab9e13c34c0b062d0abaad5bb96a0522998 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Sat, 13 Dec 2025 07:36:47 +0000
 Subject: [PATCH 3/7] Change colorTextSecondary color
@@ -280,7 +280,7 @@ index 98af6a26..f5b0887b 100644
 2.39.5
 
 
-From 1e5663ba8da1306a1c7139a02922f34e9d62b7f4 Mon Sep 17 00:00:00 2001
+From 176118776e756cef6de85e4e82b44acdce02e316 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Sat, 10 Jan 2026 01:03:48 +0000
 Subject: [PATCH 4/7] Darken slate[12] dark color for text
@@ -306,7 +306,7 @@ index 7341851a..cb38fec6 100644
 2.39.5
 
 
-From 4cdec3017417694e74c38285673903f920a47cc7 Mon Sep 17 00:00:00 2001
+From 6932e29cbb8ea50c8c31bb79761a8141afa270f5 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 27 Jul 2026 19:10:04 +0000
 Subject: [PATCH 5/7] Add workspaces config to package.json
@@ -316,7 +316,7 @@ Subject: [PATCH 5/7] Add workspaces config to package.json
  1 file changed, 3 insertions(+)
 
 diff --git a/package.json b/package.json
-index bc9c2456..17197ace 100644
+index a97c7c5d..ee61b6fb 100644
 --- a/package.json
 +++ b/package.json
 @@ -123,6 +123,9 @@
@@ -333,7 +333,7 @@ index bc9c2456..17197ace 100644
 2.39.5
 
 
-From 7c287a3461575c7dcf6ff18a9ba6269d6d7e4ee1 Mon Sep 17 00:00:00 2001
+From 1f851f5e57e90e5aacdd832e35ea7980323c8ba2 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Wed, 23 Sep 2026 22:33:49 +0000
 Subject: [PATCH 6/7] Use the exact same package of this for dependencies
@@ -343,7 +343,7 @@ Subject: [PATCH 6/7] Use the exact same package of this for dependencies
  1 file changed, 3 insertions(+)
 
 diff --git a/package.json b/package.json
-index 17197ace..effe57b8 100644
+index ee61b6fb..32369c84 100644
 --- a/package.json
 +++ b/package.json
 @@ -175,6 +175,9 @@
@@ -360,9 +360,9 @@ index 17197ace..effe57b8 100644
 2.39.5
 
 
-From c1467557bd802c914dac3b8ac375982f562a14c0 Mon Sep 17 00:00:00 2001
+From ab6dae140d5665a3c8a3249b5200b301c9aac1e8 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Sun, 6 Dec 2026 02:17:58 +0000
+Date: Fri, 11 Dec 2026 01:58:22 +0000
 Subject: [PATCH 7/7] 🔒️ build(deps): enforce a 7-day pnpm release age
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -370,16 +370,21 @@ Content-Transfer-Encoding: 8bit
 
 The install policy now lives in pnpm-workspace.yaml: ignore dependency
 scripts, keep @lobehub/ui on the age exclude list, and link that package
-to this checkout. Upstream's exact pins are all older than the gate, so
-no temporary exact-version excludes are needed.
+to this checkout.
+
+Upstream now requires motion ^15.0.1, and every matching motion,
+framer-motion, motion-dom and motion-utils release is younger than the
+gate, so those four are excluded by exact version until they age
+(all by 2026-12-11T18:21Z). They come from the same publisher as the
+14.x releases.
 
 Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
 ---
- pnpm-workspace.yaml | 5 +++++
- 1 file changed, 5 insertions(+)
+ pnpm-workspace.yaml | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
 
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index ecae8514..1f218977 100644
+index ecae8514..bc58fedb 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
 @@ -21,6 +21,7 @@ publicHoistPattern:
@@ -390,11 +395,17 @@ index ecae8514..1f218977 100644
  
  patchedDependencies:
    conventional-changelog-gitmoji-config@1.5.2: patches/conventional-changelog-gitmoji-config@1.5.2.patch
-@@ -57,3 +58,7 @@ minimumReleaseAgeExclude:
+@@ -57,3 +58,13 @@ minimumReleaseAgeExclude:
    - '@pierre/highlights@0.2.0'
    - '@lobehub/oxlint-config@4.0.1'
    - globals@17.15.0
 +  - '@lobehub/ui'
++  # Upstream requires motion ^15.0.1. It and its exact deps were published
++  # 2026-12-04; drop these once they age (all by 2026-12-11T18:21Z).
++  - motion@15.0.1
++  - framer-motion@15.0.1
++  - motion-dom@15.0.1
++  - motion-utils@15.0.0
 +
 +minimumReleaseAge: 10080
 +ignoreScripts: true
