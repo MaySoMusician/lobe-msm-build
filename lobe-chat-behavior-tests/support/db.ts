@@ -79,3 +79,40 @@ export const readInboxSystemRole = () => readInboxColumn<string>('system_role');
 export const readInboxChatConfig = () => readInboxColumn<Record<string, unknown>>('chat_config');
 export const writeInboxChatConfig = (chatConfig: Record<string, unknown> | null) =>
   writeInboxColumn('chat_config', chatConfig);
+
+/** The role of the test user's messages whose content is exactly one of `contents`. */
+export const readMessageRoles = (contents: string[]): Promise<Record<string, string>> =>
+  withClient(async (client) => {
+    const { rows } = await client.query<{ content: string; role: string }>(
+      `SELECT content, role FROM messages WHERE user_id = $1 AND content = ANY($2::text[])`,
+      [TEST_USER.id, contents],
+    );
+    return Object.fromEntries(rows.map((row) => [row.content, row.role]));
+  });
+
+/**
+ * A group chat owned by the test user with the inbox agent as its member, for
+ * the group composer. Recreated on every call so each test starts from an empty
+ * conversation. Open the inbox once first: its agent row is created on visit.
+ */
+export const seedInboxGroup = (id: string, title: string): Promise<void> =>
+  withClient(async (client) => {
+    const { rows } = await client.query<{ id: string }>(
+      `SELECT id FROM agents WHERE user_id = $1 AND slug = 'inbox' LIMIT 1`,
+      [TEST_USER.id],
+    );
+    if (rows.length === 0) {
+      throw new Error('The test user has no inbox agent yet');
+    }
+
+    await client.query(`DELETE FROM chat_groups WHERE id = $1`, [id]);
+    await client.query(`INSERT INTO chat_groups (id, title, user_id) VALUES ($1, $2, $3)`, [
+      id,
+      title,
+      TEST_USER.id,
+    ]);
+    await client.query(
+      `INSERT INTO chat_groups_agents (chat_group_id, agent_id, user_id) VALUES ($1, $2, $3)`,
+      [id, rows[0].id, TEST_USER.id],
+    );
+  });

@@ -46,6 +46,8 @@ vi.mock('../../store', () => ({
   useChatInputStore: (selector: (state: typeof chatInputState) => unknown) =>
     selector(chatInputState),
 }));
+// The add-draft rows have their own behavior test; they don't bear on the toolbar row.
+vi.mock('../AddMessage/useAddDraftMessageItems', () => ({ useAddDraftMessageItems: () => [] }));
 vi.mock('../Knowledge/useControls', () => ({
   useControls: () => ({ enabledCount: 0, footer: undefined, items: [] }),
 }));

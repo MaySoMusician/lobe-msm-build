@@ -1,7 +1,7 @@
 From 4fe3297609aac9dc1b7a7a8577f37754de17931f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:25:10 +0000
-Subject: [PATCH 01/23] 🔒️ build(docker): pin images and harden the image
+Subject: [PATCH 01/25] 🔒️ build(docker): pin images and harden the image
  install
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95,7 +95,7 @@ index 387296cf38..80c4bd722d 100644
 From f812d6c9877e54937b99d9ce599fcd125785dd1c Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 11 Dec 2026 02:10:36 +0000
-Subject: [PATCH 02/23] 🔒️ build(deps): enforce mature trusted dependency
+Subject: [PATCH 02/25] 🔒️ build(deps): enforce mature trusted dependency
  resolution
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -237,7 +237,7 @@ index 3da461e59d..8b7041ad6d 100644
 From da9a77d0ac74399bffd3ac99187c282b277f5ea9 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 21:24:23 +0000
-Subject: [PATCH 03/23] ✨ feat(openai): keep GPT requests non-streaming and
+Subject: [PATCH 03/25] ✨ feat(openai): keep GPT requests non-streaming and
  summary-free
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -598,7 +598,7 @@ index a7ebcd844c..0b35e2e216 100644
 From 69394b2c71e51b3c5cd117d4033279663d187a53 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:28:02 +0000
-Subject: [PATCH 04/23] ✨ feat(openai): preserve detail when converting
+Subject: [PATCH 04/25] ✨ feat(openai): preserve detail when converting
  non-streaming responses
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1118,7 +1118,7 @@ index 9de1c3e498..1830ef0949 100644
 From d872e57bf274d623f5d56c76e3dce6cd20afd7f6 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 21:24:54 +0000
-Subject: [PATCH 05/23] 🐛 fix(openai): use one attempt and a one-hour timeout
+Subject: [PATCH 05/25] 🐛 fix(openai): use one attempt and a one-hour timeout
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1696,7 +1696,7 @@ index dd52d8cb8b..0c5e9614b5 100644
 From 9196f5f8771d6faa376b5b39335678069a54a785 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 11 Dec 2026 01:59:28 +0000
-Subject: [PATCH 06/23] ✨ feat(agent): keep prompts explicitly user-controlled
+Subject: [PATCH 06/25] ✨ feat(agent): keep prompts explicitly user-controlled
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -2535,7 +2535,7 @@ index 76317a8af7..45589cd5ba 100644
 From 235f53cba8bdb4913f0f6f341bb49c2d3d4a1e68 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 11 Dec 2026 02:01:46 +0000
-Subject: [PATCH 07/23] ✨ feat(agent): keep tools explicitly user-controlled
+Subject: [PATCH 07/25] ✨ feat(agent): keep tools explicitly user-controlled
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -3614,7 +3614,7 @@ index c917a70343..accecad768 100644
 From 2cdc1ddcb86392ae618029887b927bf0e68d8f97 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:21 +0000
-Subject: [PATCH 08/23] ✨ feat(agent): summarize topics in the conversation
+Subject: [PATCH 08/25] ✨ feat(agent): summarize topics in the conversation
  language
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3659,7 +3659,7 @@ index f8194b9dfd..8473bf11f9 100644
 From d1d48f38d2896c81a2ba3a22b7dbbeb1f4bf6db7 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:31:23 +0000
-Subject: [PATCH 09/23] 🐛 fix(qstash): construct the client lazily and drop
+Subject: [PATCH 09/25] 🐛 fix(qstash): construct the client lazily and drop
  debug logs
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3842,7 +3842,7 @@ index 2d01dae7ed..cb311c47e6 100644
 From 0a27eeefeee283859c0899887aee1719c437f2e3 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 2 Nov 2026 03:55:50 +0000
-Subject: [PATCH 10/23] ✨ feat(ui): keep patched fonts at the app boundary
+Subject: [PATCH 10/25] ✨ feat(ui): keep patched fonts at the app boundary
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4037,7 +4037,7 @@ index 33486bce1b..7c4cdb6b27 100644
 From ae8c39100acc4cd955a78368463c2b8852c59c6f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:41 +0000
-Subject: [PATCH 11/23] ✨ feat(ui): offer only English and Japanese
+Subject: [PATCH 11/25] ✨ feat(ui): offer only English and Japanese
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4122,7 +4122,7 @@ index 0dd8228306..e3bb30bc76 100644
 From 21169836b78201ae87473693ca74d033bfdba47b Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 13 Nov 2026 01:05:12 +0000
-Subject: [PATCH 12/23] ✨ feat(ui): keep user-message edits manual
+Subject: [PATCH 12/25] ✨ feat(ui): keep user-message edits manual
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4368,7 +4368,7 @@ index d5e11d7aa1..16812b2ac2 100644
 From ec78a11f634932208502a0a01dce1bac66fb22b6 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:55 +0000
-Subject: [PATCH 13/23] ✨ feat(ui): show exact token counts
+Subject: [PATCH 13/25] ✨ feat(ui): show exact token counts
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4470,7 +4470,7 @@ index 4d5815a2ee..6ae035c63b 100644
 From 10ad46d1a9b53b0a0eb5e771175f052c94d70792 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 15:36:06 +0000
-Subject: [PATCH 14/23] ✨ feat(ui): use MSM defaults for model and share
+Subject: [PATCH 14/25] ✨ feat(ui): use MSM defaults for model and share
  panels
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4562,7 +4562,7 @@ index 0bbbc9f5cb..722bde5813 100644
 From 40d5d0f977e8f4193d5a3b813c334c8439030165 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 23 Nov 2026 08:50:31 +0000
-Subject: [PATCH 15/23] ✨ feat(ui): shorten topic previews and honor
+Subject: [PATCH 15/25] ✨ feat(ui): shorten topic previews and honor
  modifier-clicks
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4687,7 +4687,7 @@ index 1718b11139..6031a24cc3 100644
 From aa3354739eca324e53046612573f285896487ee3 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 11 Dec 2026 02:02:46 +0000
-Subject: [PATCH 16/23] ✨ feat(ui): add text verbosity to the composer model
+Subject: [PATCH 16/25] ✨ feat(ui): add text verbosity to the composer model
  panel
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4904,7 +4904,7 @@ index 0000000000..4b57db4136
 From 37cbb0fd00e3331e8542f237ae063db55bf95b28 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:31:44 +0000
-Subject: [PATCH 17/23] ✨ feat(ui): open usage details on click and show the
+Subject: [PATCH 17/25] ✨ feat(ui): open usage details on click and show the
  full count
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4990,7 +4990,7 @@ index f740db0276..b8996209ab 100644
 From 60da9651d1c8cb6a0926be73aecb993f57acd585 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 13 Nov 2026 01:26:51 +0000
-Subject: [PATCH 18/23] ✨ feat(ui): show USD cost in the usage popover
+Subject: [PATCH 18/25] ✨ feat(ui): show USD cost in the usage popover
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5412,7 +5412,7 @@ index 0000000000..1e7e4bf1fc
 From 94fd5fe90a8f681d1ecfcaf1aa843df4383da69c Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Sun, 15 Nov 2026 04:10:13 +0000
-Subject: [PATCH 19/23] ✨ feat(ui): keep the agent mode switch on mobile
+Subject: [PATCH 19/25] ✨ feat(ui): keep the agent mode switch on mobile
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5475,7 +5475,7 @@ index b0c366822d..f77467d910 100644
 From afb7a670e0727656c41a476a2b9dc7efe6682c5d Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 16 Nov 2026 22:04:46 +0000
-Subject: [PATCH 20/23] 🏷️ fix(types): pin two order-sensitive inferences
+Subject: [PATCH 20/25] 🏷️ fix(types): pin two order-sensitive inferences
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5543,7 +5543,7 @@ index 072c683afa..f19c29a34c 100644
 From 676d2daceccda12fcd8ad8e76641231b0c36d594 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Sun, 6 Dec 2026 02:32:55 +0000
-Subject: [PATCH 21/23] ✨ feat(ui): keep editors plain text
+Subject: [PATCH 21/25] ✨ feat(ui): keep editors plain text
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -8665,7 +8665,7 @@ index c0d830c129..b1c5dc6646 100644
 From 19f8b814c3e7231132a32d56c80adcbacb836a8e Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 15:36:26 +0000
-Subject: [PATCH 22/23] ✨ feat(ui): show message usage by default
+Subject: [PATCH 22/25] ✨ feat(ui): show message usage by default
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -8738,7 +8738,7 @@ index da360ac6ac..f9ca8491e0 100644
 From 87e20ae9f9623351eb91dffbf198b9b527fcd9fe Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 11 Dec 2026 02:05:00 +0000
-Subject: [PATCH 23/23] ✨ feat(agent): never compress or summarize chats
+Subject: [PATCH 23/25] ✨ feat(agent): never compress or summarize chats
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -9568,6 +9568,1369 @@ index 75cd56bffa..0ee18c51d0 100644
      "enableFollowUpChips": false,
      "enableHistoryCount": false,
      "enableStaleToolResultTrim": true,
+-- 
+2.39.5
+
+
+From 56c1310cd54fb89e5f3cb9590d6cdd7c0c7454fe Mon Sep 17 00:00:00 2001
+From: MaySoMusician <maysomusician@gmail.com>
+Date: Fri, 11 Dec 2026 07:27:12 +0000
+Subject: [PATCH 24/25] ✨ feat(ui): always show the context window usage
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The composer's context-window ring shows whenever the model has a known
+context window, instead of waiting until half of it is used. Upstream
+dropped the Advanced Tools switch, which used to keep the ring visible.
+
+Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+---
+ src/features/ChatInput/ActionBar/Token/TokenTag.tsx | 4 ++--
+ src/features/ChatInput/ActionBar/index.test.ts      | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/features/ChatInput/ActionBar/Token/TokenTag.tsx b/src/features/ChatInput/ActionBar/Token/TokenTag.tsx
+index adcba325d1..a65a5d9681 100644
+--- a/src/features/ChatInput/ActionBar/Token/TokenTag.tsx
++++ b/src/features/ChatInput/ActionBar/Token/TokenTag.tsx
+@@ -13,8 +13,8 @@ const Token = memo(() => {
+   const { maxTokens, totalToken } = breakdown;
+   const content = useMemo(() => <TokenDetails breakdown={breakdown} />, [breakdown]);
+ 
+-  // Keep the composer quiet until context pressure is real.
+-  if (maxTokens > 0 && totalToken / maxTokens <= 0.5) return null;
++  // MSM: always show the context usage, as Advanced Tools used to, instead of
++  // waiting until half the context window is used.
+ 
+   return (
+     <ActionPopover content={content}>
+diff --git a/src/features/ChatInput/ActionBar/index.test.ts b/src/features/ChatInput/ActionBar/index.test.ts
+index 5d614fc302..4329123efc 100644
+--- a/src/features/ChatInput/ActionBar/index.test.ts
++++ b/src/features/ChatInput/ActionBar/index.test.ts
+@@ -90,7 +90,7 @@ describe('Context window token', () => {
+     expect(screen.getByTestId('token-progress-system')).toBeInTheDocument();
+   });
+ 
+-  it('stays out of the composer until half the context window is used', () => {
++  it('shows in the composer even under half the context window (MSM)', () => {
+     tokenMocks.useTokenBreakdown.mockReturnValue({
+       chatsToken: 1000,
+       maxTokens: 8000,
+@@ -99,6 +99,6 @@ describe('Context window token', () => {
+ 
+     render(createElement(Token));
+ 
+-    expect(screen.queryByTestId('token-tag')).not.toBeInTheDocument();
++    expect(screen.getByTestId('token-tag')).toHaveTextContent('4000');
+   });
+ });
+-- 
+2.39.5
+
+
+From 9a0c7a84c4bf1466014f54d7e876b7793748a3bd Mon Sep 17 00:00:00 2001
+From: MaySoMusician <maysomusician@gmail.com>
+Date: Fri, 11 Dec 2026 07:36:53 +0000
+Subject: [PATCH 25/25] ✨ feat(chat): add the draft as an AI or user message
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bring back adding the composer's draft to the conversation without a
+reply, which upstream removed with the Send button menu:
+
+- Agent chats offer "Add an AI message" and "Add a user message" in the
+  "+" menu, on desktop and on mobile.
+- Group chats, which have no "+" menu, get an "Add a message" button
+  with the same two rows in their overflow group.
+- Alt+Enter adds the draft as a user message again, and Settings >
+  Hotkeys lists it.
+
+A user message carries the uploaded files; an AI message carries only
+the text. Both wait while a run is going or files are still uploading.
+Models that reject a trailing assistant message still get the follow-up
+hint. Only English strings are added.
+
+Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+---
+ locales/en-US/chat.json                       |   4 +
+ locales/en-US/hotkey.json                     |   2 +
+ packages/const/src/hotkeys.ts                 |   7 +
+ packages/locales/src/default/chat.ts          |   5 +
+ packages/locales/src/default/hotkey.ts        |   2 +
+ packages/types/src/hotkey.ts                  |   1 +
+ .../ChatInput/ActionBar/AddMessage/index.tsx  |  38 ++++
+ .../AddMessage/useAddDraftMessageItems.tsx    |  79 ++++++++
+ .../ChatInput/ActionBar/Plus/index.tsx        |  45 ++---
+ .../ActionBar/Plus/menuItems.test.ts          |  21 ++
+ src/features/ChatInput/ActionBar/config.ts    |   2 +
+ .../ActionBar/filterChatOnlyActions.ts        |   1 +
+ src/features/ChatInput/ChatInputProvider.tsx  |   4 +
+ .../ChatInput/InputEditor/index.test.tsx      |  58 ++++++
+ src/features/ChatInput/InputEditor/index.tsx  |  28 ++-
+ src/features/ChatInput/StoreUpdater.tsx       |   4 +
+ src/features/ChatInput/store/action.ts        |  30 ++-
+ src/features/ChatInput/store/initialState.ts  |  22 ++
+ src/features/Conversation/ChatInput/index.tsx |  16 ++
+ .../ChatInput/useAddDraftMessage.ts           |  67 +++++++
+ .../store/slices/message/action/index.test.ts | 189 +++++++++++++++++-
+ .../store/slices/message/action/index.ts      | 100 +++++++++
+ src/hooks/useHotkeys/chatScope.ts             |  13 ++
+ .../Conversation/MainChatInput/index.tsx      |   2 +
+ .../Conversation/MainChatInput/index.tsx      |   4 +-
+ 25 files changed, 713 insertions(+), 31 deletions(-)
+ create mode 100644 src/features/ChatInput/ActionBar/AddMessage/index.tsx
+ create mode 100644 src/features/ChatInput/ActionBar/AddMessage/useAddDraftMessageItems.tsx
+ create mode 100644 src/features/Conversation/ChatInput/useAddDraftMessage.ts
+
+diff --git a/locales/en-US/chat.json b/locales/en-US/chat.json
+index 37bba0bfcd..6333e7c90d 100644
+--- a/locales/en-US/chat.json
++++ b/locales/en-US/chat.json
+@@ -1855,6 +1855,10 @@
+   "inactive": "Inactive",
+   "inbox.desc": "Collaborate in one workspace and move ideas into outcomes.",
+   "inbox.title": "Lobe AI",
++  "input.addAi": "Add an AI message",
++  "input.addAiPrefillUnsupported": "The current model doesn’t support ending the conversation with an assistant message. Follow it with a user message before sending.",
++  "input.addMessage": "Add a message",
++  "input.addUser": "Add a user message",
+   "input.agentModeUnsupportedModel": "The current model doesn’t support agentic tool calling. Switch to a model with agent capability for the best experience.",
+   "input.agentRunFeeUnfunded.desc": "Top up or upgrade your plan, then send again.",
+   "input.agentRunFeeUnfunded.descOverflow": "Your balance covers this run. Use your balance, then send again.",
+diff --git a/locales/en-US/hotkey.json b/locales/en-US/hotkey.json
+index 77232e7475..8217531dda 100644
+--- a/locales/en-US/hotkey.json
++++ b/locales/en-US/hotkey.json
+@@ -1,4 +1,6 @@
+ {
++  "addUserMessage.desc": "Add the current input as a user message without triggering generation",
++  "addUserMessage.title": "Add a user message",
+   "commandPalette.desc": "Open the global command palette for quick access to features",
+   "commandPalette.title": "Command palette",
+   "deleteAndRegenerateMessage.desc": "Delete the last message and regenerate",
+diff --git a/packages/const/src/hotkeys.ts b/packages/const/src/hotkeys.ts
+index 0411c2c081..069af8af86 100644
+--- a/packages/const/src/hotkeys.ts
++++ b/packages/const/src/hotkeys.ts
+@@ -42,6 +42,7 @@ export const KeyEnum = {
+ } as const;
+ 
+ export const HotkeyEnum = {
++  AddUserMessage: 'addUserMessage',
+   CommandPalette: 'commandPalette',
+   DeleteAndRegenerateMessage: 'deleteAndRegenerateMessage',
+   DeleteLastMessage: 'deleteLastMessage',
+@@ -206,6 +207,12 @@ export const HOTKEYS_REGISTRATION: HotkeyRegistration = [
+     keys: combineKeys([KeyEnum.Alt, 'n']),
+     scopes: [HotkeyScopeEnum.Chat],
+   },
++  {
++    group: HotkeyGroupEnum.Conversation,
++    id: HotkeyEnum.AddUserMessage,
++    keys: combineKeys([KeyEnum.Alt, KeyEnum.Enter]),
++    scopes: [HotkeyScopeEnum.Chat],
++  },
+   {
+     group: HotkeyGroupEnum.Conversation,
+     id: HotkeyEnum.EditMessage,
+diff --git a/packages/locales/src/default/chat.ts b/packages/locales/src/default/chat.ts
+index 22251ea8b0..1624248d60 100644
+--- a/packages/locales/src/default/chat.ts
++++ b/packages/locales/src/default/chat.ts
+@@ -1167,6 +1167,11 @@ export default {
+   'inactive': 'Inactive',
+   'inbox.desc': 'Collaborate in one workspace and move ideas into outcomes.',
+   'inbox.title': 'Lobe AI',
++  'input.addAi': 'Add an AI message',
++  'input.addAiPrefillUnsupported':
++    'The current model doesn’t support ending the conversation with an assistant message. Follow it with a user message before sending.',
++  'input.addMessage': 'Add a message',
++  'input.addUser': 'Add a user message',
+   'input.agentModeUnsupportedModel':
+     'The current model doesn’t support agentic tool calling. Switch to a model with agent capability for the best experience.',
+   'input.agentRunFeeUnfunded.desc': 'Top up or upgrade your plan, then send again.',
+diff --git a/packages/locales/src/default/hotkey.ts b/packages/locales/src/default/hotkey.ts
+index 9de242815e..4497f20519 100644
+--- a/packages/locales/src/default/hotkey.ts
++++ b/packages/locales/src/default/hotkey.ts
+@@ -1,4 +1,6 @@
+ export default {
++  'addUserMessage.desc': 'Add the current input as a user message without triggering generation',
++  'addUserMessage.title': 'Add a user message',
+   'commandPalette.desc': 'Open the global command palette for quick access to features',
+   'commandPalette.title': 'Command palette',
+   'deleteAndRegenerateMessage.desc': 'Delete the last message and regenerate',
+diff --git a/packages/types/src/hotkey.ts b/packages/types/src/hotkey.ts
+index 96aca10a2a..53ac85347c 100644
+--- a/packages/types/src/hotkey.ts
++++ b/packages/types/src/hotkey.ts
+@@ -1,4 +1,5 @@
+ export type HotkeyId =
++  | 'addUserMessage'
+   | 'commandPalette'
+   | 'deleteAndRegenerateMessage'
+   | 'deleteLastMessage'
+diff --git a/src/features/ChatInput/ActionBar/AddMessage/index.tsx b/src/features/ChatInput/ActionBar/AddMessage/index.tsx
+new file mode 100644
+index 0000000000..3cb8c8e8a0
+--- /dev/null
++++ b/src/features/ChatInput/ActionBar/AddMessage/index.tsx
+@@ -0,0 +1,38 @@
++'use client';
++
++import { MessageSquarePlus } from 'lucide-react';
++import { memo } from 'react';
++import { useTranslation } from 'react-i18next';
++
++import { useChatInputStore } from '../../store';
++import { ChatInputAction } from '../components/ChatInputAction';
++import { useAddDraftMessageItems } from './useAddDraftMessageItems';
++
++const useItems = () => useAddDraftMessageItems();
++
++/**
++ * MSM: a composer action for hosts without the "+" menu (group chats). It opens
++ * the same "Add an AI message" / "Add a user message" rows as that menu.
++ */
++const AddMessage = memo(() => {
++  const { t } = useTranslation('chat');
++  const offered = useChatInputStore((s) => !!s.addDraftMessage);
++
++  if (!offered) return null;
++
++  return (
++    <ChatInputAction
++      icon={MessageSquarePlus}
++      title={t('input.addMessage')}
++      dropdown={{
++        menu: { useItems },
++        minWidth: 196,
++        placement: 'topLeft',
++      }}
++    />
++  );
++});
++
++AddMessage.displayName = 'AddMessage';
++
++export default AddMessage;
+diff --git a/src/features/ChatInput/ActionBar/AddMessage/useAddDraftMessageItems.tsx b/src/features/ChatInput/ActionBar/AddMessage/useAddDraftMessageItems.tsx
+new file mode 100644
+index 0000000000..6f5d27ad6d
+--- /dev/null
++++ b/src/features/ChatInput/ActionBar/AddMessage/useAddDraftMessageItems.tsx
+@@ -0,0 +1,79 @@
++'use client';
++
++import { HotkeyEnum } from '@lobechat/const/hotkeys';
++import { Hotkey } from '@lobehub/ui';
++import { BotMessageSquare, MessageSquarePlus } from 'lucide-react';
++import { useMemo } from 'react';
++import { useTranslation } from 'react-i18next';
++
++import { usePermission } from '@/hooks/usePermission';
++import { fileChatSelectors, useFileStore } from '@/store/file';
++import { useUserStore } from '@/store/user';
++import { settingsSelectors } from '@/store/user/selectors';
++
++import { useChatInputResourceAccess } from '../../hooks/useChatInputResourceAccess';
++import { useChatInputUploadKey } from '../../hooks/useChatInputUpload';
++import { useChatInputStore } from '../../store';
++import { type ActionDropdownMenuItems } from '../components/ActionDropdown';
++
++/**
++ * MSM: "Add an AI message" / "Add a user message" rows. They put the draft into
++ * the conversation as that role without asking the model to reply. Empty when the
++ * host composer does not offer it (see `addDraftMessage`).
++ */
++export const useAddDraftMessageItems = (): ActionDropdownMenuItems => {
++  const { t } = useTranslation('chat');
++  const offered = useChatInputStore((s) => !!s.addDraftMessage);
++  const canAdd = useChatInputStore((s) => s.canAddDraftMessage !== false);
++  const hasText = useChatInputStore((s) => !!s.markdownContent.trim());
++  const mobile = useChatInputStore((s) => !!s.mobile);
++  const addDraftMessage = useChatInputStore((s) => s.handleAddDraftMessage);
++
++  const uploadKey = useChatInputUploadKey();
++  const hasFiles = useFileStore((s) =>
++    uploadKey ? fileChatSelectors.chatUploadFileList(uploadKey)(s).length > 0 : false,
++  );
++  const isUploading = useFileStore((s) =>
++    uploadKey ? fileChatSelectors.isUploadingFiles(uploadKey)(s) : false,
++  );
++
++  const { allowed: canCreateContent } = usePermission('create_content');
++  const { canUseResource } = useChatInputResourceAccess();
++  const hotkey = useUserStore(settingsSelectors.getHotkeyById(HotkeyEnum.AddUserMessage));
++
++  return useMemo<ActionDropdownMenuItems>(() => {
++    if (!offered) return [];
++
++    const blocked = !canCreateContent || !canUseResource || !canAdd || isUploading;
++
++    return [
++      {
++        disabled: blocked || !hasText,
++        icon: BotMessageSquare,
++        key: 'add-ai-message',
++        label: t('input.addAi'),
++        onClick: () => void addDraftMessage('assistant'),
++      },
++      {
++        disabled: blocked || (!hasText && !hasFiles),
++        extra: !mobile && hotkey ? <Hotkey keys={hotkey} variant={'borderless'} /> : undefined,
++        icon: MessageSquarePlus,
++        key: 'add-user-message',
++        label: t('input.addUser'),
++        onClick: () => void addDraftMessage('user'),
++      },
++    ];
++  }, [
++    addDraftMessage,
++    canAdd,
++    canCreateContent,
++    canUseResource,
++    hasFiles,
++    hasText,
++    hotkey,
++    isUploading,
++    mobile,
++    offered,
++    t,
++  ]);
++};
+diff --git a/src/features/ChatInput/ActionBar/Plus/index.tsx b/src/features/ChatInput/ActionBar/Plus/index.tsx
+index fed4931520..379601380d 100644
+--- a/src/features/ChatInput/ActionBar/Plus/index.tsx
++++ b/src/features/ChatInput/ActionBar/Plus/index.tsx
+@@ -4,14 +4,7 @@ import { validateVideoFileSize } from '@lobechat/utils/client';
+ import { Icon, toast, Upload } from '@lobehub/ui';
+ import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
+ import * as stylex from '@stylexjs/stylex';
+-import {
+-  CheckIcon,
+-  FileUp,
+-  LibraryBig,
+-  PlusIcon,
+-  Settings2Icon,
+-  TargetIcon,
+-} from 'lucide-react';
++import { CheckIcon, FileUp, LibraryBig, PlusIcon, Settings2Icon, TargetIcon } from 'lucide-react';
+ import { memo, Suspense, useCallback, useMemo } from 'react';
+ import { useTranslation } from 'react-i18next';
+ import { useInRouterContext, useLocation } from 'react-router';
+@@ -34,6 +27,7 @@ import { useEffectiveModel } from '../../hooks/useEffectiveModel';
+ import { useLargeFileLocalPath } from '../../hooks/useLargeFileLocalPath';
+ import { insertGoalTag } from '../../InputEditor/ActionTag/goalTag';
+ import { useChatInputStore } from '../../store';
++import { useAddDraftMessageItems } from '../AddMessage/useAddDraftMessageItems';
+ import { type ActionDropdownMenuItems } from '../components/ActionDropdown';
+ import { ChatInputAction } from '../components/ChatInputAction';
+ import SubmenuChevron from '../components/SubmenuChevron';
+@@ -215,6 +209,8 @@ const useConversationPlusMenuItems = ({
+   const agentId = useAgentId();
+   const { canConfigureResource } = useChatInputResourceAccess();
+   const { goalItems, uploadItems } = useMessageMenuItems(close);
++  // MSM: add the draft as an AI or user message, where the host offers it.
++  const addMessageItems = useAddDraftMessageItems();
+ 
+   const { enableKnowledgeBase } = useServerConfigStore(featureFlagsSelectors);
+ 
+@@ -268,19 +264,16 @@ const useConversationPlusMenuItems = ({
+ 
+     // Editors are plain text, so there is no formatting toolbar to toggle; advanced
+     // params only when the user can configure resources.
+-    const formatItems: ActionDropdownMenuItems = [
+-      // Advanced parameter settings — only when resources can be configured.
+-      ...(canConfigureResource
+-        ? [
+-            {
+-              icon: Settings2Icon,
+-              key: 'params',
+-              label: renderActive(tSetting('settingModel.params.title'), isParamsPanelActive),
+-              onClick: handleToggleParams,
+-            } as ActionDropdownMenuItems[number],
+-          ]
+-        : []),
+-    ];
++    const formatItems: ActionDropdownMenuItems = canConfigureResource
++      ? [
++          {
++            icon: Settings2Icon,
++            key: 'params',
++            label: renderActive(tSetting('settingModel.params.title'), isParamsPanelActive),
++            onClick: handleToggleParams,
++          } as ActionDropdownMenuItems[number],
++        ]
++      : [];
+ 
+     // "Add Attachments..." merges file upload with the knowledge base (libraries / files).
+     // When the knowledge base is disabled there is no submenu, so Upload stays a top-level entry.
+@@ -315,9 +308,10 @@ const useConversationPlusMenuItems = ({
+         ]
+       : uploadItems;
+ 
+-    // [attachments] | [tools · skills] | [set goal] | [params]
+-    return joinMenuGroups([attachmentsItems, coreItems, goalItems, formatItems]);
++    // [attachments] | [tools · skills] | [set goal] | [add AI · add user] | [params]
++    return joinMenuGroups([attachmentsItems, coreItems, goalItems, addMessageItems, formatItems]);
+   }, [
++    addMessageItems,
+     canConfigureResource,
+     enableFC,
+     enableKnowledgeBase,
+@@ -349,10 +343,7 @@ export const useLauncherPlusMenuItems = ({
+ }): ActionDropdownMenuItems => {
+   const { goalItems, uploadItems } = useMessageMenuItems(close);
+ 
+-  return useMemo(
+-    () => joinMenuGroups([uploadItems, goalItems]),
+-    [goalItems, uploadItems],
+-  );
++  return useMemo(() => joinMenuGroups([uploadItems, goalItems]), [goalItems, uploadItems]);
+ };
+ 
+ export const useMainPlusMenuItems = ({ close }: { close: () => void }): ActionDropdownMenuItems => {
+diff --git a/src/features/ChatInput/ActionBar/Plus/menuItems.test.ts b/src/features/ChatInput/ActionBar/Plus/menuItems.test.ts
+index 9f8e107d6b..671a5b48b3 100644
+--- a/src/features/ChatInput/ActionBar/Plus/menuItems.test.ts
++++ b/src/features/ChatInput/ActionBar/Plus/menuItems.test.ts
+@@ -45,6 +45,11 @@ vi.mock('../../store', () => ({
+   useChatInputStore: (selector: (state: typeof chatInputState) => unknown) =>
+     selector(chatInputState),
+ }));
++// MSM: the add-draft rows, which only conversation hosts that offer adding fill in.
++const addDraftMessageItems = vi.hoisted(() => ({ items: [] as { key: string }[] }));
++vi.mock('../AddMessage/useAddDraftMessageItems', () => ({
++  useAddDraftMessageItems: () => addDraftMessageItems.items,
++}));
+ vi.mock('../Knowledge/useControls', () => ({
+   useControls: () => ({ enabledCount: 0, footer: undefined, items: [] }),
+ }));
+@@ -74,4 +79,20 @@ describe('Plus menu items', () => {
+       'params',
+     ]);
+   });
++
++  it('puts the add-draft rows after the goal row when the host offers them (MSM)', () => {
++    addDraftMessageItems.items = [{ key: 'add-ai-message' }, { key: 'add-user-message' }];
++    const { result } = renderHook(() => useMainPlusMenuItems({ close: vi.fn() }));
++    addDraftMessageItems.items = [];
++
++    expect(rowKeys(result.current)).toEqual([
++      'attachments',
++      'tools',
++      'skills',
++      'set-topic-goal',
++      'add-ai-message',
++      'add-user-message',
++      'params',
++    ]);
++  });
+ });
+diff --git a/src/features/ChatInput/ActionBar/config.ts b/src/features/ChatInput/ActionBar/config.ts
+index a2ba5b7bcf..d12361b494 100644
+--- a/src/features/ChatInput/ActionBar/config.ts
++++ b/src/features/ChatInput/ActionBar/config.ts
+@@ -1,5 +1,6 @@
+ import VoiceDictation from '../Dictation';
+ import VoiceMessage from '../VoiceMessage';
++import AddMessage from './AddMessage';
+ import AgentMode from './AgentMode';
+ import Clear from './Clear';
+ import History from './History';
+@@ -16,6 +17,7 @@ import Typo from './Typo';
+ import Upload from './Upload';
+ 
+ export const actionMap = {
++  addMessage: AddMessage,
+   agentMode: AgentMode,
+   clear: Clear,
+   contextWindow: ContextWindow,
+diff --git a/src/features/ChatInput/ActionBar/filterChatOnlyActions.ts b/src/features/ChatInput/ActionBar/filterChatOnlyActions.ts
+index 1ddd069fc6..c132aeeea0 100644
+--- a/src/features/ChatInput/ActionBar/filterChatOnlyActions.ts
++++ b/src/features/ChatInput/ActionBar/filterChatOnlyActions.ts
+@@ -1,6 +1,7 @@
+ import type { ActionKey, ActionKeys } from './config';
+ 
+ const CHAT_ONLY_ACTIONS = new Set<ActionKey>([
++  'addMessage',
+   'agentMode',
+   'clear',
+   'fileUpload',
+diff --git a/src/features/ChatInput/ChatInputProvider.tsx b/src/features/ChatInput/ChatInputProvider.tsx
+index 36b687f8ed..5bb5c02eff 100644
+--- a/src/features/ChatInput/ChatInputProvider.tsx
++++ b/src/features/ChatInput/ChatInputProvider.tsx
+@@ -14,7 +14,9 @@ interface ChatInputProviderProps extends StoreUpdaterProps {
+ 
+ export const ChatInputProvider = memo<ChatInputProviderProps>(
+   ({
++    addDraftMessage,
+     agentId,
++    canAddDraftMessage,
+     canRecordVoiceMessage,
+     children,
+     contextSelectionKey,
+@@ -67,8 +69,10 @@ export const ChatInputProvider = memo<ChatInputProviderProps>(
+         }
+       >
+         <StoreUpdater
++          addDraftMessage={addDraftMessage}
+           agentId={agentId}
+           allowExpand={allowExpand}
++          canAddDraftMessage={canAddDraftMessage}
+           canRecordVoiceMessage={canRecordVoiceMessage}
+           chatInputEditorRef={chatInputEditorRef}
+           contextSelectionKey={contextSelectionKey}
+diff --git a/src/features/ChatInput/InputEditor/index.test.tsx b/src/features/ChatInput/InputEditor/index.test.tsx
+index b6da02a155..d5a81b4711 100644
+--- a/src/features/ChatInput/InputEditor/index.test.tsx
++++ b/src/features/ChatInput/InputEditor/index.test.tsx
+@@ -28,6 +28,9 @@ const mocks = vi.hoisted(() => {
+     getMessages: vi.fn(() => []),
+     inputCompletionError: undefined as { message: string } | undefined,
+     resolveAlternateSend: undefined as (() => boolean) | undefined,
++    // MSM: the host offers adding the draft as a message (Alt+Enter).
++    addDraftMessage: undefined as (() => void) | undefined,
++    handleAddDraftMessage: vi.fn(),
+     inputCompletionErrorDismissed: false,
+     pauseInputCompletion: vi.fn((error: { message: string }) => {
+       chatInputState.inputCompletionError = error;
+@@ -40,6 +43,7 @@ const mocks = vi.hoisted(() => {
+     chatInputState,
+     generateJSON: vi.fn(),
+     handleSendButton: vi.fn(),
++    useAddUserMessageHotkey: vi.fn(),
+     inputCompletionConfig: {
+       enabled: false,
+       model: 'gpt-4o-mini',
+@@ -104,6 +108,10 @@ vi.mock('@lobechat/const', () => ({
+   isDesktop: false,
+   TRACING_SCENARIOS: { InputCompletion: 'input_completion' },
+ }));
++vi.mock('@lobechat/const/hotkeys', () => ({
++  HotkeyEnum: { AddUserMessage: 'add-user-message' },
++  KeyEnum: { Alt: 'alt', Enter: 'enter' },
++}));
+ vi.mock('@lobechat/heterogeneous-agents', () => ({ HETEROGENEOUS_TYPE_LABELS: {} }));
+ vi.mock('@lobechat/prompts', () => ({
+   chainInputCompletion: mocks.chainInputCompletion,
+@@ -149,11 +157,20 @@ vi.mock('fuse.js', () => ({
+   },
+ }));
+ vi.mock('lexical', () => ({ KEY_ESCAPE_COMMAND: 'escape' }));
++vi.mock('react-hotkeys-hook', () => ({
++  useHotkeysContext: () => ({
++    disableScope: vi.fn(),
++    enableScope: vi.fn(),
++  }),
++}));
+ 
+ vi.mock('@/components/DragUploadZone', () => ({
+   usePasteFile: vi.fn(),
+   useUploadFiles: () => ({ handleUploadFiles: vi.fn() }),
+ }));
++vi.mock('@/hooks/useHotkeys', () => ({
++  useAddUserMessageHotkey: mocks.useAddUserMessageHotkey,
++}));
+ vi.mock('@/hooks/useEnterToSend', () => ({ useEnterToSend: () => vi.fn(() => false) }));
+ vi.mock('@/hooks/useIMECompositionEvent', () => ({
+   useIMECompositionEvent: () => ({
+@@ -210,6 +227,7 @@ vi.mock('@/store/user', () => {
+   return { useUserStore };
+ });
+ vi.mock('@/store/user/selectors', () => ({
++  settingsSelectors: { getHotkeyById: () => () => 'alt+enter' },
+   systemAgentSelectors: {
+     inputCompletion: () => mocks.inputCompletionConfig,
+   },
+@@ -234,6 +252,9 @@ vi.mock('../store', () => {
+     disableSlash: true,
+     editor,
+     expand: false,
++    get addDraftMessage() {
++      return mocks.chatInputState.addDraftMessage;
++    },
+     handleSendButton: mocks.handleSendButton,
+     slashMenuRef: { current: null },
+     slashPlacement: 'top',
+@@ -359,6 +380,43 @@ describe('ChatInput InputEditor', () => {
+     });
+   });
+ 
++  describe('Alt+Enter adds the draft as a user message (MSM)', () => {
++    const pressAltEnter = async () => {
++      render(<InputEditor />);
++      const { onPressEnter } = (await getEditorProps()) as {
++        onPressEnter: (params: { event: Partial<KeyboardEvent> }) => boolean | undefined;
++      };
++      let handled: boolean | undefined;
++      act(() => {
++        handled = onPressEnter({ event: { altKey: true, shiftKey: false } });
++      });
++      return handled;
++    };
++
++    beforeEach(() => {
++      mocks.handleSendButton.mockClear();
++      mocks.useAddUserMessageHotkey.mockClear();
++      mocks.chatInputState.addDraftMessage = undefined;
++    });
++
++    it('binds the hotkey and keeps Alt+Enter from sending when the host offers adding', async () => {
++      mocks.chatInputState.addDraftMessage = vi.fn();
++
++      expect(await pressAltEnter()).toBe(true);
++      expect(mocks.handleSendButton).not.toHaveBeenCalled();
++      expect(mocks.useAddUserMessageHotkey).toHaveBeenLastCalledWith(expect.any(Function), true);
++
++      const [addUserMessage] = mocks.useAddUserMessageHotkey.mock.lastCall!;
++      addUserMessage();
++      expect(mocks.chatInputState.handleAddDraftMessage).toHaveBeenCalledWith('user');
++    });
++
++    it('leaves Alt+Enter and the hotkey alone where the host does not offer adding', async () => {
++      expect(await pressAltEnter()).toBeUndefined();
++      expect(mocks.useAddUserMessageHotkey).toHaveBeenLastCalledWith(expect.any(Function), false);
++    });
++  });
++
+   it('renders as read-only when create-content permission is denied', () => {
+     render(<InputEditor />);
+ 
+diff --git a/src/features/ChatInput/InputEditor/index.tsx b/src/features/ChatInput/InputEditor/index.tsx
+index 6ea28e5d38..6eac52e3f8 100644
+--- a/src/features/ChatInput/InputEditor/index.tsx
++++ b/src/features/ChatInput/InputEditor/index.tsx
+@@ -1,4 +1,5 @@
+ import { isDesktop, TRACING_SCENARIOS } from '@lobechat/const';
++import { HotkeyEnum, KeyEnum } from '@lobechat/const/hotkeys';
+ import { HETEROGENEOUS_TYPE_LABELS } from '@lobechat/heterogeneous-agents';
+ import {
+   chainInputCompletion,
+@@ -11,15 +12,17 @@ import type { IEditor, ISlashMenuOption, ISlashSectionOption } from '@lobehub/ed
+ import { INSERT_MENTION_COMMAND, ReactAutoCompletePlugin } from '@lobehub/editor';
+ import { Editor, useEditorState } from '@lobehub/editor/react';
+ // oxlint-disable-next-line stylex-migration/no-emotion-styles -- Lexical editor paragraphs take no className
+-import { createStaticStyles, cx } from '@lobehub/ui';
++import { combineKeys, createStaticStyles, cx } from '@lobehub/ui';
+ import * as stylex from '@stylexjs/stylex';
+ import Fuse from 'fuse.js';
+ import { KEY_ESCAPE_COMMAND } from 'lexical';
+ import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { useHotkeysContext } from 'react-hotkeys-hook';
+ import { useTranslation } from 'react-i18next';
+ 
+ import { usePasteFile, useUploadFiles } from '@/components/DragUploadZone';
+ import { useEnterToSend } from '@/hooks/useEnterToSend';
++import { useAddUserMessageHotkey } from '@/hooks/useHotkeys';
+ import { useIMECompositionEvent } from '@/hooks/useIMECompositionEvent';
+ import { usePermission } from '@/hooks/usePermission';
+ import { useSingleton } from '@/hooks/useSingleton';
+@@ -35,6 +38,7 @@ import { useChatStore } from '@/store/chat';
+ import { useServerConfigStore } from '@/store/serverConfig';
+ import { useUserStore } from '@/store/user';
+ import {
++  settingsSelectors,
+   systemAgentSelectors,
+   userProfileSelectors,
+ } from '@/store/user/selectors';
+@@ -131,6 +135,16 @@ const InputEditor = memo<{
+   // matching the workspace-viewer treatment (ChatInputNotice explains why).
+   const { canUseResource } = useChatInputResourceAccess();
+   const userId = useUserStore(userProfileSelectors.userId);
++  // MSM: the "Add a user message" hotkey (Alt+Enter by default) adds the draft
++  // without a reply, where the host offers it (see `addDraftMessage`).
++  const addUserMessageHotkey = useUserStore(
++    settingsSelectors.getHotkeyById(HotkeyEnum.AddUserMessage),
++  );
++  const canAddDraftMessage = useChatInputStore((s) => !!s.addDraftMessage);
++  const { enableScope, disableScope } = useHotkeysContext();
++  useAddUserMessageHotkey(() => {
++    void storeApi.getState().handleAddDraftMessage('user');
++  }, canAddDraftMessage);
+   const agentId = useAgentId();
+   const inputHistoryScope = useMemo(() => ({ agentId, userId }), [agentId, userId]);
+ 
+@@ -657,6 +671,7 @@ const InputEditor = memo<{
+         onCompositionEnd={({ event }) => compositionProps.onCompositionEnd(event)}
+         onInit={handleEditorInit}
+         onBlur={() => {
++          disableScope(HotkeyEnum.AddUserMessage);
+           saveDraftDebounced.flush();
+         }}
+         onChange={() => {
+@@ -687,6 +702,9 @@ const InputEditor = memo<{
+             });
+           }
+         }}
++        onFocus={() => {
++          enableScope(HotkeyEnum.AddUserMessage);
++        }}
+         onKeyDown={({ event }) => {
+           if (inputHistory.handleKeyDown(event)) return true;
+         }}
+@@ -699,6 +717,14 @@ const InputEditor = memo<{
+             return true;
+           }
+           if (e.shiftKey || isComposingRef.current) return;
++          // MSM: Alt+Enter adds the draft as a user message (the hotkey above), so
++          // it neither sends nor breaks the line.
++          if (
++            canAddDraftMessage &&
++            e.altKey &&
++            addUserMessageHotkey === combineKeys([KeyEnum.Alt, KeyEnum.Enter])
++          )
++            return true;
+           // In fullscreen mode, Enter inserts newline; only Cmd/Ctrl+Enter sends
+           if (expand) {
+             if (isCommandPressed(e)) {
+diff --git a/src/features/ChatInput/StoreUpdater.tsx b/src/features/ChatInput/StoreUpdater.tsx
+index 851f4fa238..c55c65a60a 100644
+--- a/src/features/ChatInput/StoreUpdater.tsx
++++ b/src/features/ChatInput/StoreUpdater.tsx
+@@ -16,7 +16,9 @@ export interface StoreUpdaterProps extends Partial<PublicState> {
+ 
+ const StoreUpdater = memo<StoreUpdaterProps>(
+   ({
++    addDraftMessage,
+     agentId,
++    canAddDraftMessage,
+     canRecordVoiceMessage,
+     chatInputEditorRef,
+     contextSelectionKey,
+@@ -75,6 +77,8 @@ const StoreUpdater = memo<StoreUpdaterProps>(
+     useStoreUpdater('resolveSendBlocked', resolveSendBlocked);
+     useStoreUpdater('resolveAlternateSend', resolveAlternateSend);
+     useStoreUpdater('queueSendWhileUploading', queueSendWhileUploading);
++    useStoreUpdater('addDraftMessage', addDraftMessage);
++    useStoreUpdater('canAddDraftMessage', canAddDraftMessage);
+     // A send queued for uploads watches the global file store; an unmounted
+     // composer has nothing left to send it from.
+     useEffect(() => () => storeApi.getState().cancelUploadQueuedSend(), [storeApi]);
+diff --git a/src/features/ChatInput/store/action.ts b/src/features/ChatInput/store/action.ts
+index ce8a247d0e..07419e5830 100644
+--- a/src/features/ChatInput/store/action.ts
++++ b/src/features/ChatInput/store/action.ts
+@@ -23,7 +23,7 @@ import {
+ } from '../InputEditor/marketMention';
+ import { addInputHistory } from '../inputHistoryStorage';
+ import { getImageUploadRefs } from '../utils/imageUploads';
+-import { type PublicState, type State } from './initialState';
++import { type DraftMessageRole, type PublicState, type State } from './initialState';
+ import { initialState } from './initialState';
+ import { selectors } from './selectors';
+ 
+@@ -34,6 +34,8 @@ export interface Action {
+   dismissInputCompletionError: () => void;
+   getJSONState: () => Record<string, any> | undefined;
+   getMarkdownContent: () => string;
++  /** MSM: add the draft as a message of `role` without a reply (see `addDraftMessage`). */
++  handleAddDraftMessage: (role: DraftMessageRole) => Promise<void>;
+   /** `alternate`: sent with the alternate send key (see `resolveAlternateSend`). */
+   handleSendButton: (options?: { alternate?: boolean }) => void;
+   handleStop: () => void;
+@@ -85,6 +87,32 @@ export const store: CreateStore = (publicState) => (set, get) => ({
+   getMarkdownContent: () => {
+     return String(readDocument(get().editor, 'markdown', { format: false }) || '').trimEnd();
+   },
++  handleAddDraftMessage: async (role) => {
++    const { addDraftMessage, canAddDraftMessage, draftKey, editor } = get();
++    if (!addDraftMessage || !editor || canAddDraftMessage === false) return;
++    if (get().installingMarketMentions || selectors.isSendQueuedForUploads(get())) return;
++
++    // As for a send: drop a pending input-completion ghost and unattached image
++    // chips first, so only what the user typed becomes the message.
++    const autoCompleteEnabled =
++      (get().feature?.inputCompletion ?? true) &&
++      systemAgentSelectors.inputCompletion(useUserStore.getState()).enabled;
++    if (autoCompleteEnabled) {
++      editor.dispatchCommand(KEY_ESCAPE_COMMAND, new KeyboardEvent('keydown', { key: 'Escape' }));
++    }
++    editor.dispatchCommand(PRUNE_UNATTACHED_IMAGE_REFS_COMMAND, undefined);
++
++    await addDraftMessage({
++      clearContent: () => {
++        editor.cleanDocument();
++        if (draftKey) removeDraft(draftKey);
++      },
++      getMarkdownContent: () => get().getMarkdownContent(),
++      role,
++    });
++    editor.focus();
++  },
++
+   handleSendButton: (options) => {
+     const alternate = !!options?.alternate;
+     const editor = get().editor;
+diff --git a/src/features/ChatInput/store/initialState.ts b/src/features/ChatInput/store/initialState.ts
+index ba89702f29..c83f184847 100644
+--- a/src/features/ChatInput/store/initialState.ts
++++ b/src/features/ChatInput/store/initialState.ts
+@@ -92,6 +92,20 @@ export interface ChatInputFeature {
+   slash?: boolean;
+ }
+ 
++/** MSM: the role a draft is added to the conversation as, without running the model. */
++export type DraftMessageRole = 'assistant' | 'user';
++
++/**
++ * MSM: adds the composer's draft to the conversation as a message of `role`
++ * without asking the model to reply. `clearContent` empties the editor and its
++ * saved draft; the host calls it once the message is created.
++ */
++export type AddDraftMessageHandler = (params: {
++  clearContent: () => void;
++  getMarkdownContent: () => string;
++  role: DraftMessageRole;
++}) => Promise<void> | void;
++
+ export interface InputCompletionError {
+   body?: unknown;
+   errorType?: string;
+@@ -108,8 +122,16 @@ export const DEFAULT_CHAT_INPUT_FEATURE = {
+ 
+ export interface PublicState {
+   activeAudioInputMode?: 'dictation' | 'voiceMessage';
++  /**
++   * MSM: offered by conversation hosts that let the draft be added as an AI or
++   * user message without a reply. The "+" menu and the `addMessage` action show
++   * their rows only when it is set.
++   */
++  addDraftMessage?: AddDraftMessageHandler;
+   agentId?: string;
+   allowExpand?: boolean;
++  /** MSM: whether `addDraftMessage` may run now (sending allowed, nothing running). */
++  canAddDraftMessage?: boolean;
+   canRecordVoiceMessage?: boolean;
+   contextSelectionKey?: string;
+   contextWindow?: ContextWindow;
+diff --git a/src/features/Conversation/ChatInput/index.tsx b/src/features/Conversation/ChatInput/index.tsx
+index 72adbfce1e..cb2d0fa4df 100644
+--- a/src/features/Conversation/ChatInput/index.tsx
++++ b/src/features/Conversation/ChatInput/index.tsx
+@@ -61,6 +61,7 @@ import QueueTray from './QueueTray';
+ import SendErrorAlert from './SendErrorAlert';
+ import { sendUploadedTurn, sendVoiceMessage } from './sendVoiceMessage';
+ import { transcribeVoiceMessage } from './transcribeVoiceMessage';
++import { useAddDraftMessage } from './useAddDraftMessage';
+ import { useConversationChatInputUiState } from './useConversationChatInputUiState';
+ import { useRestoreServerQueue } from './useRestoreServerQueue';
+ import {
+@@ -122,6 +123,11 @@ export interface ChatInputProps {
+    * another member holds the page edit lock).
+    */
+   disableSend?: boolean;
++  /**
++   * MSM: let the draft be added as an AI or user message without a reply, from
++   * the "+" menu, the `addMessage` action or the Alt+Enter hotkey.
++   */
++  enableAddMessage?: boolean;
+   /**
+    * Extra action items to append to the ActionBar
+    */
+@@ -201,6 +207,7 @@ const ChatInput = memo<ChatInputProps>(
+     disableFollowUpVariant,
+     disableQueue,
+     disableSend,
++    enableAddMessage = false,
+     feature,
+     inputContainerProps,
+     leftActions = [],
+@@ -384,6 +391,13 @@ const ChatInput = memo<ChatInputProps>(
+       },
+       [storeApi],
+     );
++    // MSM: adding a message is a send without a reply; it waits while a run goes.
++    const canAddDraftMessage = !disableSend && !isWorktreePending && !isInputQueueBlocked;
++    const addDraftMessage = useAddDraftMessage({
++      canAdd: canAddDraftMessage,
++      contextKey,
++      enabled: enableAddMessage,
++    });
+     const businessAlerts = useBusinessChatInputAlerts();
+     const businessSendAreaPrefix = getBusinessChatInputSendAreaPrefix(sendAreaPrefix);
+ 
+@@ -681,8 +695,10 @@ const ChatInput = memo<ChatInputProps>(
+ 
+     return (
+       <ChatInputProvider
++        addDraftMessage={addDraftMessage}
+         agentId={agentId}
+         allowExpand={allowExpand}
++        canAddDraftMessage={enableAddMessage ? canAddDraftMessage : undefined}
+         canRecordVoiceMessage={canRecordVoiceMessage}
+         contextSelectionKey={contextKey}
+         contextWindow={contextWindow}
+diff --git a/src/features/Conversation/ChatInput/useAddDraftMessage.ts b/src/features/Conversation/ChatInput/useAddDraftMessage.ts
+new file mode 100644
+index 0000000000..3a5ab43952
+--- /dev/null
++++ b/src/features/Conversation/ChatInput/useAddDraftMessage.ts
+@@ -0,0 +1,67 @@
++'use client';
++
++import { useCallback } from 'react';
++
++import { type AddDraftMessageHandler } from '@/features/ChatInput/store/initialState';
++import { fileChatSelectors, useFileStore } from '@/store/file';
++
++import { useConversationStoreApi } from '../store';
++import { partitionSendableUploads } from './utils';
++
++interface UseAddDraftMessageParams {
++  /** Whether a message may be added now: sending allowed and nothing running. */
++  canAdd: boolean;
++  /** The composer's upload list key in the file store. */
++  contextKey: string;
++  enabled: boolean;
++}
++
++/**
++ * MSM: add the composer's draft to the conversation as an AI or user message,
++ * without asking the model to reply. A user message carries the uploaded files;
++ * an AI message only the text. The composer is cleared once the message exists,
++ * and only if the draft is still the one that was added.
++ */
++export const useAddDraftMessage = ({
++  canAdd,
++  contextKey,
++  enabled,
++}: UseAddDraftMessageParams): AddDraftMessageHandler | undefined => {
++  const storeApi = useConversationStoreApi();
++
++  const addDraftMessage: AddDraftMessageHandler = useCallback(
++    async ({ clearContent, getMarkdownContent, role }) => {
++      if (!enabled || !canAdd) return;
++
++      const fileStore = useFileStore.getState();
++      // A user message takes the uploaded files, so it waits until they finish.
++      if (role === 'user' && fileChatSelectors.isUploadingFiles(contextKey)(fileStore)) return;
++
++      const message = getMarkdownContent();
++      const files =
++        role === 'user'
++          ? partitionSendableUploads(fileChatSelectors.chatUploadFileList(contextKey)(fileStore))
++              .sendable
++          : [];
++      if (!message.trim() && files.length === 0) return;
++
++      const store = storeApi.getState();
++      const id =
++        role === 'assistant'
++          ? await store.addAIMessage(message)
++          : await store.addUserMessage({ fileList: files.map((file) => file.id), message });
++      if (!id) return;
++
++      if (getMarkdownContent() === message) clearContent();
++      if (files.length > 0) {
++        useFileStore.getState().clearChatUploadFileList(
++          contextKey,
++          files.map((file) => file.id),
++        );
++      }
++    },
++    [canAdd, contextKey, enabled, storeApi],
++  );
++
++  return enabled ? addDraftMessage : undefined;
++};
+diff --git a/src/features/Conversation/store/slices/message/action/index.test.ts b/src/features/Conversation/store/slices/message/action/index.test.ts
+index 3e9756db1c..277ccbe97e 100644
+--- a/src/features/Conversation/store/slices/message/action/index.test.ts
++++ b/src/features/Conversation/store/slices/message/action/index.test.ts
+@@ -1,6 +1,6 @@
+ import { type UIChatMessage } from '@lobechat/types';
+ import { act } from '@testing-library/react';
+-import { afterEach, describe, expect, it, vi } from 'vitest';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+ 
+ import { useChatStore } from '@/store/chat';
+ import { mcpAppContext } from '@/store/mcpApp/context';
+@@ -27,6 +27,193 @@ const createTestStore = (context?: Partial<ConversationContext>) =>
+     },
+   });
+ 
++describe('message convenience actions', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++  });
++
++  afterEach(() => {
++    vi.restoreAllMocks();
++  });
++
++  describe('addAIMessage', () => {
++    it('creates an assistant message with its conversation context and the submitted text', async () => {
++      const store = createTestStore();
++      const createMessage = vi.fn().mockResolvedValue('message-1');
++      store.setState({ createMessage });
++
++      await act(async () => {
++        await store.getState().addAIMessage('assistant content');
++      });
++
++      expect(createMessage).toHaveBeenCalledWith({
++        agentId: 'agent-1',
++        content: 'assistant content',
++        parentId: undefined,
++        role: 'assistant',
++        threadId: undefined,
++        topicId: 'topic-1',
++      });
++    });
++
++    it('preserves the group scope when creating a message', async () => {
++      const store = createTestStore({ groupId: 'group-1', scope: 'group' });
++      const createMessage = vi.fn().mockResolvedValue('message-1');
++      store.setState({ createMessage });
++
++      await act(async () => {
++        await store.getState().addAIMessage('assistant content');
++      });
++
++      expect(createMessage).toHaveBeenCalledWith(expect.objectContaining({ groupId: 'group-1' }));
++    });
++
++    it('still allows an empty assistant placeholder', async () => {
++      const store = createTestStore();
++      const createMessage = vi.fn().mockResolvedValue('message-1');
++      store.setState({ createMessage });
++
++      await act(async () => {
++        await store.getState().addAIMessage('');
++      });
++
++      expect(createMessage).toHaveBeenCalledWith(
++        expect.objectContaining({ content: '', role: 'assistant' }),
++      );
++    });
++
++    it('uses the last display message as the parent id', async () => {
++      const store = createTestStore();
++      const createMessage = vi.fn().mockResolvedValue('message-1');
++      store.setState({
++        createMessage,
++        displayMessages: [
++          { id: 'prev-1', content: 'previous', role: 'user', createdAt: 1, updatedAt: 1 },
++        ],
++      });
++
++      await act(async () => {
++        await store.getState().addAIMessage('assistant content');
++      });
++
++      expect(createMessage).toHaveBeenCalledWith(expect.objectContaining({ parentId: 'prev-1' }));
++    });
++
++    it('fires the onMessageCreated hook for the created assistant message', async () => {
++      const onMessageCreated = vi.fn();
++      const store = createTestStore();
++      const created: UIChatMessage = {
++        id: 'message-1',
++        content: 'assistant content',
++        role: 'assistant',
++        createdAt: 1,
++        updatedAt: 1,
++      };
++      store.setState({
++        createMessage: vi.fn().mockResolvedValue('message-1'),
++        displayMessages: [created],
++        hooks: { onMessageCreated },
++      });
++
++      await act(async () => {
++        await store.getState().addAIMessage('assistant content');
++      });
++
++      expect(onMessageCreated).toHaveBeenCalledWith(created);
++    });
++
++    it('clears the input after successful creation', async () => {
++      const store = createTestStore();
++      store.setState({
++        createMessage: vi.fn().mockResolvedValue('message-1'),
++        inputMessage: 'submitted draft',
++      });
++
++      await act(async () => {
++        await store.getState().addAIMessage('submitted draft');
++      });
++
++      expect(store.getState().inputMessage).toBe('');
++    });
++
++    it('does not clear the input when creation fails', async () => {
++      const store = createTestStore();
++      store.setState({
++        createMessage: vi.fn().mockResolvedValue(undefined),
++        inputMessage: 'submitted draft',
++      });
++
++      await act(async () => {
++        await store.getState().addAIMessage('submitted draft');
++      });
++
++      expect(store.getState().inputMessage).toBe('submitted draft');
++    });
++  });
++
++  describe('addUserMessage', () => {
++    it('creates a user message with its conversation context, files and the submitted text', async () => {
++      const store = createTestStore();
++      const createMessage = vi.fn().mockResolvedValue('message-1');
++      store.setState({ createMessage });
++
++      await act(async () => {
++        await store.getState().addUserMessage({ message: 'user content', fileList: ['file-1'] });
++      });
++
++      expect(createMessage).toHaveBeenCalledWith({
++        agentId: 'agent-1',
++        content: 'user content',
++        files: ['file-1'],
++        parentId: undefined,
++        role: 'user',
++        threadId: undefined,
++        topicId: 'topic-1',
++      });
++    });
++
++    it('preserves the group scope when creating a message', async () => {
++      const store = createTestStore({ groupId: 'group-1', scope: 'group' });
++      const createMessage = vi.fn().mockResolvedValue('message-1');
++      store.setState({ createMessage });
++
++      await act(async () => {
++        await store.getState().addUserMessage({ message: 'user content' });
++      });
++
++      expect(createMessage).toHaveBeenCalledWith(expect.objectContaining({ groupId: 'group-1' }));
++    });
++
++    it('clears the input after successful creation', async () => {
++      const store = createTestStore();
++      store.setState({
++        createMessage: vi.fn().mockResolvedValue('message-1'),
++        inputMessage: 'submitted draft',
++      });
++
++      await act(async () => {
++        await store.getState().addUserMessage({ message: 'submitted draft' });
++      });
++
++      expect(store.getState().inputMessage).toBe('');
++    });
++
++    it('does not clear the input when creation fails', async () => {
++      const store = createTestStore();
++      store.setState({
++        createMessage: vi.fn().mockResolvedValue(undefined),
++        inputMessage: 'submitted draft',
++      });
++
++      await act(async () => {
++        await store.getState().addUserMessage({ message: 'submitted draft' });
++      });
++
++      expect(store.getState().inputMessage).toBe('submitted draft');
++    });
++  });
++});
++
+ describe('sendMessage composer ownership', () => {
+   afterEach(() => {
+     vi.restoreAllMocks();
+diff --git a/src/features/Conversation/store/slices/message/action/index.ts b/src/features/Conversation/store/slices/message/action/index.ts
+index 8df72e4052..9fce29c1fc 100644
+--- a/src/features/Conversation/store/slices/message/action/index.ts
++++ b/src/features/Conversation/store/slices/message/action/index.ts
+@@ -1,6 +1,12 @@
++import { shouldDropUnsupportedClaudeAssistantPrefill } from '@lobechat/model-runtime/providers/anthropic/modelId';
++import { toast } from '@lobehub/ui';
++import { t } from 'i18next';
+ import type { StateCreator } from 'zustand';
+ 
++import { getEffectiveConversationModel } from '@/features/Conversation/store/utils/effectiveModel';
++
+ import type { Store as ConversationStore } from '../../../action';
++import { isSameConversationContext } from '../../../utils/contextGuard';
+ import { type MessageCRUDAction, messageCRUDSlice } from './crud';
+ import { type MessageReactionAction, messageReactionSlice } from './reaction';
+ import { sendMessage } from './sendMessage';
+@@ -18,6 +24,16 @@ import { messageStateSlice } from './state';
+  */
+ export interface MessageAction
+   extends MessageCRUDAction, MessageReactionAction, MessageStateAction {
++  /**
++   * Add an AI message (convenience method)
++   */
++  addAIMessage: (content: string) => Promise<string | undefined>;
++
++  /**
++   * Add a user message (convenience method)
++   */
++  addUserMessage: (params: { fileList?: string[]; message: string }) => Promise<string | undefined>;
++
+   /**
+    * Send a message in this conversation (unified Main + Thread)
+    */
+@@ -39,6 +55,90 @@ export const messageSlice: StateCreator<
+   // Spread state actions
+   ...messageStateSlice(set, get, ...rest),
+ 
++  // Convenience methods
++  addAIMessage: async (content: string) => {
++    const state = get();
++    const { context, hooks } = state;
++    const { agentId, groupId, topicId, threadId } = context;
++
++    // Get parent message ID
++    const displayMessages = state.displayMessages;
++    const parentId = displayMessages.length > 0 ? displayMessages.at(-1)?.id : undefined;
++
++    const id = await state.createMessage({
++      agentId,
++      ...(groupId ? { groupId } : {}),
++      content,
++      parentId,
++      role: 'assistant',
++      threadId: threadId ?? undefined,
++      topicId: topicId ?? undefined,
++    });
++    if (!isSameConversationContext(context, get().context)) return undefined;
++
++    if (id) {
++      // ===== Hook: onMessageCreated =====
++      if (hooks.onMessageCreated) {
++        const message = state.displayMessages.find((m) => m.id === id);
++        if (message) {
++          hooks.onMessageCreated(message);
++        }
++      }
++
++      // Clear input after successful creation
++      set({ inputMessage: '' });
++
++      // Claude 4.6+/5 reject conversations ending with an assistant turn
++      // (assistant prefill removed upstream), and the runtime strips trailing
++      // assistant messages for them. Adding mid-conversation stays legal, so
++      // don't block — just tell the user to follow up with a user message.
++      // Effective model = topic override > agent default (see helper JSDoc).
++      const model = getEffectiveConversationModel({ agentId, topicId });
++      if (model && shouldDropUnsupportedClaudeAssistantPrefill(model)) {
++        toast.info(t('input.addAiPrefillUnsupported', { ns: 'chat' }));
++      }
++    }
++
++    return id;
++  },
++
++  addUserMessage: async ({ message, fileList }) => {
++    const state = get();
++    const { context, hooks } = state;
++    const { agentId, groupId, topicId, threadId } = context;
++
++    // Get parent message ID
++    const displayMessages = state.displayMessages;
++    const parentId = displayMessages.length > 0 ? displayMessages.at(-1)?.id : undefined;
++
++    const id = await state.createMessage({
++      agentId,
++      ...(groupId ? { groupId } : {}),
++      content: message,
++      files: fileList,
++      parentId,
++      role: 'user',
++      threadId: threadId ?? undefined,
++      topicId: topicId ?? undefined,
++    });
++    if (!isSameConversationContext(context, get().context)) return undefined;
++
++    if (id) {
++      // ===== Hook: onMessageCreated =====
++      if (hooks.onMessageCreated) {
++        const createdMessage = state.displayMessages.find((m) => m.id === id);
++        if (createdMessage) {
++          hooks.onMessageCreated(createdMessage);
++        }
++      }
++
++      // Clear input after successful creation
++      set({ inputMessage: '' });
++    }
++
++    return id;
++  },
++
+   // Send message
+   sendMessage: sendMessage(set, get),
+ });
+diff --git a/src/hooks/useHotkeys/chatScope.ts b/src/hooks/useHotkeys/chatScope.ts
+index 83e06244bd..819d9a2346 100644
+--- a/src/hooks/useHotkeys/chatScope.ts
++++ b/src/hooks/useHotkeys/chatScope.ts
+@@ -54,6 +54,19 @@ export const useFindInTopicHotkey = (enabled: boolean) => {
+ // Note: useDeleteAndRegenerateMessageHotkey has been moved to ConversationStore
+ // Note: useDeleteLastMessageHotkey has been moved to ConversationStore
+ 
++export const useAddUserMessageHotkey = (send: () => void, enabled = true) => {
++  return useHotkeyById(
++    HotkeyEnum.AddUserMessage,
++    () => {
++      send();
++    },
++    {
++      enableOnContentEditable: true,
++      enabled,
++    },
++  );
++};
++
+ // Register aggregate
+ 
+ export const useRegisterChatHotkeys = () => {
+diff --git a/src/routes/(main)/agent/features/Conversation/MainChatInput/index.tsx b/src/routes/(main)/agent/features/Conversation/MainChatInput/index.tsx
+index c7483d74ea..4088f2a2ce 100644
+--- a/src/routes/(main)/agent/features/Conversation/MainChatInput/index.tsx
++++ b/src/routes/(main)/agent/features/Conversation/MainChatInput/index.tsx
+@@ -46,7 +46,9 @@ const MainChatInput = memo(() => {
+   return (
+     <>
+       <AgentConfigError />
++      {/* MSM: the "+" menu and Alt+Enter add the draft as an AI or user message. */}
+       <ChatInput
++        enableAddMessage
+         skipScrollMarginWithList
+         isConfigLoading={isAgentConfigLoading}
+         leftActions={leftActions}
+diff --git a/src/routes/(main)/group/features/Conversation/MainChatInput/index.tsx b/src/routes/(main)/group/features/Conversation/MainChatInput/index.tsx
+index 65a8556e41..4c2477b444 100644
+--- a/src/routes/(main)/group/features/Conversation/MainChatInput/index.tsx
++++ b/src/routes/(main)/group/features/Conversation/MainChatInput/index.tsx
+@@ -13,7 +13,8 @@ const leftActions: ActionKeys[] = [
+   'tools',
+   'voiceDictation',
+   '---',
+-  ['typo', 'params', 'clear'],
++  // MSM: `addMessage` adds the draft as an AI or user message (no "+" menu here).
++  ['typo', 'params', 'clear', 'addMessage'],
+ ];
+ 
+ const rightActions: ActionKeys[] = ['model', 'voiceMessage', 'contextWindow'];
+@@ -30,6 +31,7 @@ const sendButtonProps = { shape: 'round' } as const;
+ const MainChatInput = memo(() => {
+   return (
+     <ChatInput
++      enableAddMessage
+       skipScrollMarginWithList
+       leftActions={leftActions}
+       rightActions={rightActions}
 -- 
 2.39.5
 
