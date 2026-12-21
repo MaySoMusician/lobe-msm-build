@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgentToolsEngine } from './index';
 
 const agentPlugins = vi.hoisted(() => ({ current: [] as unknown[] }));
-const chatConfig = vi.hoisted(() => ({ current: { enableAgentMode: false } as Record<string, unknown> }));
+const chatConfig = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 
 vi.mock('@/store/tool', () => ({
   getToolStoreState: () => ({
@@ -114,10 +114,12 @@ vi.mock('@/helpers/getSearchConfig', () => ({
   getSearchConfig: () => ({ useApplicationBuiltinSearchTool: true }),
 }));
 
-describe('msm createAgentToolsEngine chat-mode image generation', () => {
+// Chat mode is retired upstream: every agent runs in Agent mode, where image generation
+// still needs an explicit pin.
+describe('msm createAgentToolsEngine image generation only when pinned', () => {
   afterEach(() => {
     agentPlugins.current = [];
-    chatConfig.current = { enableAgentMode: false };
+    chatConfig.current = {};
     vi.clearAllMocks();
   });
 
@@ -142,9 +144,10 @@ describe('msm createAgentToolsEngine chat-mode image generation', () => {
   it('enables lobe-image-generation when pinned for a function-calling model', () => {
     agentPlugins.current = ['lobe-image-generation'];
     // A real run passes the confirmed (here: empty) uninstalled-builtins list.
+    // A run hands the engine the plugins `resolveAgentConfig` resolved: every pinned entry.
     const toolsEngine = createAgentToolsEngine(
       { model: 'claude-sonnet', provider: 'anthropic' },
-      undefined,
+      ['lobe-image-generation'],
       undefined,
       { uninstalledBuiltinTools: [] },
     );
@@ -152,7 +155,7 @@ describe('msm createAgentToolsEngine chat-mode image generation', () => {
     const result = toolsEngine.generateToolsDetailed({
       model: 'claude-sonnet',
       provider: 'anthropic',
-      toolIds: [],
+      toolIds: ['lobe-image-generation'],
     });
 
     expect(result.enabledToolIds).toContain('lobe-image-generation');
@@ -162,7 +165,7 @@ describe('msm createAgentToolsEngine chat-mode image generation', () => {
 describe('msm createAgentToolsEngine Agent mode opt-in', () => {
   afterEach(() => {
     agentPlugins.current = [];
-    chatConfig.current = { enableAgentMode: false };
+    chatConfig.current = {};
   });
 
   // A run hands the engine the ids `resolveAgentConfig` resolved: every entry the

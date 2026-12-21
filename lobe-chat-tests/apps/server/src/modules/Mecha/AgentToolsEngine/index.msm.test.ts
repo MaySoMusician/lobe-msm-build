@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { AgentAccountIdentifier } from '@lobechat/builtin-tool-agent-account';
+import { AgentEmailIdentifier } from '@lobechat/builtin-tool-agent-email';
 import { ImageGenerationManifest } from '@lobechat/builtin-tool-image-generation';
 import { describe, expect, it } from 'vitest';
 
@@ -14,11 +14,13 @@ const createMockContext = (
   ...overrides,
 });
 
-describe('msm createServerAgentToolsEngine chat-mode image generation', () => {
+// Chat mode is retired upstream: every agent runs in Agent mode, where image generation
+// still needs an explicit pin.
+describe('msm createServerAgentToolsEngine image generation only when pinned', () => {
   it('does not enable lobe-image-generation when it is not pinned', () => {
     const engine = createServerAgentToolsEngine(createMockContext(), {
       agentConfig: {
-        chatConfig: { enableAgentMode: false },
+        chatConfig: {},
         plugins: [],
       },
       model: 'claude-sonnet',
@@ -38,7 +40,7 @@ describe('msm createServerAgentToolsEngine chat-mode image generation', () => {
   it('enables lobe-image-generation when pinned for a function-calling model', () => {
     const engine = createServerAgentToolsEngine(createMockContext(), {
       agentConfig: {
-        chatConfig: { enableAgentMode: false },
+        chatConfig: {},
         plugins: [ImageGenerationManifest.identifier],
       },
       model: 'claude-sonnet',
@@ -49,24 +51,25 @@ describe('msm createServerAgentToolsEngine chat-mode image generation', () => {
     const result = engine.generateToolsDetailed({
       model: 'claude-sonnet',
       provider: 'anthropic',
-      toolIds: [],
+      // A run hands the engine the plugins `resolveAgentConfig` resolved: every pinned entry.
+      toolIds: [ImageGenerationManifest.identifier],
     });
 
     expect(result.enabledToolIds).toContain(ImageGenerationManifest.identifier);
   });
 });
 
-describe('msm createServerAgentToolsEngine agent account tool', () => {
-  it('does not switch the account tool on just because the agent owns an account', () => {
+describe('msm createServerAgentToolsEngine agent email tool', () => {
+  it('does not switch the email tool on just because the agent owns a mail account', () => {
     const engine = createServerAgentToolsEngine(createMockContext(), {
       agentConfig: { plugins: [] },
-      hasIdentityAccount: true,
+      hasMailAccount: true,
       model: 'gpt-4',
       provider: 'openai',
     });
 
     const result = engine.generateToolsDetailed({ model: 'gpt-4', provider: 'openai', toolIds: [] });
 
-    expect(result.enabledToolIds).not.toContain(AgentAccountIdentifier);
+    expect(result.enabledToolIds).not.toContain(AgentEmailIdentifier);
   });
 });

@@ -1,8 +1,7 @@
-import { ImageGenerationManifest } from '@lobechat/builtin-tool-image-generation';
 import { SkillsManifest } from '@lobechat/builtin-tool-skills';
 import { describe, expect, it } from 'vitest';
 
-import { alwaysOnToolIds, builtinTools, chatModeAllowedToolIds } from './index';
+import { alwaysOnToolIds, builtinTools } from './index';
 
 describe('msm alwaysOnToolIds', () => {
   it('keeps always-on tools empty', () => {
@@ -10,20 +9,17 @@ describe('msm alwaysOnToolIds', () => {
   });
 });
 
-describe('msm chatModeAllowedToolIds', () => {
-  it('keeps image generation eligible for the upstream pinned-only gate', () => {
-    expect(chatModeAllowedToolIds).toContain(ImageGenerationManifest.identifier);
-  });
-});
-
 describe('msm opt-in tool visibility', () => {
-  it.each(['lobe-verify', 'lobe-activator', SkillsManifest.identifier])('exposes %s', (identifier) => {
-    const tool = builtinTools.find((item) => item.identifier === identifier);
+  it.each(['lobe-verify', 'lobe-activator', 'lobe-user-interaction', SkillsManifest.identifier])(
+    'exposes %s',
+    (identifier) => {
+      const tool = builtinTools.find((item) => item.identifier === identifier);
 
-    expect(tool).toBeDefined();
-    expect(tool?.hidden).not.toBe(true);
-    expect(tool?.discoverable).not.toBe(false);
-  });
+      expect(tool).toBeDefined();
+      expect(tool?.hidden).not.toBe(true);
+      expect(tool?.discoverable).not.toBe(false);
+    },
+  );
 });
 
 describe('msm getUnavailableBuiltinToolIds', () => {
@@ -35,5 +31,8 @@ describe('msm getUnavailableBuiltinToolIds', () => {
     expect(onDemandBuiltinToolIds).toContain(SkillsManifest.identifier);
     expect(unavailable).toContain(SkillsManifest.identifier);
     expect(unavailable).not.toContain('lobe-activator');
+    // The inbox's ask-user-question tool is off until the agent turns it on.
+    expect(onDemandBuiltinToolIds).toContain('lobe-user-interaction');
+    expect(unavailable).toContain('lobe-user-interaction');
   });
 });

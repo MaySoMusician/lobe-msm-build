@@ -12,4 +12,11 @@ describe('msm INBOX agent', () => {
       'My custom prompt',
     );
   });
+
+  it('adds no tool of its own: ask-user-question is opt-in like any tool', () => {
+    expect(INBOX.runtime({}).plugins).toEqual([]);
+    expect(INBOX.runtime({ plugins: ['lobe-user-interaction'] }).plugins).toEqual([
+      'lobe-user-interaction',
+    ]);
+  });
 });

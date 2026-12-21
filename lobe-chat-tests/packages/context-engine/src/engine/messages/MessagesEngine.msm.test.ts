@@ -17,14 +17,12 @@ describe('msm MessagesEngine additives', () => {
   ];
 
   const createParams = (overrides?: Partial<MessagesEngineParams>): MessagesEngineParams => ({
-    enableSystemDate: true,
     messages,
     model: 'gpt-4',
     modelDisplayName: 'Fable 5',
     modelKnowledgeCutoff: '2026-01',
     provider: 'openai',
     systemRole: 'You are a helpful assistant',
-    timezone: 'UTC',
     ...overrides,
   });
 
@@ -123,5 +121,55 @@ describe('msm MessagesEngine additives', () => {
     expect(serialized).not.toContain('sent_from_device');
     expect(serialized).not.toContain('msm-source-device');
     expect(serialized).not.toContain('MSM Mac');
+  });
+
+  it('does not tag a user message with the time it was sent', async () => {
+    const result = await new MessagesEngine(
+      createParams({
+        messages: [
+          {
+            ...messages[0],
+            metadata: { sentAt: { time: '2026-12-21T09:00:00+09:00', timezone: 'Asia/Tokyo' } },
+          } as UIChatMessage,
+        ],
+      }),
+    ).process();
+    const serialized = JSON.stringify(result.messages);
+
+    expect(serialized).toContain('Hello');
+    expect(serialized).not.toContain('<sent_at');
+    expect(serialized).not.toContain('2026-12-21T09:00:00');
+    expect(serialized).not.toContain('Asia/Tokyo');
+  });
+
+  describe('bound agent documents', () => {
+    const boundDocument = {
+      content: 'MSM BOUND DOCUMENT RULE',
+      filename: 'rules.md',
+      id: 'msm-doc-1',
+      loadPosition: 'system-append' as const,
+      policyLoad: 'always' as const,
+      title: 'MSM Rules',
+    };
+
+    it('keeps them out of the prompt unless the agent turned on the Agent Documents tool', async () => {
+      const result = await new MessagesEngine(
+        createParams({ agentDocuments: [boundDocument] as any, enableAgentMode: true }),
+      ).process();
+
+      expect(JSON.stringify(result.messages)).not.toContain('MSM BOUND DOCUMENT RULE');
+    });
+
+    it('injects them once the agent turned on the Agent Documents tool', async () => {
+      const result = await new MessagesEngine(
+        createParams({
+          agentDocuments: [boundDocument] as any,
+          enableAgentMode: true,
+          toolsConfig: { manifests: [], tools: ['lobe-agent-documents'] },
+        }),
+      ).process();
+
+      expect(JSON.stringify(result.messages)).toContain('MSM BOUND DOCUMENT RULE');
+    });
   });
 });

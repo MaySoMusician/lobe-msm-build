@@ -21,7 +21,7 @@ vi.mock('@/hooks/useMediaUploadAbility', () => ({
 }));
 vi.mock('@/hooks/useModelSupportToolUse', () => ({ useModelSupportToolUse: () => true }));
 vi.mock('@/store/agent', () => ({
-  useAgentStore: (selector: (state: object) => unknown) => selector({}),
+  useAgentStore: (selector: (state: object) => unknown) => selector({ agentMap: {} }),
 }));
 vi.mock('@/store/agent/selectors', () => ({ agentSelectors: { isAgentModeEnabled: () => true } }));
 vi.mock('@/store/serverConfig', () => ({
@@ -48,6 +48,10 @@ vi.mock('../../store', () => ({
 }));
 // The add-draft rows have their own behavior test; they don't bear on the toolbar row.
 vi.mock('../AddMessage/useAddDraftMessageItems', () => ({ useAddDraftMessageItems: () => [] }));
+// The vault row has nothing to do with the toolbar row.
+vi.mock('./useVaultMenuItem', () => ({
+  useVaultMenuItem: () => ({ key: 'vault', label: 'plus.vault.title' }),
+}));
 vi.mock('../Knowledge/useControls', () => ({
   useControls: () => ({ enabledCount: 0, footer: undefined, items: [] }),
 }));

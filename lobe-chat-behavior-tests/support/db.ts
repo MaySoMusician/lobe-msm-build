@@ -116,3 +116,35 @@ export const seedInboxGroup = (id: string, title: string): Promise<void> =>
       [id, rows[0].id, TEST_USER.id],
     );
   });
+
+/**
+ * A topic of the inbox agent with the given `trigger` (`null` for an ordinary chat), for the
+ * sidebar's source filter. Recreated on every call. Open the inbox once first: its agent row
+ * is created on visit.
+ */
+export const seedInboxTopic = (id: string, title: string, trigger: string | null): Promise<void> =>
+  withClient(async (client) => {
+    const { rows } = await client.query<{ id: string }>(
+      `SELECT id FROM agents WHERE user_id = $1 AND slug = 'inbox' LIMIT 1`,
+      [TEST_USER.id],
+    );
+    if (rows.length === 0) {
+      throw new Error('The test user has no inbox agent yet');
+    }
+
+    await client.query(`DELETE FROM topics WHERE id = $1`, [id]);
+    await client.query(
+      `INSERT INTO topics (id, title, user_id, agent_id, trigger, status)
+       VALUES ($1, $2, $3, $4, $5, 'active')`,
+      [id, title, TEST_USER.id, rows[0].id, trigger],
+    );
+  });
+
+/** Remove topics seeded with `seedInboxTopic`. */
+export const deleteTopics = (ids: string[]): Promise<void> =>
+  withClient(async (client) => {
+    await client.query(`DELETE FROM topics WHERE user_id = $1 AND id = ANY($2::text[])`, [
+      TEST_USER.id,
+      ids,
+    ]);
+  });

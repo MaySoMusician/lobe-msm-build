@@ -4,7 +4,7 @@ import { BrowserChatMock } from '../../support/chatMock.js';
 import { readInboxPlugins, writeInboxPlugins } from '../../support/db.js';
 import { gotoInbox, sendMessage, waitForAssistantText } from '../../support/ui.js';
 
-// MSM: Agent mode is opt-in like Chat and Custom. No builtin is always on (no activator,
+// MSM: Agent mode, the only mode upstream keeps, is opt-in. No builtin is always on (no activator,
 // no Skills), an untouched tool never loads, and a tool the agent turned on is sent
 // directly every turn.
 
