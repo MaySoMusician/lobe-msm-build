@@ -7,6 +7,7 @@ import {
   gotoInbox,
   messageWrapperWithText,
   openMessageActions,
+  pasteText,
   visibleButtonByIcon,
   waitForAssistantText,
 } from '../../support/ui.js';
@@ -112,16 +113,6 @@ const PASTED_LINES = [
   '`msm pasted code`',
 ];
 const RICH_NODES = 'strong, b, em, ul, ol, li, h1, h2, h3, code, pre, blockquote';
-
-/** Paste plain text the way a clipboard paste reaches the editor. */
-const pasteText = (target: Locator, text: string) =>
-  target.evaluate((element, value) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', value);
-    element.dispatchEvent(
-      new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }),
-    );
-  }, text);
 
 const expectVerbatim = async (editor: Locator) => {
   for (const line of PASTED_LINES) {

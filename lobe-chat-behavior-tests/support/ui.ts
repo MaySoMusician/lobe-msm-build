@@ -57,6 +57,16 @@ export const sendMessage = async (page: Page, content: string) => {
   await expect(page.getByText(content, { exact: true }).last()).toBeVisible();
 };
 
+/** Paste plain text the way a clipboard paste reaches the editor. */
+export const pasteText = (target: Locator, text: string) =>
+  target.evaluate((element, value) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', value);
+    element.dispatchEvent(
+      new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }),
+    );
+  }, text);
+
 export const waitForAssistantText = async (page: Page, content: string) => {
   await expect(page.getByText(content, { exact: false }).last()).toBeVisible({ timeout: 20_000 });
 };
