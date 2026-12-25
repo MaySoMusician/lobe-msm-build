@@ -99,6 +99,15 @@
     "expiresOn": "2027-03-21"
   },
   {
+    "name": "@vercel/cli-exec",
+    "version": "2.0.2",
+    "publishedAt": "2026-12-16T19:59:56.691Z",
+    "integrity": "sha512-aHF6cO0yruJlX3qAQ3PvPMmOE089gIeWCMFmfqSXOpFPtBaHkh8Tdf2+k7dFDW8qzjWNpG9i7vFNrsYO2m8ywA==",
+    "tarballHost": "registry.npmjs.org",
+    "reason": "Checked 2026-12-25, high-risk trust downgrade required by @vercel/oidc@6.0.4 on lobe-chat 68e251a (release 20261217). Same Vercel publishers as the excepted 1.1.0 (GitHub Actions trusted publisher, oidcConfigId 1ab34e39, no provenance). Its dist is identical to 1.1.0.",
+    "expiresOn": "2027-03-25"
+  },
+  {
     "name": "@vercel/cli-config",
     "version": "0.5.0",
     "publishedAt": "2026-12-07T15:40:12.287Z",
@@ -106,6 +115,15 @@
     "tarballHost": "registry.npmjs.org",
     "reason": "Checked 2026-12-21, high-risk trust downgrade required by @vercel/oidc@5.1.0 on lobe-chat 68e251a (release 20261217). Same Vercel publishers as the excepted 0.4.0 (GitHub Actions trusted publisher, oidcConfigId f1c74c75, no provenance).",
     "expiresOn": "2027-03-21"
+  },
+  {
+    "name": "@vercel/cli-config",
+    "version": "0.6.1",
+    "publishedAt": "2026-12-16T19:58:32.322Z",
+    "integrity": "sha512-2hW9CjHi0Ry+94F6BKIqVJg3s5X9Pe80AOHns3lNHaM3R/GLh5xVsOi0sY2uo97Vd6F50OmKaYKYt12BdMF5Ww==",
+    "tarballHost": "registry.npmjs.org",
+    "reason": "Checked 2026-12-25, high-risk trust downgrade required by @vercel/oidc@6.0.4 on lobe-chat 68e251a (release 20261217). Same Vercel publishers as the excepted 0.5.0 (GitHub Actions trusted publisher, oidcConfigId f1c74c75, no provenance). Published code compared with 0.5.0.",
+    "expiresOn": "2027-03-25"
   },
   {
     "name": "@vercel/functions",
@@ -124,6 +142,15 @@
     "tarballHost": "registry.npmjs.org",
     "reason": "Checked 2026-12-21, high-risk trust downgrade required by @vercel/functions@3.13.0 on lobe-chat 68e251a (release 20261217). Same Vercel publishers as the excepted 5.0.1 (GitHub Actions trusted publisher, oidcConfigId fe405ed9, no provenance).",
     "expiresOn": "2027-03-21"
+  },
+  {
+    "name": "@vercel/oidc",
+    "version": "6.0.4",
+    "publishedAt": "2026-12-17T23:28:00.381Z",
+    "integrity": "sha512-hB5/ECra9GkJ4hVlw4aAglLe5B6HTMBcRAJqGUmWD3SoEuSksrKwjajAmnWguNPxMMioMuXN2H6rFlahV4AcaQ==",
+    "tarballHost": "registry.npmjs.org",
+    "reason": "Checked 2026-12-25, high-risk trust downgrade required by @ai-sdk/gateway@4.0.176 on lobe-chat 68e251a (release 20261217). Same Vercel publishers as the excepted 5.1.0 (GitHub Actions trusted publisher, oidcConfigId fe405ed9, no provenance). Published code compared with 5.1.0.",
+    "expiresOn": "2027-03-25"
   },
   {
     "name": "tsrs",

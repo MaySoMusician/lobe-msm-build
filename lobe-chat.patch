@@ -96,9 +96,9 @@ index 2e218896cb4..5250394d498 100644
 2.39.5
 
 
-From bfafff786fdfc47e544c481b2b4b6f2bfce1c9fa Mon Sep 17 00:00:00 2001
+From a10264fe66714f474ec8760ceea93ebdbb8a2603 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Mon, 21 Dec 2026 06:35:02 +0000
+Date: Fri, 25 Dec 2026 22:43:44 +0000
 Subject: [PATCH 02/28] 🔒️ build(deps): enforce mature trusted dependency
  resolution
 MIME-Version: 1.0
@@ -122,11 +122,14 @@ Trust exceptions follow what resolves now: tsrs 7.1.0-beta.tsrs6,
 @vercel/functions 3.13.0, its exact @vercel/oidc 5.1.0 and that one's
 exact @vercel/cli-exec 1.1.0 and @vercel/cli-config 0.5.0 come from the
 same trusted publishers as the versions excepted before, still ranked
-below older manual or provenance-less releases. @pierre/theme@2.1.0
+below older manual or provenance-less releases.
+@vercel/oidc 6.0.4, which @ai-sdk/gateway 4 now pins, and its exact
+@vercel/cli-exec 2.0.2 and @vercel/cli-config 0.6.1 are excepted for the
+same reason. @pierre/theme@2.1.0
 still needs the trust exception 2.0.0 had: same publisher, still without
 provenance.
 
-Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
 ---
  apps/cli/pnpm-workspace.yaml     | 23 +++++++++++++++++++++++
  apps/desktop/pnpm-workspace.yaml | 23 +++++++++++++++++++++++
@@ -196,7 +199,7 @@ index 86f38dbc621..c2afbd4501a 100644
 +blockExoticSubdeps: true
 +strictDepBuilds: true
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index 5bb1a407ea6..e5ab07cf959 100644
+index 5bb1a407ea6..c8b2c585473 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
 @@ -47,7 +47,6 @@ minimumReleaseAgeExclude:
@@ -226,10 +229,10 @@ index 5bb1a407ea6..e5ab07cf959 100644
 +  - '@octokit/endpoint@9.0.6'
 +  - '@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1'
 +  - '@pierre/theme@2.1.0'
-+  - '@vercel/cli-config@0.5.0'
-+  - '@vercel/cli-exec@1.1.0'
++  - '@vercel/cli-config@0.5.0 || 0.6.1'
++  - '@vercel/cli-exec@1.1.0 || 2.0.2'
 +  - '@vercel/functions@3.13.0'
-+  - '@vercel/oidc@5.1.0'
++  - '@vercel/oidc@5.1.0 || 6.0.4'
 +  - 'tsrs@7.1.0-beta.tsrs6'
 +  - 'open-bot-avatar@0.3.0'
 +
@@ -239,7 +242,7 @@ index 5bb1a407ea6..e5ab07cf959 100644
 2.39.5
 
 
-From d53bf3c5d7a73e6534bb7ee2e736b9bb4b59d6eb Mon Sep 17 00:00:00 2001
+From f9bf285de772c1d638eba817415a34e3c1534f01 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 21:24:23 +0000
 Subject: [PATCH 03/28] ✨ feat(openai): keep GPT requests non-streaming and
@@ -600,7 +603,7 @@ index a7ebcd844ce..0b35e2e2160 100644
 2.39.5
 
 
-From 3bc0acbb495d9db4feb46747c569dda6b3ab3572 Mon Sep 17 00:00:00 2001
+From df6e7804e582813253933964780153f1812377b0 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:28:02 +0000
 Subject: [PATCH 04/28] ✨ feat(openai): preserve detail when converting
@@ -1120,7 +1123,7 @@ index 9de1c3e4986..1830ef09498 100644
 2.39.5
 
 
-From 63fbc250d2ec5f1b7cecc96b531215c78784d56d Mon Sep 17 00:00:00 2001
+From 46be31d69f8faa3cd2c9c95f5bfc5c816f2462a3 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 21:24:54 +0000
 Subject: [PATCH 05/28] 🐛 fix(openai): use one attempt and a one-hour timeout
@@ -1698,7 +1701,7 @@ index dd52d8cb8bf..0c5e9614b55 100644
 2.39.5
 
 
-From 353ff7305adbded34b8bc1b29a2baadd97b52141 Mon Sep 17 00:00:00 2001
+From 436604fd9410172e19cf7d63474f52d3f8dc4ad9 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 06:52:27 +0000
 Subject: [PATCH 06/28] ✨ feat(agent): keep prompts explicitly user-controlled
@@ -2785,7 +2788,7 @@ index 73539db5141..6359c706117 100644
 2.39.5
 
 
-From d20b6fd0a442524ea9e450774f514994d23051de Mon Sep 17 00:00:00 2001
+From 41bbaaa47fbef643b6abda858c2bfe40693c5130 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 07:21:18 +0000
 Subject: [PATCH 07/28] ✨ feat(agent): keep tools explicitly user-controlled
@@ -3928,7 +3931,7 @@ index c917a703438..accecad7686 100644
 2.39.5
 
 
-From 51e590960c166dd409dd75f713fccb7014549738 Mon Sep 17 00:00:00 2001
+From ce44c104f4fed1902172947a84424e00e3fca9fa Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:21 +0000
 Subject: [PATCH 08/28] ✨ feat(agent): summarize topics in the conversation
@@ -3973,7 +3976,7 @@ index f8194b9dfde..8473bf11f96 100644
 2.39.5
 
 
-From 73f9aa556dda84035ab8c41e42d1f2c8500faabd Mon Sep 17 00:00:00 2001
+From 96336f675f685cdea6441829f31a0bd9dfb61d5d Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 06:52:57 +0000
 Subject: [PATCH 09/28] 🐛 fix(qstash): construct the client lazily and drop
@@ -4197,7 +4200,7 @@ index 85006591d0f..5684430cd09 100644
 2.39.5
 
 
-From b30e1d0cc206563de5730c99a9b37073bb7e8d1a Mon Sep 17 00:00:00 2001
+From 24d5cf1bf0ba070d80cda32d43a060c2bc1c6431 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 2 Nov 2026 03:55:50 +0000
 Subject: [PATCH 10/28] ✨ feat(ui): keep patched fonts at the app boundary
@@ -4392,7 +4395,7 @@ index 33486bce1bb..7c4cdb6b27d 100644
 2.39.5
 
 
-From 78931bf796911b7281d1dbc4df948ac7ab7a0402 Mon Sep 17 00:00:00 2001
+From 772bb75e7e08c18408a603d13424f2292c1061a1 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:41 +0000
 Subject: [PATCH 11/28] ✨ feat(ui): offer only English and Japanese
@@ -4477,7 +4480,7 @@ index 0dd8228306c..e3bb30bc763 100644
 2.39.5
 
 
-From 5b09de37cfdda8748719c7b0bb4774e9fa75f693 Mon Sep 17 00:00:00 2001
+From 4af4e6da567d586bec5891fc62ddd1429eb41274 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 13 Nov 2026 01:05:12 +0000
 Subject: [PATCH 12/28] ✨ feat(ui): keep user-message edits manual
@@ -4726,7 +4729,7 @@ index 6305b249030..16812b2ac2e 100644
 2.39.5
 
 
-From 571963e511eb9bec0dea2881bb589071767bd382 Mon Sep 17 00:00:00 2001
+From fec7d75206933ba3baec2658657a38bc80fbb7ed Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:55 +0000
 Subject: [PATCH 13/28] ✨ feat(ui): show exact token counts
@@ -4828,7 +4831,7 @@ index 4d5815a2ee8..6ae035c63bf 100644
 2.39.5
 
 
-From c1ad522c611a844a4fc080d92477e9d4c7895f10 Mon Sep 17 00:00:00 2001
+From bc70336d41f147842bbd0953e6851155e52ee97e Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 15:36:06 +0000
 Subject: [PATCH 14/28] ✨ feat(ui): use MSM defaults for model and share
@@ -4920,7 +4923,7 @@ index 611221918a3..b41babb43f6 100644
 2.39.5
 
 
-From 70ab8f37b458d1c82dffa6899660cc0fa6bb89e5 Mon Sep 17 00:00:00 2001
+From 56161e8aace29bf7b2362d29b16c87eee905bc3f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 23 Nov 2026 08:50:31 +0000
 Subject: [PATCH 15/28] ✨ feat(ui): shorten topic previews and honor
@@ -5045,7 +5048,7 @@ index 1718b111396..6031a24cc36 100644
 2.39.5
 
 
-From e20387e7e947ab6b7c810e09ccb891a4abf0b4b5 Mon Sep 17 00:00:00 2001
+From 2ad1991f420175ba6c3d56d899989fd291348193 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 11 Dec 2026 02:02:46 +0000
 Subject: [PATCH 16/28] ✨ feat(ui): add text verbosity to the composer model
@@ -5262,7 +5265,7 @@ index 00000000000..4b57db41360
 2.39.5
 
 
-From 944fb110c4d1cebf457d60e774e90b21af0f0229 Mon Sep 17 00:00:00 2001
+From 8c3cf5c1c0ccff8d0df845385cd9ea64778f9254 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:31:44 +0000
 Subject: [PATCH 17/28] ✨ feat(ui): open usage details on click and show the
@@ -5348,7 +5351,7 @@ index f740db02764..b8996209abb 100644
 2.39.5
 
 
-From 9b4b56be2c42666abf1618a79830ff5e83335adf Mon Sep 17 00:00:00 2001
+From 01803b622ecd9af415356d50c33923d6f42f96a4 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 13 Nov 2026 01:26:51 +0000
 Subject: [PATCH 18/28] ✨ feat(ui): show USD cost in the usage popover
@@ -5770,7 +5773,7 @@ index 00000000000..1e7e4bf1fc4
 2.39.5
 
 
-From dffbe04e1219c7dcae1d0e0453d559854fa8578e Mon Sep 17 00:00:00 2001
+From aa362fd9618db4fcdbeba765733ecefe661a14e2 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 16 Nov 2026 22:04:46 +0000
 Subject: [PATCH 19/28] 🏷️ fix(types): pin two order-sensitive inferences
@@ -5838,7 +5841,7 @@ index 072c683afad..f19c29a34c7 100644
 2.39.5
 
 
-From 903af36cb34795c6ab14d5f67337955a7467f8fb Mon Sep 17 00:00:00 2001
+From c455ff04c6bddcdab5f5d29fc4fc28aadbf69576 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Sun, 6 Dec 2026 02:32:55 +0000
 Subject: [PATCH 20/28] ✨ feat(ui): keep editors plain text
@@ -8981,7 +8984,7 @@ index c0d830c1290..b1c5dc66469 100644
 2.39.5
 
 
-From d1b93e942a03b45d6f32f3bade8c1d3f68ae7a18 Mon Sep 17 00:00:00 2001
+From ffa5212deb9c1f7bf8964b1a247d19ad580854ed Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 15:36:26 +0000
 Subject: [PATCH 21/28] ✨ feat(ui): show message usage by default
@@ -9054,7 +9057,7 @@ index da360ac6ac6..f9ca8491e0a 100644
 2.39.5
 
 
-From 66fe35d8ba3a61e775ab4becb9d8bc47a5fa1cb9 Mon Sep 17 00:00:00 2001
+From 73531a60afe7b2b9e50b1e54155f246434ba7138 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 05:01:39 +0000
 Subject: [PATCH 22/28] ✨ feat(agent): never compress or summarize chats
@@ -9892,7 +9895,7 @@ index 75cd56bffad..0ee18c51d0b 100644
 2.39.5
 
 
-From 0fde3e02f4988733b421993d9db3e8544dc2e046 Mon Sep 17 00:00:00 2001
+From 6858da5ef2c6407b500546ed735f50f6b73ff3a3 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 11 Dec 2026 07:27:12 +0000
 Subject: [PATCH 23/28] ✨ feat(ui): always show the context window usage
@@ -9950,7 +9953,7 @@ index f5115393626..7ae9a36357e 100644
 2.39.5
 
 
-From ad2be0381085357e18792fcb50cd41036fae422d Mon Sep 17 00:00:00 2001
+From 11139eba7140138ce7bf1a4f9f1873a58e17cbef Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 06:53:28 +0000
 Subject: [PATCH 24/28] ✨ feat(chat): add the draft as an AI or user message
@@ -11256,7 +11259,7 @@ index 65a8556e418..4c2477b4449 100644
 2.39.5
 
 
-From 72c37f9b1c992a02b3ff4dfd4e900b6b101da52b Mon Sep 17 00:00:00 2001
+From dbbad18d0e1c7a643f9551242d004c8a457d99c0 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 06:27:38 +0000
 Subject: [PATCH 25/28] ✨ feat(agent): keep agents without a target off
@@ -13008,7 +13011,7 @@ index fce50a4ecdc..7832c24194b 100644
 2.39.5
 
 
-From 74a5b345d9c0db835cb2b4bff97528d0ac0898ff Mon Sep 17 00:00:00 2001
+From 050c9938815d11e75301a74b09ec743402dc4365 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 06:28:31 +0000
 Subject: [PATCH 26/28] ✨ feat(ui): list API topics in the sidebar by default
@@ -13080,7 +13083,7 @@ index 3c0090f9b02..0bbe4e1fccd 100644
 2.39.5
 
 
-From f7636fa14b9ac5c6173b4d249817fd3007d688af Mon Sep 17 00:00:00 2001
+From f150fa8217977e14bf3a228da9e6fd07388c387f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 12:12:58 +0000
 Subject: [PATCH 27/28] ✨ feat(ui): drop Auto-select and the desktop app from
@@ -13335,7 +13338,7 @@ index f80d9c5cb55..90a04d1ab0d 100644
 2.39.5
 
 
-From a69b5b5c8c0ec542b4e9e841e102e90036b9daa3 Mon Sep 17 00:00:00 2001
+From 94adf13c00e0a2ea22415f4a48aa9ff8f404abc3 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 25 Dec 2026 21:58:49 +0000
 Subject: [PATCH 28/28] ✨ feat(chat): render callout divs in messages
