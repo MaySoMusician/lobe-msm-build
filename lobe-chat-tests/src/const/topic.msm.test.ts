@@ -11,14 +11,14 @@ import {
 // and bot conversations. An agent whose sources were already picked keeps its own choice.
 
 describe('msm default sidebar topic sources', () => {
-  it('lists Chat, Bot and API topics by default', () => {
-    expect(DEFAULT_SIDEBAR_TOPIC_SOURCES).toEqual(['chat', 'bot', 'api']);
-    expect(normalizeSidebarTopicSources(undefined)).toEqual(['chat', 'bot', 'api']);
+  it('lists Chat, Channel, Bot and API topics by default', () => {
+    expect(DEFAULT_SIDEBAR_TOPIC_SOURCES).toEqual(['chat', 'channel', 'bot', 'api']);
+    expect(normalizeSidebarTopicSources(undefined)).toEqual(['chat', 'channel', 'bot', 'api']);
   });
 
   it('falls back to that default when a saved choice lists no topic-list source', () => {
-    expect(normalizeSidebarTopicSources(['channel'])).toEqual(['chat', 'bot', 'api']);
-    expect(normalizeSidebarTopicSources(['unknown-source'])).toEqual(['chat', 'bot', 'api']);
+    expect(normalizeSidebarTopicSources(['channel'])).toEqual(['chat', 'channel', 'bot', 'api']);
+    expect(normalizeSidebarTopicSources(['unknown-source'])).toEqual(['chat', 'channel', 'bot', 'api']);
   });
 
   it('keeps API topics in the default list while webhook, task and eval stay out', () => {

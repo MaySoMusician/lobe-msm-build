@@ -9,13 +9,9 @@ import {
 
 type UndiciGlobal = typeof globalThis & { __LOBE_UNDICI__?: unknown };
 
-const installInstrumentationUndici = () => {
-  const Agent = vi.fn(function MockAgent(this: unknown, options?: unknown) {
-    return { options };
-  });
-  const fetch = vi.fn();
-  (globalThis as UndiciGlobal).__LOBE_UNDICI__ = { Agent, fetch };
-  return { Agent, fetch };
+/** What the server's `router-hono/installUndici.ts` leaves behind. */
+const markDispatcherInstalled = () => {
+  (globalThis as UndiciGlobal).__LOBE_UNDICI__ = true;
 };
 
 describe('msm openai timeout', () => {
@@ -33,24 +29,22 @@ describe('msm openai timeout', () => {
     expect(DEFAULT_OPENAI_TIMEOUT).toBe(3_600_000);
   });
 
-  describe('with the instrumentation undici fetch installed', () => {
+  describe('with the server\'s one-hour dispatcher installed', () => {
     it('keeps the client on the global fetch so the SSRF guard still wraps it', () => {
-      const { Agent } = installInstrumentationUndici();
+      markDispatcherInstalled();
 
-      const result = resolveOpenAIClientNetworkOptions();
-
-      expect(result).toEqual({ timeout: DEFAULT_OPENAI_TIMEOUT });
-      expect(Agent).not.toHaveBeenCalled();
+      // No `fetch` and no `fetchOptions`: the SDK reads the global fetch on every request.
+      expect(resolveOpenAIClientNetworkOptions()).toEqual({ timeout: DEFAULT_OPENAI_TIMEOUT });
     });
 
     it('still honors an explicit timeout', () => {
-      installInstrumentationUndici();
+      markDispatcherInstalled();
 
       expect(resolveOpenAIClientNetworkOptions(12_000)).toEqual({ timeout: 12_000 });
     });
   });
 
-  describe('without the instrumentation (tests, scripts)', () => {
+  describe('without the server entry (tests, scripts)', () => {
     it('falls back to an explicit undici fetch with a matching dispatcher', () => {
       const result = resolveOpenAIClientNetworkOptions(12_000);
 
@@ -62,7 +56,7 @@ describe('msm openai timeout', () => {
 
   describe('applyOpenAIClientNetworkDefaults', () => {
     it('forces one attempt and the one-hour timeout without pinning the global fetch', () => {
-      installInstrumentationUndici();
+      markDispatcherInstalled();
 
       const options = applyOpenAIClientNetworkDefaults({ apiKey: 'k', maxRetries: 3 });
 

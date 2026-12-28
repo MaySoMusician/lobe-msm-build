@@ -28,6 +28,7 @@ vi.mock('@/features/EditorCanvas/TypoBar', () => ({
 
 import { ReactMentionPlugin } from '@lobehub/editor';
 
+import { ReactInputSlotPlugin } from '@/features/ChatInput/InputEditor/InputSlot/ReactInputSlotPlugin';
 import {
   CHAT_INPUT_EMBED_PLUGINS,
   writeChatInputMentionMarkdown,
@@ -76,6 +77,7 @@ describe('msm EditorCanvas keeps message edits plain text with chips', () => {
     const plugins = editorProps.current.plugins as unknown[];
     expect(plugins[0]).toBe(ReactPlainTextPlugin);
     for (const plugin of CHAT_INPUT_EMBED_PLUGINS) expect(plugins).toContain(plugin);
+    expect(plugins).toContain(ReactInputSlotPlugin);
     expect(plugins).toContainEqual([
       ReactMentionPlugin,
       { markdownWriter: writeChatInputMentionMarkdown },

@@ -35,7 +35,7 @@ export const updateGeneralSettings = (
     );
   });
 
-type InboxColumn = 'chat_config' | 'plugins' | 'system_role';
+type InboxColumn = 'agency_config' | 'chat_config' | 'plugins' | 'system_role';
 
 /**
  * The test user's inbox agent row is created on the first inbox visit, so a
@@ -71,6 +71,12 @@ const writeInboxColumn = (column: InboxColumn, value: unknown): Promise<void> =>
 export const readInboxPlugins = () => readInboxColumn<unknown[]>('plugins');
 export const writeInboxPlugins = (plugins: unknown[] | null) =>
   writeInboxColumn('plugins', plugins);
+
+/** Where the inbox agent runs (`executionTarget` and its device), or `null` when never picked. */
+export const readInboxAgencyConfig = () =>
+  readInboxColumn<Record<string, unknown>>('agency_config');
+export const writeInboxAgencyConfig = (agencyConfig: Record<string, unknown> | null) =>
+  writeInboxColumn('agency_config', agencyConfig);
 
 /** The inbox agent's stored prompt, or `null` when it has none. */
 export const readInboxSystemRole = () => readInboxColumn<string>('system_role');

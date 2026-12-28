@@ -57,18 +57,22 @@ test('Agent mode offers no tool the agent did not turn on', async ({ page }) => 
   // Skills is `builtin-skills` now; `lobe-skills` is only read from old saved configs.
   expect(offersTool(names, 'builtin-skills')).toBe(false);
   expect(offersTool(names, 'lobe-skills')).toBe(false);
-  expect(offersTool(names, 'lobe-calculator')).toBe(false);
+  expect(offersTool(names, 'builtin-calculator')).toBe(false);
+  // Upstream's agent library: Agent Documents, merged with the knowledge base when both are on.
+  expect(offersTool(names, 'lobe-agent-documents')).toBe(false);
+  expect(offersTool(names, 'builtin-knowledge-base')).toBe(false);
 });
 
 test('a builtin the agent turned on is offered directly, without an activator', async ({
   page,
 }) => {
-  // What the Tools picker writes when a builtin is switched on.
+  // What the Tools picker wrote when a builtin was switched on. The calculator is
+  // `builtin-calculator` now; an entry saved under the old id has to keep working.
   await writeInboxPlugins([{ builtinOverride: true, identifier: 'lobe-calculator', mode: 'auto' }]);
 
   const names = await sendAndCapture(page, 'MSM tools opt-in calculator');
 
-  expect(offersTool(names, 'lobe-calculator')).toBe(true);
+  expect(offersTool(names, 'builtin-calculator')).toBe(true);
   expect(offersTool(names, 'lobe-activator')).toBe(false);
   // Skills is `builtin-skills` now; `lobe-skills` is only read from old saved configs.
   expect(offersTool(names, 'builtin-skills')).toBe(false);

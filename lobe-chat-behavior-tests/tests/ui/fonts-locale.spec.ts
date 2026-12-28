@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { devices, expect, type Page, test } from '@playwright/test';
 
 import { findChatInput, gotoInbox } from '../../support/ui.js';
 
@@ -35,13 +35,38 @@ test('ships IBM Plex Sans JP links in every selected web entry document', async 
   request,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'entry documents only need one browser pass');
-  const entries = ['/agent/inbox', '/spa-auth/en-US', '/spa-workbench/en-US', '/spa-share/en-US'];
+  // Each document loads its own build; the asset base proves which one was served.
+  const entries = [
+    { assets: '/_spa/', path: '/agent/inbox' },
+    { assets: '/_spa-auth/', path: '/signin' },
+    { assets: '/_spa-workbench/', path: '/verify/msm-entry-document' },
+    { assets: '/_spa-share/', path: '/share/t/msm-entry-document' },
+  ];
 
-  for (const entry of entries) {
-    const response = await request.get(entry);
-    expect(response.ok(), `${entry} returned ${response.status()}`).toBeTruthy();
-    expect(await response.text()).toContain('IBM+Plex+Sans+JP');
+  for (const { assets, path } of entries) {
+    const response = await request.get(path);
+    expect(response.ok(), `${path} returned ${response.status()}`).toBeTruthy();
+    const html = await response.text();
+    expect(html, `${path} serves another document`).toContain(assets);
+    expect(html).toContain('IBM+Plex+Sans+JP');
   }
+});
+
+test('ships the IBM Plex Sans JP link in the mobile document too', async ({
+  request,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'entry documents only need one browser pass');
+  const read = async (userAgent: string) => {
+    const response = await request.get('/agent/inbox', { headers: { 'user-agent': userAgent } });
+    expect(response.ok(), `/agent/inbox returned ${response.status()}`).toBeTruthy();
+    return response.text();
+  };
+
+  const mobile = await read(devices['Pixel 7'].userAgent);
+  expect(mobile, 'the mobile document is a separate build').not.toBe(
+    await read(devices['Desktop Chrome'].userAgent),
+  );
+  expect(mobile).toContain('IBM+Plex+Sans+JP');
 });
 
 test('applies the patched Japanese stack in the main app', async ({ baseURL, page }, testInfo) => {

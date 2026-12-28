@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 import ReactPlainTextPlugin from '@/libs/editor/plainText/ReactPlainTextPlugin';
 
+import { ReactInputSlotPlugin } from './InputSlot/ReactInputSlotPlugin';
 import {
   CHAT_INPUT_EMBED_PLUGINS,
   createChatInputPlainPlugins,
@@ -41,6 +42,16 @@ describe('msm chat input plugins stay plain text', () => {
       for (const rich of RICH_PLUGINS) expect(plugins).not.toContain(rich);
     }
     expect(CHAT_INPUT_EMBED_PLUGINS).toContain(ReactMentionPlugin);
+  });
+
+  it('adds the prompt-template slots only for editors that ask for them', () => {
+    expect(createChatInputPlainPlugins({ inputSlots: true })).toContain(ReactInputSlotPlugin);
+    expect(createChatInputRichPlugins({ inputSlots: true, linkPlugin: false })).toContain(
+      ReactInputSlotPlugin,
+    );
+    // Pages and agent profiles would save the slot node itself.
+    expect(createChatInputPlainPlugins()).not.toContain(ReactInputSlotPlugin);
+    expect(createChatInputRichPlugins()).not.toContain(ReactInputSlotPlugin);
   });
 
   it('writes mention chips in the format messages are sent in', () => {

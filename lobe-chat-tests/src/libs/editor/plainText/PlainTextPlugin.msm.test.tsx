@@ -8,9 +8,13 @@ import { $getRoot, FORMAT_TEXT_COMMAND } from 'lexical';
 import { memo, useEffect } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { CHAT_INPUT_EMBED_PLUGINS } from '@/features/ChatInput/InputEditor/plugins';
+import {
+  createInputTemplateDocument,
+  storeInputSlots,
+} from '@/features/ChatInput/InputEditor/InputSlot/syntax';
+import { createChatInputPlainPlugins } from '@/features/ChatInput/InputEditor/plugins';
 
-import { PLAIN_TEXT_EDITOR_PROPS, PLAIN_TEXT_PLUGINS } from './index';
+import { PLAIN_TEXT_EDITOR_PROPS } from './index';
 
 afterEach(() => cleanup());
 
@@ -25,7 +29,7 @@ const Harness = memo<{ onReady: (editor: IEditor) => void }>(({ onReady }) => {
       {...PLAIN_TEXT_EDITOR_PROPS}
       content={''}
       editor={editor}
-      plugins={[ReactLiteXmlPlugin, ...PLAIN_TEXT_PLUGINS, ...CHAT_INPUT_EMBED_PLUGINS]}
+      plugins={[ReactLiteXmlPlugin, ...createChatInputPlainPlugins({ inputSlots: true })]}
       type={'text'}
     />
   );
@@ -152,5 +156,26 @@ describe('msm PlainTextPlugin', () => {
     });
 
     expect(editor.getSelectionDocument('markdown')).toBe('a * b [x]');
+  });
+
+  it('keeps prompt-template slots: shown as slots, sent and stored as text, restored', async () => {
+    const editor = await mountEditor();
+    const load = async (json: unknown) => {
+      await act(async () => {
+        editor.setDocument('json', json as Record<string, unknown>);
+        await moment();
+      });
+    };
+    const template = 'Review **the source** of [[repository URL]] now';
+
+    await load(createInputTemplateDocument(template));
+    expect(JSON.stringify(editor.getDocument('json'))).toContain('"type":"input-slot"');
+    expect(editor.getDocument('markdown')).toBe(template);
+
+    const stored = storeInputSlots(editor.getDocument('json'));
+    expect(JSON.stringify(stored)).not.toContain('"type":"input-slot"');
+    await load(stored);
+    expect(JSON.stringify(editor.getDocument('json'))).toContain('"type":"input-slot"');
+    expect(editor.getDocument('markdown')).toBe(template);
   });
 });

@@ -120,4 +120,25 @@ describe('msm transformResponseAPIToStream', () => {
       expect.objectContaining({ item: customCall, output_index: 2, type: 'response.output_item.done' }),
     ]);
   });
+
+  it.each([
+    ['failed', 'response.failed'],
+    ['incomplete', 'response.incomplete'],
+    ['completed', 'response.completed'],
+  ])('ends a %s reply with %s and keeps its details', async (status, type) => {
+    const details = {
+      error: status === 'failed' ? { code: 'server_error', message: 'upstream broke' } : null,
+      incomplete_details: status === 'incomplete' ? { reason: 'max_output_tokens' } : null,
+      usage: { input_tokens: 1, output_tokens: 2, total_tokens: 3 },
+    };
+    const response = { id: 'resp_end', output: [], status, ...details };
+
+    const events = (await readStreamEvents(
+      transformResponseAPIToStream(response as unknown as OpenAI.Responses.Response),
+    )) as any[];
+
+    expect(events.at(-1)).toMatchObject({ response: { status, ...details }, type });
+    expect(events.filter((event) => /^response\.(?:completed|failed|incomplete)$/.test(event.type)))
+      .toHaveLength(1);
+  });
 });

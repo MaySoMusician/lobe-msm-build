@@ -1,17 +1,17 @@
-From 84e150b450c84128131209c04e03c116e011eba1 Mon Sep 17 00:00:00 2001
+From fa67f5de1f8808876df18989a720e8c8156def05 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Thu, 12 Nov 2026 23:25:10 +0000
-Subject: [PATCH 01/28] 🔒️ build(docker): pin images and harden the image
+Date: Sun, 27 Dec 2026 23:02:58 +0000
+Subject: [PATCH 01/30] 🔒️ build(docker): pin images and harden the image
  install
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
 ---
  .dockerignore |  1 +
- Dockerfile    | 22 ++++++++++++++++++----
- 2 files changed, 19 insertions(+), 4 deletions(-)
+ Dockerfile    | 20 +++++++++++++++++---
+ 2 files changed, 18 insertions(+), 3 deletions(-)
 
 diff --git a/.dockerignore b/.dockerignore
 index fc4c2e79662..020c7d10222 100644
@@ -26,7 +26,7 @@ index fc4c2e79662..020c7d10222 100644
  .next
  .git
 diff --git a/Dockerfile b/Dockerfile
-index 2e218896cb4..5250394d498 100644
+index 9bedfecc19e..5819010a14d 100644
 --- a/Dockerfile
 +++ b/Dockerfile
 @@ -1,6 +1,6 @@
@@ -56,7 +56,7 @@ index 2e218896cb4..5250394d498 100644
  ARG NEXT_PUBLIC_BASE_PATH
  ARG NEXT_PUBLIC_SENTRY_DSN
  ARG NEXT_PUBLIC_ANALYTICS_UMAMI
-@@ -86,15 +91,24 @@ RUN set -e && \
+@@ -84,8 +89,10 @@ RUN set -e && \
          npm config set registry "https://registry.npmmirror.com/"; \
          echo 'canvas_binary_host_mirror=https://npmmirror.com/mirrors/canvas' >> .npmrc; \
      fi && \
@@ -67,23 +67,19 @@ index 2e218896cb4..5250394d498 100644
 -    npm i -g corepack@latest && \
      corepack enable && \
      corepack use $(sed -n 's/.*"packageManager": "\(.*\)".*/\1/p' package.json) && \
-     pnpm i && \
-     mkdir -p /deps && \
+     pnpm i
+@@ -116,11 +123,18 @@ RUN mkdir -p /deps && \
+       --with pg,drizzle-orm,@neondatabase/serverless && \
+     cp -r patches /deps/patches && \
      cd /deps && \
-     echo '{"name":"deps","private":true}' > package.json && \
--    pnpm add pg drizzle-orm @neondatabase/serverless
 +    printf '%s\n' \
 +      'minimumReleaseAge: 10080' \
 +      'minimumReleaseAgeStrict: true' \
 +      'trustPolicy: no-downgrade' \
 +      'blockExoticSubdeps: true' \
 +      'strictDepBuilds: true' \
-+      > pnpm-workspace.yaml && \
-+    pnpm add -E pg@8.20.0 drizzle-orm@0.45.2 @neondatabase/serverless
- 
- # Fail the build when ffmpeg cannot run on this platform
- RUN --mount=type=bind,from=ffmpeg,source=/ffmpeg,target=/tmp/ffmpeg \
-@@ -119,7 +133,7 @@ RUN mkdir -p /runtime-deps && cp -a node_modules/.pnpm/@swc+helpers@* /runtime-d
++      >> pnpm-workspace.yaml && \
+     pnpm i --prod
  
  ## Runtime filesystem: busybox, node with its libraries and certificates, and the app user. It
  ## changes only when a base image does, so it ships as its own layer and stays cached.
@@ -96,10 +92,10 @@ index 2e218896cb4..5250394d498 100644
 2.39.5
 
 
-From a10264fe66714f474ec8760ceea93ebdbb8a2603 Mon Sep 17 00:00:00 2001
+From 3ba7a587fd815051ebeaa6684de9bfc90bc5a00f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Fri, 25 Dec 2026 22:43:44 +0000
-Subject: [PATCH 02/28] 🔒️ build(deps): enforce mature trusted dependency
+Date: Sun, 27 Dec 2026 23:20:50 +0000
+Subject: [PATCH 02/30] 🔒️ build(deps): enforce mature trusted dependency
  resolution
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -110,31 +106,27 @@ Every workspace now refuses packages younger than 7 days
 no-downgrade), blocks exotic subdependencies and requires approved build
 scripts. Exceptions are exact versions only, so upstream's bare
 local-replica exclude goes; its ^0.4.1 range resolves to a mature release.
+Upstream's own excludes stay, and every other exact pin upstream makes is
+older than the gate, so no temporary age excludes are needed.
 
-The @hono/node-server override is gone too: trustPolicy already refuses
-the untrusted releases it guarded against, and the MCP SDK ranges resolve
-to a trusted, mature release. Upstream's own excludes stay.
+The root trust exceptions are the versions that resolve now and rank below
+an older release of the same package:
 
-Every exact pin upstream makes is older than the gate, so no temporary
-age excludes are needed.
-
-Trust exceptions follow what resolves now: tsrs 7.1.0-beta.tsrs6,
-@vercel/functions 3.13.0, its exact @vercel/oidc 5.1.0 and that one's
-exact @vercel/cli-exec 1.1.0 and @vercel/cli-config 0.5.0 come from the
-same trusted publishers as the versions excepted before, still ranked
-below older manual or provenance-less releases.
-@vercel/oidc 6.0.4, which @ai-sdk/gateway 4 now pins, and its exact
-@vercel/cli-exec 2.0.2 and @vercel/cli-config 0.6.1 are excepted for the
-same reason. @pierre/theme@2.1.0
-still needs the trust exception 2.0.0 had: same publisher, still without
-provenance.
+- pdf-parse 1.1.4, chokidar 4.0.3, @octokit/plugin-paginate-rest 9.2.2,
+  @octokit/endpoint 9.0.6, @trickfilm400/rollup-plugin-off-main-thread
+  3.0.0-pre1 and @pierre/theme 2.1.0 are published without provenance.
+- @vercel/oidc 6.0.4, which @ai-sdk/gateway 4 pins, and its exact
+  @vercel/cli-exec 2.0.2 and @vercel/cli-config 0.6.1 come from Vercel's
+  trusted publisher but carry no provenance.
+- open-bot-avatar 0.3.0, which @lobehub/ui pins, has provenance but skipped
+  the staged approval its earlier releases had.
 
 Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
 ---
  apps/cli/pnpm-workspace.yaml     | 23 +++++++++++++++++++++++
  apps/desktop/pnpm-workspace.yaml | 23 +++++++++++++++++++++++
- pnpm-workspace.yaml              | 25 ++++++++++++++++++++++++-
- 3 files changed, 70 insertions(+), 1 deletion(-)
+ pnpm-workspace.yaml              | 20 +++++++++++++++++++-
+ 3 files changed, 65 insertions(+), 1 deletion(-)
 
 diff --git a/apps/cli/pnpm-workspace.yaml b/apps/cli/pnpm-workspace.yaml
 index d0c27f51762..b032cf7bdac 100644
@@ -168,10 +160,10 @@ index d0c27f51762..b032cf7bdac 100644
 +blockExoticSubdeps: true
 +strictDepBuilds: true
 diff --git a/apps/desktop/pnpm-workspace.yaml b/apps/desktop/pnpm-workspace.yaml
-index 86f38dbc621..c2afbd4501a 100644
+index 21c2a622984..ca5a2f1f7b3 100644
 --- a/apps/desktop/pnpm-workspace.yaml
 +++ b/apps/desktop/pnpm-workspace.yaml
-@@ -95,3 +95,26 @@ minimumReleaseAgeExclude:
+@@ -96,3 +96,26 @@ minimumReleaseAgeExclude:
    - '@boxide/remote-fs-linux-arm64-gnu@0.1.11'
    - '@boxide/remote-fs-linux-x64-gnu@0.1.11'
    - '@boxide/remote-fs-win32-x64-msvc@0.1.11'
@@ -199,7 +191,7 @@ index 86f38dbc621..c2afbd4501a 100644
 +blockExoticSubdeps: true
 +strictDepBuilds: true
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index 5bb1a407ea6..c8b2c585473 100644
+index 7525fbd8c28..b60e19f2de0 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
 @@ -47,7 +47,6 @@ minimumReleaseAgeExclude:
@@ -210,7 +202,7 @@ index 5bb1a407ea6..c8b2c585473 100644
    - '@better-auth/core@1.7.16'
    - '@better-auth/drizzle-adapter@1.7.16'
    - '@better-auth/expo@1.7.16'
-@@ -129,3 +128,27 @@ patchedDependencies:
+@@ -120,3 +119,22 @@ patchedDependencies:
    '@upstash/qstash': patches/@upstash__qstash.patch
    micromark@4.0.3: patches/micromark@4.0.3.patch
    micromark-extension-gfm-autolink-literal@2.1.0: patches/micromark-extension-gfm-autolink-literal@2.1.0.patch
@@ -220,20 +212,15 @@ index 5bb1a407ea6..c8b2c585473 100644
 +
 +trustPolicy: no-downgrade
 +trustPolicyExclude:
-+  - 'ua-parser-js@1.0.41'
 +  - 'pdf-parse@1.1.4'
-+  - 'undici-types@6.21.0'
 +  - 'chokidar@4.0.3'
-+  - 'semver@5.7.2 || 6.3.1'
 +  - '@octokit/plugin-paginate-rest@9.2.2'
 +  - '@octokit/endpoint@9.0.6'
 +  - '@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1'
 +  - '@pierre/theme@2.1.0'
-+  - '@vercel/cli-config@0.5.0 || 0.6.1'
-+  - '@vercel/cli-exec@1.1.0 || 2.0.2'
-+  - '@vercel/functions@3.13.0'
-+  - '@vercel/oidc@5.1.0 || 6.0.4'
-+  - 'tsrs@7.1.0-beta.tsrs6'
++  - '@vercel/cli-config@0.6.1'
++  - '@vercel/cli-exec@2.0.2'
++  - '@vercel/oidc@6.0.4'
 +  - 'open-bot-avatar@0.3.0'
 +
 +blockExoticSubdeps: true
@@ -242,10 +229,10 @@ index 5bb1a407ea6..c8b2c585473 100644
 2.39.5
 
 
-From f9bf285de772c1d638eba817415a34e3c1534f01 Mon Sep 17 00:00:00 2001
+From 186f2d686325782395432b5a58781e3e79c045b2 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Thu, 26 Nov 2026 21:24:23 +0000
-Subject: [PATCH 03/28] ✨ feat(openai): keep GPT requests non-streaming and
+Date: Sun, 27 Dec 2026 23:03:47 +0000
+Subject: [PATCH 03/30] ✨ feat(openai): keep GPT requests non-streaming and
  summary-free
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -253,18 +240,18 @@ Content-Transfer-Encoding: 8bit
 
 GPT models on the OpenAI provider are always sent with stream: false and
 without a reasoning summary. The explicit non-streaming and Responses API
-lists cover every GPT generation, including gpt-6.2-astra and gpt-6.2-sol,
+lists cover every GPT generation, up to gpt-6.3-astra,
 so routes that read the lists (Azure, aggregators) behave the same.
 
-Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
 ---
  .../contextEngineering/toolActivation.test.ts | 12 ++-
  .../core/protocols/openaiResponses/chat.ts    |  2 +-
- .../src/providers/openai/index.test.ts        | 25 ++++---
+ .../src/providers/openai/index.test.ts        | 25 +++---
  .../src/providers/openai/index.ts             | 36 +++++++--
- .../src/providers/openai/modelId.ts           | 74 +++++++++++++++++++
+ .../src/providers/openai/modelId.ts           | 76 +++++++++++++++++++
  .../providers/openai/openaiPayload.test.ts    |  2 +-
- 6 files changed, 130 insertions(+), 21 deletions(-)
+ 6 files changed, 132 insertions(+), 21 deletions(-)
 
 diff --git a/packages/mecha/src/contextEngineering/toolActivation.test.ts b/packages/mecha/src/contextEngineering/toolActivation.test.ts
 index c4c4f69cc3a..d1609a60120 100644
@@ -495,10 +482,10 @@ index a432d377fee..0d0229ef6b0 100644
        } as any;
      },
 diff --git a/packages/model-runtime/src/providers/openai/modelId.ts b/packages/model-runtime/src/providers/openai/modelId.ts
-index cda6fd389e4..87d9f6950dd 100644
+index cda6fd389e4..a3d9e330ecf 100644
 --- a/packages/model-runtime/src/providers/openai/modelId.ts
 +++ b/packages/model-runtime/src/providers/openai/modelId.ts
-@@ -34,6 +34,38 @@ export const disableStreamModels = new Set([
+@@ -34,6 +34,39 @@ export const disableStreamModels = new Set([
    */
    'computer-use-preview',
    'computer-use-preview-2025-03-11',
@@ -534,10 +521,11 @@ index cda6fd389e4..87d9f6950dd 100644
 +  'gpt-6-luna',
 +  'gpt-6.2-astra',
 +  'gpt-6.2-sol',
++  'gpt-6.3-astra',
  ]);
  
  // Static Responses API-only exceptions that do not follow the parsed GPT-5 rule.
-@@ -49,6 +81,48 @@ export const responsesAPIModels = new Set([
+@@ -49,6 +82,49 @@ export const responsesAPIModels = new Set([
    'codex-mini-latest',
    'computer-use-preview',
    'computer-use-preview-2025-03-11',
@@ -583,6 +571,7 @@ index cda6fd389e4..87d9f6950dd 100644
 +  'gpt-6-luna',
 +  'gpt-6.2-astra',
 +  'gpt-6.2-sol',
++  'gpt-6.3-astra',
  ]);
  
  /**
@@ -603,20 +592,24 @@ index a7ebcd844ce..0b35e2e2160 100644
 2.39.5
 
 
-From df6e7804e582813253933964780153f1812377b0 Mon Sep 17 00:00:00 2001
+From 9b64dabff42b5c37d901e06d365b883d06dc9f7f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Thu, 12 Nov 2026 23:28:02 +0000
-Subject: [PATCH 04/28] ✨ feat(openai): preserve detail when converting
+Date: Sun, 27 Dec 2026 23:03:56 +0000
+Subject: [PATCH 04/30] ✨ feat(openai): preserve detail when converting
  non-streaming responses
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+A reply that failed or stopped early ends with response.failed or
+response.incomplete instead of response.completed, so the provider's error
+and the output-limit stop reason survive the conversion.
+
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
 ---
  .../openaiResponses/nonStreamToStream.test.ts | 153 +++++-----
- .../openaiResponses/nonStreamToStream.ts      | 263 ++++++++++++++----
- 2 files changed, 282 insertions(+), 134 deletions(-)
+ .../openaiResponses/nonStreamToStream.ts      | 270 ++++++++++++++----
+ 2 files changed, 289 insertions(+), 134 deletions(-)
 
 diff --git a/packages/model-runtime/src/core/protocols/openaiResponses/nonStreamToStream.test.ts b/packages/model-runtime/src/core/protocols/openaiResponses/nonStreamToStream.test.ts
 index 140f8f2d90f..d46ab653f50 100644
@@ -840,10 +833,10 @@ index 140f8f2d90f..d46ab653f50 100644
    });
  });
 diff --git a/packages/model-runtime/src/core/protocols/openaiResponses/nonStreamToStream.ts b/packages/model-runtime/src/core/protocols/openaiResponses/nonStreamToStream.ts
-index 9de1c3e4986..1830ef09498 100644
+index 9de1c3e4986..2541481a591 100644
 --- a/packages/model-runtime/src/core/protocols/openaiResponses/nonStreamToStream.ts
 +++ b/packages/model-runtime/src/core/protocols/openaiResponses/nonStreamToStream.ts
-@@ -1,72 +1,215 @@
+@@ -1,72 +1,222 @@
  import type OpenAI from 'openai';
  
 -/**
@@ -884,6 +877,12 @@ index 9de1c3e4986..1830ef09498 100644
 -                  sequence_number: outputIndex,
 -                  type: 'response.output_item.done',
 -                } as OpenAI.Responses.ResponseOutputItemDoneEvent);
++const terminalEventType = (status: OpenAI.Responses.Response['status']) => {
++  if (status === 'failed') return 'response.failed';
++  if (status === 'incomplete') return 'response.incomplete';
++  return 'response.completed';
++};
++
 +function convertNonStreamingResponseToStreamEvents(
 +  nonStreamingResponse: OpenAI.Responses.Response,
 +): OpenAI.Responses.ResponseStreamEvent[] {
@@ -1018,16 +1017,10 @@ index 9de1c3e4986..1830ef09498 100644
 +          output_index: 1, // dummy placeholder
 +          sequence_number: seq++,
 +          type: 'response.output_item.done',
-         });
++        });
 +        break;
-       }
- 
--      // Always send response.completed event
--      controller.enqueue({
--        response: data,
--        sequence_number: 999,
--        type: 'response.completed',
--      } as OpenAI.Responses.ResponseStreamEvent);
++      }
++
 +      case 'reasoning': {
 +        // For "reasoning" type, send the summary all at once.
 +        // (In transformOpenAIStream, the events go in the order "response.reasoning_summary_part.added" -> "response.reasoning_summary_text.delta" -> done.)
@@ -1071,10 +1064,16 @@ index 9de1c3e4986..1830ef09498 100644
 +          output_index: 1, // dummy placeholder
 +          sequence_number: seq++,
 +          type: 'response.output_item.done',
-+        });
+         });
 +        break;
-+      }
-+
+       }
+ 
+-      // Always send response.completed event
+-      controller.enqueue({
+-        response: data,
+-        sequence_number: 999,
+-        type: 'response.completed',
+-      } as OpenAI.Responses.ResponseStreamEvent);
 +      default: {
 +        // For an unknown type, just send "response.output_item.done".
 +        events.push({
@@ -1090,7 +1089,8 @@ index 9de1c3e4986..1830ef09498 100644
 +    }
 +  }
 +
-+  // 3. Finally, send the "response.completed" event.
++  // 3. Finally, send the terminal event. A failed or incomplete reply keeps its own event, so the
++  // stream parser reports the provider's error or the stop reason instead of a normal completion.
 +  events.push({
 +    response: {
 +      ...nonStreamingResponse,
@@ -1099,9 +1099,9 @@ index 9de1c3e4986..1830ef09498 100644
 +      usage: nonStreamingResponse.usage ?? undefined,
 +    },
 +    sequence_number: seq,
-+    type: 'response.completed',
++    type: terminalEventType(nonStreamingResponse.status),
 +  });
- 
++
 +  return events;
 +}
 +
@@ -1112,7 +1112,7 @@ index 9de1c3e4986..1830ef09498 100644
 +  new ReadableStream({
 +    start(controller) {
 +      const events = convertNonStreamingResponseToStreamEvents(data);
-+
+ 
 +      for (const event of events) {
 +        controller.enqueue(event);
 +      }
@@ -1123,41 +1123,44 @@ index 9de1c3e4986..1830ef09498 100644
 2.39.5
 
 
-From 46be31d69f8faa3cd2c9c95f5bfc5c816f2462a3 Mon Sep 17 00:00:00 2001
+From fb200a49caef8a23536d32399d2246a537f1a0f4 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Thu, 26 Nov 2026 21:24:54 +0000
-Subject: [PATCH 05/28] 🐛 fix(openai): use one attempt and a one-hour timeout
+Date: Sun, 27 Dec 2026 23:20:50 +0000
+Subject: [PATCH 05/30] 🐛 fix(openai): use one attempt and a one-hour timeout
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 LLM calls are never retried automatically, and every OpenAI-compatible
-request gets a one-hour timeout: the instrumentation installs undici's
-fetch with a one-hour dispatcher globally, and clients keep using that
-global fetch so the SSRF guard for user-supplied endpoints still wraps it.
-The guarded connections get the same one-hour idle timeouts. Runners
-without the instrumentation fall back to an explicit undici fetch.
+request gets a one-hour timeout. The server entry installs an undici
+dispatcher with one-hour header and body timeouts before it starts
+serving. Node's own fetch reads that dispatcher on every request, so the
+global fetch stays in place: FormData uploads keep working and the SSRF
+guard for user-supplied endpoints still wraps it. The guarded connections
+get the same one-hour idle timeouts. Runners without the server entry fall
+back to an explicit undici fetch.
 
-Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
 ---
  .../adapters/ServerLLMTransport.ts            |  60 +--------
- .../ModelRuntime/userEndpointGuard.test.ts    |  18 ++-
+ .../ModelRuntime/userEndpointGuard.test.ts    |   8 +-
  .../modules/ModelRuntime/userEndpointGuard.ts |   5 +-
+ .../webapi/chat/[provider]/route.ts           |  19 ++-
+ apps/server/src/router-hono/installUndici.ts  |  18 +++
+ apps/server/src/router-hono/standalone.ts     |   2 +
  packages/model-runtime/package.json           |   1 +
  .../src/core/openaiCompatible/index.ts        |  24 +++-
  .../src/core/openaiCompatible/timeout.ts      | 123 ++++++++++++++++++
  packages/model-runtime/src/index.ts           |   1 +
  packages/ssrf-safe-fetch/guardedFetch.ts      |  14 +-
  packages/ssrf-safe-fetch/index.browser.ts     |   3 +-
- .../(backend)/webapi/chat/[provider]/route.ts |  21 ++-
- src/instrumentation.ts                        |  26 ++++
- src/libs/next/config/define-config.ts         |   1 +
  .../agents/transports/ClientLLMTransport.ts   |   1 +
- 13 files changed, 227 insertions(+), 71 deletions(-)
+ 13 files changed, 209 insertions(+), 70 deletions(-)
+ create mode 100644 apps/server/src/router-hono/installUndici.ts
  create mode 100644 packages/model-runtime/src/core/openaiCompatible/timeout.ts
 
 diff --git a/apps/server/src/modules/AgentRuntime/adapters/ServerLLMTransport.ts b/apps/server/src/modules/AgentRuntime/adapters/ServerLLMTransport.ts
-index b909204b892..03fe378cb2f 100644
+index 88ce2b0a6bc..e2f1e21829c 100644
 --- a/apps/server/src/modules/AgentRuntime/adapters/ServerLLMTransport.ts
 +++ b/apps/server/src/modules/AgentRuntime/adapters/ServerLLMTransport.ts
 @@ -26,7 +26,6 @@ import { BRANDING_PROVIDER } from '@lobechat/business-const';
@@ -1165,10 +1168,10 @@ index b909204b892..03fe378cb2f 100644
    type ChatStreamPayload,
    consumeStreamUntilDone,
 -  ModelEmptyError,
+   ModelOutputLimitError,
    type ModelRuntime,
  } from '@lobechat/model-runtime';
- import {
-@@ -60,7 +59,6 @@ import { classifyLLMError } from '../llmErrorClassification';
+@@ -61,7 +60,6 @@ import { classifyLLMError } from '../llmErrorClassification';
  import {
    createClientLlmExecutorUnavailableError,
    isClientLlmRelayError,
@@ -1176,7 +1179,7 @@ index b909204b892..03fe378cb2f 100644
  } from '../llmRelay/errors';
  import { buildLlmRelayCallId } from '../llmRelay/protocol';
  import { RelayModelRuntime } from '../llmRelay/RelayModelRuntime';
-@@ -82,6 +80,7 @@ const getErrorMessage = (error: unknown): string => {
+@@ -83,6 +81,7 @@ const getErrorMessage = (error: unknown): string => {
  };
  
  const SERVER_LLM_RETRY_POLICY = {
@@ -1184,7 +1187,7 @@ index b909204b892..03fe378cb2f 100644
    noRetryProviders: [BRANDING_PROVIDER],
  };
  
-@@ -98,61 +97,15 @@ const DEPLOYMENT_NAME_PROVIDERS = new Set<string>([
+@@ -99,61 +98,15 @@ const DEPLOYMENT_NAME_PROVIDERS = new Set<string>([
    ModelProvider.Volcengine,
  ]);
  
@@ -1248,7 +1251,7 @@ index b909204b892..03fe378cb2f 100644
    }
  
    onError({ error }: LLMCallErrorInput) {
-@@ -174,11 +127,8 @@ class ServerLLMRetryPolicy implements LLMRetryPolicy {
+@@ -175,11 +128,8 @@ class ServerLLMRetryPolicy implements LLMRetryPolicy {
      );
    }
  
@@ -1263,44 +1266,33 @@ index b909204b892..03fe378cb2f 100644
  
    async waitForRetry(delayMs: number): Promise<void> {
 diff --git a/apps/server/src/modules/ModelRuntime/userEndpointGuard.test.ts b/apps/server/src/modules/ModelRuntime/userEndpointGuard.test.ts
-index cb81e8d67a2..daacd238ecc 100644
+index cb81e8d67a2..11ddb6e03ba 100644
 --- a/apps/server/src/modules/ModelRuntime/userEndpointGuard.test.ts
 +++ b/apps/server/src/modules/ModelRuntime/userEndpointGuard.test.ts
-@@ -41,7 +41,19 @@ const sseCompletion = [
-   '',
+@@ -42,6 +42,9 @@ const sseCompletion = [
  ].join('\n\n');
  
-+let nodeFetch: typeof fetch;
-+
  beforeAll(async () => {
-+  // As src/instrumentation.ts does in the server: undici's fetch with a one-hour
-+  // dispatcher, which OpenAI-compatible clients keep using through the global fetch.
-+  const undici = await import('undici');
-+  undici.setGlobalDispatcher(
-+    new undici.Agent({ bodyTimeout: 3_600_000, headersTimeout: 3_600_000 }),
-+  );
-+  nodeFetch = globalThis.fetch;
-+  globalThis.fetch = undici.fetch as unknown as typeof fetch;
-+  (globalThis as typeof globalThis & { __LOBE_UNDICI__?: unknown }).__LOBE_UNDICI__ = undici;
++  // The server's one-hour dispatcher, which OpenAI-compatible clients use through the global fetch.
++  await import('../../router-hono/installUndici');
 +
    server = http.createServer((req, res) => {
      hits.push(`${req.method} ${req.url}`);
  
-@@ -62,7 +74,11 @@ beforeAll(async () => {
+@@ -62,7 +65,10 @@ beforeAll(async () => {
    baseURL = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
  });
  
 -afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 +afterAll(async () => {
 +  await new Promise<void>((resolve) => server.close(() => resolve()));
-+  globalThis.fetch = nodeFetch;
 +  delete (globalThis as typeof globalThis & { __LOBE_UNDICI__?: unknown }).__LOBE_UNDICI__;
 +});
  
  afterEach(() => {
    hits = [];
 diff --git a/apps/server/src/modules/ModelRuntime/userEndpointGuard.ts b/apps/server/src/modules/ModelRuntime/userEndpointGuard.ts
-index 6ae77ba43c3..b2b55b8fe79 100644
+index 6ae77ba43c3..24b13584d69 100644
 --- a/apps/server/src/modules/ModelRuntime/userEndpointGuard.ts
 +++ b/apps/server/src/modules/ModelRuntime/userEndpointGuard.ts
 @@ -4,7 +4,7 @@ import https from 'node:https';
@@ -1317,11 +1309,88 @@ index 6ae77ba43c3..b2b55b8fe79 100644
    let guardedFetch = guardedFetchCache.get(key);
    if (!guardedFetch) {
 -    guardedFetch = createSsrfSafeFetch(policy, { fetch: baseFetch });
-+    // Same one-hour idle timeouts as the global dispatcher in `src/instrumentation.ts`.
++    // Same one-hour idle timeouts as the global dispatcher in `router-hono/installUndici.ts`.
 +    guardedFetch = createSsrfSafeFetch(policy, { fetch: baseFetch, timeout: DEFAULT_OPENAI_TIMEOUT });
      guardedFetchCache.set(key, guardedFetch);
    }
    return guardedFetch;
+diff --git a/apps/server/src/routeHandlers/webapi/chat/[provider]/route.ts b/apps/server/src/routeHandlers/webapi/chat/[provider]/route.ts
+index 73b1836dbc2..4d1a5d9395d 100644
+--- a/apps/server/src/routeHandlers/webapi/chat/[provider]/route.ts
++++ b/apps/server/src/routeHandlers/webapi/chat/[provider]/route.ts
+@@ -17,6 +17,21 @@ import { resolveValidWorkspaceIdFromRequest } from '../../_utils/workspace';
+ // this enforce user to enable fluid compute
+ export const maxDuration = 300;
+ 
++const withUndiciHeader = <T>(response: T): T => {
++  if (!(response instanceof Response)) return response;
++
++  const undiciInstalled = !!(globalThis as typeof globalThis & { __LOBE_UNDICI__?: unknown })
++    .__LOBE_UNDICI__;
++  const headers = new Headers(response.headers);
++  headers.set('X-Lobe-Undici', undiciInstalled ? '1' : '0');
++
++  return new Response(response.body, {
++    headers,
++    status: response.status,
++    statusText: response.statusText,
++  }) as T;
++};
++
+ export const POST = checkAuth(async (req: Request, { params, userId, serverDB }) => {
+   const provider = (await params)!.provider!;
+ 
+@@ -57,7 +72,7 @@ export const POST = checkAuth(async (req: Request, { params, userId, serverDB })
+ 
+       // A routed chat can fail before its first byte (e.g. an empty completion); surface that
+       // as the structured error below instead of the framework's 500 page.
+-      return await awaitFirstResponseChunk(response);
++      return withUndiciHeader(await awaitFirstResponseChunk(response));
+     });
+   } catch (e) {
+     const {
+@@ -75,6 +90,6 @@ export const POST = checkAuth(async (req: Request, { params, userId, serverDB })
+       console.error(`Route: [${provider}] ${errorType}:`, error);
+     }
+ 
+-    return createErrorResponse(errorType, { error, ...res, provider });
++    return withUndiciHeader(createErrorResponse(errorType, { error, ...res, provider }));
+   }
+ });
+diff --git a/apps/server/src/router-hono/installUndici.ts b/apps/server/src/router-hono/installUndici.ts
+new file mode 100644
+index 00000000000..1a4e1b8ddf5
+--- /dev/null
++++ b/apps/server/src/router-hono/installUndici.ts
+@@ -0,0 +1,18 @@
++import { Agent, setGlobalDispatcher } from 'undici';
++
++// Node's built-in fetch gives up after 300 s without response headers or between body chunks,
++// which cuts off long reasoning replies. It reads undici's global dispatcher on every request, so
++// a one-hour Agent is enough: replacing `globalThis.fetch` would break FormData uploads.
++//
++// `standalone.ts` imports this module first: on the dev server the better-auth config may install a
++// proxy dispatcher when it loads later, and that one has to win. In the built bundle the shared
++// chunks load first, which is fine: that proxy exists only in development, and nothing builds an
++// OpenAI client before the server starts.
++const ONE_HOUR_MS = 3_600_000;
++
++setGlobalDispatcher(new Agent({ bodyTimeout: ONE_HOUR_MS, headersTimeout: ONE_HOUR_MS }));
++
++// Tells the OpenAI client (model-runtime `timeout.ts`) and the chat route that it is in place.
++(globalThis as typeof globalThis & { __LOBE_UNDICI__?: boolean }).__LOBE_UNDICI__ = true;
++
++console.info(`[server] fetch dispatcher installed headersTimeout/bodyTimeout=${ONE_HOUR_MS}ms`);
+diff --git a/apps/server/src/router-hono/standalone.ts b/apps/server/src/router-hono/standalone.ts
+index 35dca33417c..ab8aa539f26 100644
+--- a/apps/server/src/router-hono/standalone.ts
++++ b/apps/server/src/router-hono/standalone.ts
+@@ -1,3 +1,5 @@
++import './installUndici';
++
+ import { honoExtensions } from '@/server/router-hono/extensions';
+ import { asyncRouter } from '@/server/routers/async';
+ import { lambdaRouter } from '@/server/routers/lambda';
 diff --git a/packages/model-runtime/package.json b/packages/model-runtime/package.json
 index c2d047a87ee..060ac2699f0 100644
 --- a/packages/model-runtime/package.json
@@ -1335,10 +1404,10 @@ index c2d047a87ee..060ac2699f0 100644
    },
    "peerDependencies": {
 diff --git a/packages/model-runtime/src/core/openaiCompatible/index.ts b/packages/model-runtime/src/core/openaiCompatible/index.ts
-index 053a6498e2a..70464449f4b 100644
+index b90a6c044a1..2b6eb1ab19a 100644
 --- a/packages/model-runtime/src/core/openaiCompatible/index.ts
 +++ b/packages/model-runtime/src/core/openaiCompatible/index.ts
-@@ -61,12 +61,14 @@ import type {
+@@ -62,12 +62,14 @@ import type {
  import { generateObject as runGenerateObject } from './generateObject';
  import { listOpenAICompatibleModels } from './models';
  import { createOpenAICompatibleSpeech } from './textToSpeech';
@@ -1353,7 +1422,7 @@ index 053a6498e2a..70464449f4b 100644
  export type {
    CreateImageOptions,
    CreateVideoOptions,
-@@ -131,7 +133,10 @@ export const createOpenAICompatibleRuntime = <T extends Record<string, any> = an
+@@ -132,7 +134,10 @@ export const createOpenAICompatibleRuntime = <T extends Record<string, any> = an
  
        if (!apiKey) throw AgentRuntimeError.createError(ErrorType?.invalidAPIKey);
  
@@ -1365,7 +1434,7 @@ index 053a6498e2a..70464449f4b 100644
  
        // if the custom client is provided, use it as client
        if (customClient?.createClient) {
-@@ -303,12 +308,17 @@ export const createOpenAICompatibleRuntime = <T extends Record<string, any> = an
+@@ -304,12 +309,17 @@ export const createOpenAICompatibleRuntime = <T extends Record<string, any> = an
          baseURL: targetBaseURL,
        } as ConstructorOptions<T>;
  
@@ -1391,7 +1460,7 @@ index 053a6498e2a..70464449f4b 100644
  
 diff --git a/packages/model-runtime/src/core/openaiCompatible/timeout.ts b/packages/model-runtime/src/core/openaiCompatible/timeout.ts
 new file mode 100644
-index 00000000000..447a19f6b2b
+index 00000000000..9e6cd9e6e48
 --- /dev/null
 +++ b/packages/model-runtime/src/core/openaiCompatible/timeout.ts
 @@ -0,0 +1,123 @@
@@ -1409,7 +1478,7 @@ index 00000000000..447a19f6b2b
 +};
 +
 +/**
-+ * The undici package for runners without `src/instrumentation.ts` (tests, scripts):
++ * The undici package for runners without the server's `installUndici.ts` (tests, scripts):
 + * a hidden require, so the fetch and its Agent come from the same package.
 + */
 +const loadUndici = (): UndiciModule | undefined => {
@@ -1421,7 +1490,7 @@ index 00000000000..447a19f6b2b
 +    const nodeRequire = eval('require') as NodeRequire;
 +    return nodeRequire('undici') as UndiciModule;
 +  } catch {
-+    // ESM / Next: require is undefined
++    // ESM: require is undefined
 +  }
 +
 +  try {
@@ -1446,15 +1515,15 @@ index 00000000000..447a19f6b2b
 +): OpenAIClientNetworkOptions => {
 +  const timeout = Number.isFinite(timeoutMs) && timeoutMs >= 0 ? timeoutMs : DEFAULT_OPENAI_TIMEOUT;
 +
-+  // `src/instrumentation.ts` already made the global fetch undici with a one-hour
++  // The server's `router-hono/installUndici.ts` already gave the global fetch a one-hour
 +  // dispatcher. Leave `fetch` unset so the SDK uses that global fetch: the server's
 +  // SSRF guard for user-supplied endpoints wraps it, and an explicit fetch would
 +  // bypass the guard. The SDK's own `timeout` still bounds each request.
-+  if ((globalThis as typeof globalThis & { __LOBE_UNDICI__?: UndiciModule }).__LOBE_UNDICI__) {
++  if ((globalThis as typeof globalThis & { __LOBE_UNDICI__?: boolean }).__LOBE_UNDICI__) {
 +    if (!loggedUndiciApply) {
 +      loggedUndiciApply = true;
 +      console.info(
-+        `[model-runtime] OpenAI client uses the instrumentation undici fetch timeoutMs=${timeout}`,
++        `[model-runtime] OpenAI client uses the global fetch and its one-hour dispatcher timeoutMs=${timeout}`,
 +      );
 +    }
 +    return { timeout };
@@ -1463,7 +1532,7 @@ index 00000000000..447a19f6b2b
 +  const undici = loadUndici();
 +  if (!undici) {
 +    console.warn(
-+      '[model-runtime] undici Agent unavailable — relying on instrumentation global fetch if present. timeoutMs=%s',
++      '[model-runtime] undici Agent unavailable — requests keep the default 300s idle timeouts. timeoutMs=%s',
 +      timeout,
 +    );
 +    return { timeout };
@@ -1519,7 +1588,7 @@ index 00000000000..447a19f6b2b
 +  return options as O & { maxRetries: 0; timeout: number };
 +};
 diff --git a/packages/model-runtime/src/index.ts b/packages/model-runtime/src/index.ts
-index 1ec870109ad..b064a1d538e 100644
+index 7a4d2691d9e..cf2ed6b20e1 100644
 --- a/packages/model-runtime/src/index.ts
 +++ b/packages/model-runtime/src/index.ts
 @@ -8,6 +8,7 @@ export { mergeModelRuntimeHooks } from './core/mergeHooks';
@@ -1593,103 +1662,11 @@ index cabe8a0fbcb..f93728d0745 100644
  
  /**
   * Browser parity stub. In the browser the origin enforces connectivity, so no
-diff --git a/src/app/(backend)/webapi/chat/[provider]/route.ts b/src/app/(backend)/webapi/chat/[provider]/route.ts
-index d3ebcdef7e9..94a5da7df0f 100644
---- a/src/app/(backend)/webapi/chat/[provider]/route.ts
-+++ b/src/app/(backend)/webapi/chat/[provider]/route.ts
-@@ -15,7 +15,22 @@ import { resolveValidWorkspaceIdFromRequest } from '../../_utils/workspace';
- 
- // If user don't use fluid compute, will build  failed
- // this enforce user to enable fluid compute
--export const maxDuration = 300;
-+export const maxDuration = 3600;
-+
-+const withUndiciHeader = <T>(response: T): T => {
-+  if (!(response instanceof Response)) return response;
-+
-+  const undiciInstalled = !!(globalThis as typeof globalThis & { __LOBE_UNDICI__?: unknown })
-+    .__LOBE_UNDICI__;
-+  const headers = new Headers(response.headers);
-+  headers.set('X-Lobe-Undici', undiciInstalled ? '1' : '0');
-+
-+  return new Response(response.body, {
-+    headers,
-+    status: response.status,
-+    statusText: response.statusText,
-+  }) as T;
-+};
- 
- export const POST = checkAuth(async (req: Request, { params, userId, serverDB }) => {
-   const provider = (await params)!.provider!;
-@@ -57,7 +72,7 @@ export const POST = checkAuth(async (req: Request, { params, userId, serverDB })
- 
-       // A routed chat can fail before its first byte (e.g. an empty completion); surface that
-       // as the structured error below instead of the framework's 500 page.
--      return await awaitFirstResponseChunk(response);
-+      return withUndiciHeader(await awaitFirstResponseChunk(response));
-     });
-   } catch (e) {
-     const {
-@@ -75,6 +90,6 @@ export const POST = checkAuth(async (req: Request, { params, userId, serverDB })
-       console.error(`Route: [${provider}] ${errorType}:`, error);
-     }
- 
--    return createErrorResponse(errorType, { error, ...res, provider });
-+    return withUndiciHeader(createErrorResponse(errorType, { error, ...res, provider }));
-   }
- });
-diff --git a/src/instrumentation.ts b/src/instrumentation.ts
-index d43a1a36038..54f27de3aa8 100644
---- a/src/instrumentation.ts
-+++ b/src/instrumentation.ts
-@@ -1,4 +1,30 @@
- export async function register() {
-+  // Node's built-in fetch uses undici defaults (headersTimeout/bodyTimeout
-+  // 300s). OpenAI SDK retries twice → ~900s "Request timed out." / ProviderBizError.
-+  // Swap in the undici package fetch + a 1h dispatcher so long chat TTFT/streams work.
-+  if (process.env.NEXT_RUNTIME === 'nodejs') {
-+    try {
-+      const undici = await import('undici');
-+      const timeoutMs = 3_600_000;
-+      undici.setGlobalDispatcher(
-+        new undici.Agent({
-+          bodyTimeout: timeoutMs,
-+          headersTimeout: timeoutMs,
-+        }),
-+      );
-+      // OpenAI's client uses global fetch unless given a custom one; binding the
-+      // same undici instance as the dispatcher is required for timeouts to apply.
-+      globalThis.fetch = undici.fetch as unknown as typeof fetch;
-+      (globalThis as typeof globalThis & { __LOBE_UNDICI__?: typeof undici }).__LOBE_UNDICI__ =
-+        undici;
-+      console.info(
-+        `[Instrumentation] undici fetch+dispatcher installed headersTimeout/bodyTimeout=${timeoutMs}ms`,
-+      );
-+    } catch (error) {
-+      console.warn('[Instrumentation] failed to install undici fetch+dispatcher:', error);
-+    }
-+  }
-+
-   // In local development, write debug logs to logs/server.log
-   if (process.env.NODE_ENV !== 'production' && process.env.NEXT_RUNTIME === 'nodejs') {
-     await import('./libs/debug-file-logger');
-diff --git a/src/libs/next/config/define-config.ts b/src/libs/next/config/define-config.ts
-index 2cfaed92bac..d1590b03db0 100644
---- a/src/libs/next/config/define-config.ts
-+++ b/src/libs/next/config/define-config.ts
-@@ -33,6 +33,7 @@ export const DEFAULT_SERVER_EXTERNAL_PACKAGES = [
-   'pdfjs-dist',
-   'ajv',
-   'oidc-provider',
-+  'undici',
- ];
- 
- export function defineConfig(config: CustomNextConfig) {
 diff --git a/src/store/chat/agents/transports/ClientLLMTransport.ts b/src/store/chat/agents/transports/ClientLLMTransport.ts
-index dd52d8cb8bf..0c5e9614b55 100644
+index d3f286d6615..59e8770c949 100644
 --- a/src/store/chat/agents/transports/ClientLLMTransport.ts
 +++ b/src/store/chat/agents/transports/ClientLLMTransport.ts
-@@ -37,6 +37,7 @@ import type { ClientLLMModelParameters } from './ClientContextBuilder';
+@@ -39,6 +39,7 @@ import type { ClientLLMModelParameters } from './ClientContextBuilder';
  import type { ClientRuntimeSession } from './ClientRuntimeStreamSink';
  
  const CLIENT_LLM_RETRY_POLICY = {
@@ -1701,10 +1678,10 @@ index dd52d8cb8bf..0c5e9614b55 100644
 2.39.5
 
 
-From 436604fd9410172e19cf7d63474f52d3f8dc4ad9 Mon Sep 17 00:00:00 2001
+From d3f426af5ca7364e4f41e0bdc29d3d879e6cde7f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 06:52:27 +0000
-Subject: [PATCH 06/28] ✨ feat(agent): keep prompts explicitly user-controlled
+Subject: [PATCH 06/30] ✨ feat(agent): keep prompts explicitly user-controlled
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1726,7 +1703,7 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  .../adapters/serverCallLlmContextBuilder.ts   |  6 --
  .../__tests__/serverMessagesEngine.test.ts    | 12 ++--
  .../__tests__/inboxContext.test.ts            | 12 ++--
- .../execAgent.builtinRuntime.test.ts          | 28 ++------
+ .../execAgent.builtinRuntime.test.ts          | 28 ++-------
  .../__tests__/resolveRunAgentConfig.test.ts   |  4 +-
  .../src/agents/agent-builder/index.test.ts    |  6 +-
  .../builtin-agents/src/agents/inbox/index.ts  |  5 +-
@@ -1735,24 +1712,24 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  .../MessagesEngine.contextReplay.test.ts      | 11 ++--
  .../MessagesEngine.replayDrift.test.ts        |  2 +
  ...sagesEngine.replayWrappedInjection.test.ts |  5 +-
- .../src/engine/messages/MessagesEngine.ts     | 43 ++----------
+ .../src/engine/messages/MessagesEngine.ts     | 43 +++----------
  ...essagesEngine.activationResultTrim.test.ts |  3 +-
- .../__tests__/MessagesEngine.sentAt.test.ts   |  7 +-
+ .../__tests__/MessagesEngine.sentAt.test.ts   |  7 +--
  .../messages/__tests__/MessagesEngine.test.ts | 15 ++---
  .../engine/messages/contextReplay/index.ts    | 15 +----
  .../AgentDocumentIndexSnapshot.test.ts        |  3 +
  packages/mecha/src/resolveAgentConfig.test.ts | 11 +---
- packages/mecha/src/resolveAgentConfig.ts      | 28 ++++----
+ packages/mecha/src/resolveAgentConfig.ts      | 28 ++++-----
  src/services/chat/chat.test.ts                |  4 +-
- .../chat/mecha/agentConfigResolver.test.ts    | 14 ++--
- .../chat/mecha/contextEngineering.test.ts     | 65 ++++++++++---------
- 23 files changed, 113 insertions(+), 207 deletions(-)
+ .../chat/mecha/agentConfigResolver.test.ts    | 14 ++---
+ .../chat/mecha/contextEngineering.test.ts     | 61 ++++++++++---------
+ 23 files changed, 111 insertions(+), 205 deletions(-)
 
 diff --git a/apps/server/src/modules/AgentRuntime/adapters/serverCallLlmContextBuilder.ts b/apps/server/src/modules/AgentRuntime/adapters/serverCallLlmContextBuilder.ts
-index c68538bfdbf..04e3eb18353 100644
+index 86b939a8a65..32d914600aa 100644
 --- a/apps/server/src/modules/AgentRuntime/adapters/serverCallLlmContextBuilder.ts
 +++ b/apps/server/src/modules/AgentRuntime/adapters/serverCallLlmContextBuilder.ts
-@@ -343,12 +343,6 @@ export const buildServerCallLlmContext = async ({
+@@ -361,12 +361,6 @@ export const buildServerCallLlmContext = async ({
              userId: ctx.userId!,
              workspaceId: ctx.workspaceId,
            }),
@@ -1842,7 +1819,7 @@ index c5bc41359e1..d67f6f3cfa8 100644
      // body or code reaches the system message.
      expect(system).not.toContain('login@service.com');
 diff --git a/apps/server/src/services/aiAgent/__tests__/execAgent.builtinRuntime.test.ts b/apps/server/src/services/aiAgent/__tests__/execAgent.builtinRuntime.test.ts
-index 3e2317fe0b7..105314f9ab1 100644
+index 4954b5d0a37..95dc1b82b5c 100644
 --- a/apps/server/src/services/aiAgent/__tests__/execAgent.builtinRuntime.test.ts
 +++ b/apps/server/src/services/aiAgent/__tests__/execAgent.builtinRuntime.test.ts
 @@ -1,8 +1,6 @@
@@ -1920,10 +1897,10 @@ index 3e2317fe0b7..105314f9ab1 100644
  
    it('should persist request trigger metadata on the created user message', async () => {
 diff --git a/apps/server/src/services/aiAgent/__tests__/resolveRunAgentConfig.test.ts b/apps/server/src/services/aiAgent/__tests__/resolveRunAgentConfig.test.ts
-index 0bf2d96df71..d01b617de87 100644
+index 8753002a0ec..9eaee716b2a 100644
 --- a/apps/server/src/services/aiAgent/__tests__/resolveRunAgentConfig.test.ts
 +++ b/apps/server/src/services/aiAgent/__tests__/resolveRunAgentConfig.test.ts
-@@ -106,7 +106,7 @@ describe('resolveRunAgentConfig', () => {
+@@ -121,7 +121,7 @@ describe('resolveRunAgentConfig', () => {
      expect(agentConfig.agencyConfig?.executionTarget).toBe('none');
    });
  
@@ -1932,7 +1909,7 @@ index 0bf2d96df71..d01b617de87 100644
      getInfoForAIGeneration.mockImplementation(async (_db: unknown, userId: string) => ({
        preferredReplyLanguage: userId === 'visitor-1' ? 'ja-JP' : 'en-US',
      }));
-@@ -125,7 +125,7 @@ describe('resolveRunAgentConfig', () => {
+@@ -140,7 +140,7 @@ describe('resolveRunAgentConfig', () => {
      );
  
      expect(getInfoForAIGeneration).toHaveBeenCalledWith(expect.anything(), 'visitor-1');
@@ -1942,7 +1919,7 @@ index 0bf2d96df71..d01b617de87 100644
  
    it('reads the reply language from the shared settings row, per user', async () => {
 diff --git a/packages/builtin-agents/src/agents/agent-builder/index.test.ts b/packages/builtin-agents/src/agents/agent-builder/index.test.ts
-index 4088c2a183b..6265cbf8da6 100644
+index f1f3bfb842d..e5d06c5681c 100644
 --- a/packages/builtin-agents/src/agents/agent-builder/index.test.ts
 +++ b/packages/builtin-agents/src/agents/agent-builder/index.test.ts
 @@ -8,11 +8,11 @@ const resolvePlugins = (plugins?: string[]) =>
@@ -2000,10 +1977,10 @@ index f33e854db5f..4e9841bdc68 100644
    });
  });
 diff --git a/packages/builtin-agents/src/index.ts b/packages/builtin-agents/src/index.ts
-index 3f3e8e89a7c..cc8ee6968fd 100644
+index 883cc8d2d48..7a4040ca29b 100644
 --- a/packages/builtin-agents/src/index.ts
 +++ b/packages/builtin-agents/src/index.ts
-@@ -82,10 +82,6 @@ export const getAgentPersistConfig = (slug: string) => {
+@@ -86,10 +86,6 @@ export const getAgentPersistConfig = (slug: string) => {
    return { ...agent.persist, slug: agent.slug };
  };
  
@@ -2014,7 +1991,7 @@ index 3f3e8e89a7c..cc8ee6968fd 100644
  /**
   * Get runtime config for a builtin agent
   * @param slug - The builtin agent slug
-@@ -98,13 +94,7 @@ export const getAgentRuntimeConfig = (slug: string, ctx: RuntimeContext) => {
+@@ -102,13 +98,7 @@ export const getAgentRuntimeConfig = (slug: string, ctx: RuntimeContext) => {
  
    // Handle both function and plain object forms
    const runtime = agent.runtime;
@@ -2090,10 +2067,10 @@ index 5f486d299d2..2a5cb48e7f1 100644
      const next = await process('a2', [
        history,
 diff --git a/packages/context-engine/src/engine/messages/MessagesEngine.ts b/packages/context-engine/src/engine/messages/MessagesEngine.ts
-index 517482ce6d8..05e24b210f6 100644
+index cd845c4818d..d85b6b69ae1 100644
 --- a/packages/context-engine/src/engine/messages/MessagesEngine.ts
 +++ b/packages/context-engine/src/engine/messages/MessagesEngine.ts
-@@ -38,7 +38,6 @@ import {
+@@ -39,7 +39,6 @@ import {
  import {
    A2UI_TOOL_ID,
    ActiveTopicDocumentContextInjector,
@@ -2101,7 +2078,7 @@ index 517482ce6d8..05e24b210f6 100644
    AgentBuilderContextInjector,
    AgentDocumentBeforeSystemInjector,
    AgentDocumentChangesInjector,
-@@ -63,7 +62,6 @@ import {
+@@ -64,7 +63,6 @@ import {
    InlineVisualsProvider,
    KnowledgeInjector,
    LocalSystemToolSnapshotInjector,
@@ -2109,7 +2086,7 @@ index 517482ce6d8..05e24b210f6 100644
    PlanInjector,
    ProjectContextInjector,
    ProjectInstructionsInjector,
-@@ -72,12 +70,10 @@ import {
+@@ -73,12 +71,10 @@ import {
    selectActivatedSkills,
    SelectedSkillInjector,
    selectToolPromptManifests,
@@ -2122,7 +2099,7 @@ index 517482ce6d8..05e24b210f6 100644
    SystemRoleInjector,
    TaskManagerContextInjector,
    TodoInjector,
-@@ -192,12 +188,9 @@ export class MessagesEngine {
+@@ -193,12 +189,9 @@ export class MessagesEngine {
    private buildProcessors(): ContextProcessor[] {
      const {
        model,
@@ -2135,7 +2112,7 @@ index 517482ce6d8..05e24b210f6 100644
        inputTemplate,
        enableAgentMode,
        enableHistoryCount,
-@@ -239,8 +232,6 @@ export class MessagesEngine {
+@@ -240,8 +233,6 @@ export class MessagesEngine {
        stepContext,
        topicReferences,
        documentReferences,
@@ -2144,7 +2121,7 @@ index 517482ce6d8..05e24b210f6 100644
      } = this.params;
  
      const isAgentBuilderEnabled = !!agentBuilderContext;
-@@ -275,7 +266,11 @@ export class MessagesEngine {
+@@ -276,7 +267,11 @@ export class MessagesEngine {
        : topicReferences;
      const isAgentMode = enableAgentMode !== false;
      const isAgentManagementEnabled = !!agentManagementContext && isAgentMode;
@@ -2157,7 +2134,7 @@ index 517482ce6d8..05e24b210f6 100644
      const hasActiveTopicDocument = !!initialContext?.activeTopicDocument;
      // Runtime message state is authoritative, including an empty clear tombstone.
      const isPlanEnabled = planTodo?.enabled && planTodo?.plan;
-@@ -384,13 +379,6 @@ export class MessagesEngine {
+@@ -391,13 +386,6 @@ export class MessagesEngine {
          enabled: !isGroupContextEnabled,
          identity: agentIdentity,
        }),
@@ -2171,7 +2148,7 @@ index 517482ce6d8..05e24b210f6 100644
        // Eval context (appends envPrompt)
        new EvalContextSystemInjector({ enabled: !!evalContext?.envPrompt, evalContext }),
        // Bot platform context (formatting instructions for non-Markdown platforms)
-@@ -398,21 +386,8 @@ export class MessagesEngine {
+@@ -405,21 +393,8 @@ export class MessagesEngine {
          context: botPlatformContext,
          enabled: !!botPlatformContext,
        }),
@@ -2194,7 +2171,7 @@ index 517482ce6d8..05e24b210f6 100644
        new WorkspaceContextInjector({
          context: workspaceContext,
          enabled: !!workspaceContext,
-@@ -523,7 +498,7 @@ export class MessagesEngine {
+@@ -530,7 +505,7 @@ export class MessagesEngine {
        // rows, and the notes are then the only place new documents appear.
        new AgentDocumentChangesInjector({
          changes: agentDocumentChanges,
@@ -2203,7 +2180,7 @@ index 517482ce6d8..05e24b210f6 100644
        }),
        // Skill-index change notes → the user message each belongs to (the
        // `<available_skills>` block renders a snapshot; these say what changed
-@@ -556,10 +531,6 @@ export class MessagesEngine {
+@@ -563,10 +538,6 @@ export class MessagesEngine {
          enabled: true,
          mcpAppsEnabled: this.params.enableMcpAppContext,
        }),
@@ -2253,7 +2230,7 @@ index 731a58f37a5..774638ddbb1 100644
  
    it('keeps the leading system prefix free of the clock when a tool is activated mid-run', async () => {
 diff --git a/packages/context-engine/src/engine/messages/__tests__/MessagesEngine.test.ts b/packages/context-engine/src/engine/messages/__tests__/MessagesEngine.test.ts
-index d9fa27382ad..13a13ccba35 100644
+index e9554e9c767..11c451cfe4b 100644
 --- a/packages/context-engine/src/engine/messages/__tests__/MessagesEngine.test.ts
 +++ b/packages/context-engine/src/engine/messages/__tests__/MessagesEngine.test.ts
 @@ -348,7 +348,7 @@ describe('MessagesEngine', () => {
@@ -2314,10 +2291,10 @@ index d9fa27382ad..13a13ccba35 100644
        expect(userContent).toContain('use an available visual-analysis tool before answering');
        expect(userContent).toMatch(/ref=\\"msg_[^"]+\.image_1\\"/);
 diff --git a/packages/context-engine/src/engine/messages/contextReplay/index.ts b/packages/context-engine/src/engine/messages/contextReplay/index.ts
-index d671cb2e9b1..62802309dd2 100644
+index 9528ef20c4c..d4acabb7383 100644
 --- a/packages/context-engine/src/engine/messages/contextReplay/index.ts
 +++ b/packages/context-engine/src/engine/messages/contextReplay/index.ts
-@@ -164,18 +164,9 @@ export class ContextReplayCoordinator {
+@@ -165,18 +165,9 @@ export class ContextReplayCoordinator {
      private variables: Record<string, () => string> = {},
      private tools: UniformTool[] = [],
    ) {
@@ -2340,10 +2317,10 @@ index d671cb2e9b1..62802309dd2 100644
        throw new Error('Context snapshot belongs to another invocation');
    }
 diff --git a/packages/context-engine/src/providers/__tests__/AgentDocumentIndexSnapshot.test.ts b/packages/context-engine/src/providers/__tests__/AgentDocumentIndexSnapshot.test.ts
-index 1fae6c43458..71861dfac55 100644
+index 166c1375a71..bf395cdb4f2 100644
 --- a/packages/context-engine/src/providers/__tests__/AgentDocumentIndexSnapshot.test.ts
 +++ b/packages/context-engine/src/providers/__tests__/AgentDocumentIndexSnapshot.test.ts
-@@ -84,6 +84,8 @@ const runTurn = async (
+@@ -85,6 +85,8 @@ const runTurn = async (
      messages,
      model: 'claude-sonnet-5-5',
      provider: 'anthropic',
@@ -2352,7 +2329,7 @@ index 1fae6c43458..71861dfac55 100644
    }).process();
    return { payload: result.messages, snapshot };
  };
-@@ -113,6 +115,7 @@ describe('agent-document index snapshot', () => {
+@@ -114,6 +116,7 @@ describe('agent-document index snapshot', () => {
        messages: turn2,
        model: 'claude-sonnet-5-5',
        provider: 'anthropic',
@@ -2361,7 +2338,7 @@ index 1fae6c43458..71861dfac55 100644
      expect(live.messages[0]).not.toEqual(first.payload[0]);
  
 diff --git a/packages/mecha/src/resolveAgentConfig.test.ts b/packages/mecha/src/resolveAgentConfig.test.ts
-index edafef6282b..52e163d4692 100644
+index 19df9762faf..910a4cdf9bb 100644
 --- a/packages/mecha/src/resolveAgentConfig.test.ts
 +++ b/packages/mecha/src/resolveAgentConfig.test.ts
 @@ -50,13 +50,10 @@ describe('resolveAgentConfig without a host', () => {
@@ -2525,7 +2502,7 @@ index e960c1c3228..d16fd890a59 100644
  
      it('should preserve systemRole after switching back to Automatic', () => {
 diff --git a/src/services/chat/mecha/contextEngineering.test.ts b/src/services/chat/mecha/contextEngineering.test.ts
-index 73539db5141..6359c706117 100644
+index c349d9bc7cb..75af5d2046c 100644
 --- a/src/services/chat/mecha/contextEngineering.test.ts
 +++ b/src/services/chat/mecha/contextEngineering.test.ts
 @@ -128,6 +128,8 @@ describe('contextEngineering', () => {
@@ -2667,16 +2644,7 @@ index 73539db5141..6359c706117 100644
        role: 'system',
      });
      expect(result[1].tool_calls).toBeUndefined();
-@@ -716,7 +717,7 @@ describe('contextEngineering', () => {
-       });
- 
-       expect(result[0]).toEqual({
--        content: expect.stringContaining('Current model:'),
-+        content: expect.stringContaining('<workspace_context>'),
-         role: 'system',
-       });
-       // Temporal placeholders come from the shared core: the user's timezone,
-@@ -804,7 +805,7 @@ describe('contextEngineering', () => {
+@@ -808,7 +809,7 @@ describe('contextEngineering', () => {
        });
  
        expect(result[0]).toEqual({
@@ -2685,7 +2653,7 @@ index 73539db5141..6359c706117 100644
          role: 'system',
        });
        expect(Array.isArray(result[1].content)).toBe(true);
-@@ -868,7 +869,7 @@ describe('contextEngineering', () => {
+@@ -872,7 +873,7 @@ describe('contextEngineering', () => {
        // Keep the original system message as-is, followed by the model context
        expect(result[0].role).toBe('system');
        expect(result[0].content).toContain(
@@ -2694,16 +2662,7 @@ index 73539db5141..6359c706117 100644
        );
        expect(result[0].content).not.toContain('Current date');
  
-@@ -902,7 +903,7 @@ describe('contextEngineering', () => {
-       });
- 
-       expect(result[0]).toEqual({
--        content: expect.stringContaining('Current model:'),
-+        content: expect.stringContaining('<workspace_context>'),
-         role: 'system',
-       });
-       expect(result[1].content).toBe('Hello TestUser, missing: {{missing_var}}');
-@@ -926,7 +927,7 @@ describe('contextEngineering', () => {
+@@ -927,7 +928,7 @@ describe('contextEngineering', () => {
        });
  
        expect(result[0]).toEqual({
@@ -2712,7 +2671,7 @@ index 73539db5141..6359c706117 100644
          role: 'system',
        });
        expect(result[1].content).toBe('Hello there, no variables here');
-@@ -962,7 +963,7 @@ describe('contextEngineering', () => {
+@@ -963,7 +964,7 @@ describe('contextEngineering', () => {
        });
  
        expect(result[0]).toEqual({
@@ -2721,7 +2680,7 @@ index 73539db5141..6359c706117 100644
          role: 'system',
        });
        expect(Array.isArray(result[1].content)).toBe(true);
-@@ -1033,7 +1034,7 @@ describe('contextEngineering', () => {
+@@ -1032,7 +1033,7 @@ describe('contextEngineering', () => {
        // Should keep all messages (plus system context)
        expect(result).toHaveLength(6);
        expect(result).toEqual([
@@ -2730,7 +2689,7 @@ index 73539db5141..6359c706117 100644
          { content: 'Message 1', role: 'user' },
          { content: 'Response 1', role: 'assistant' },
          { content: 'Message 2', role: 'user' },
-@@ -1069,7 +1070,7 @@ describe('contextEngineering', () => {
+@@ -1068,7 +1069,7 @@ describe('contextEngineering', () => {
  
        // Should apply template to user message only
        expect(result).toEqual([
@@ -2739,7 +2698,7 @@ index 73539db5141..6359c706117 100644
          {
            content: 'Template: Original user input - End',
            role: 'user',
-@@ -1103,7 +1104,7 @@ describe('contextEngineering', () => {
+@@ -1102,7 +1103,7 @@ describe('contextEngineering', () => {
        // Should have system role at the beginning (with model context appended)
        expect(result).toEqual([
          {
@@ -2748,7 +2707,7 @@ index 73539db5141..6359c706117 100644
            role: 'system',
          },
          { content: 'User message', role: 'user' },
-@@ -1146,7 +1147,7 @@ describe('contextEngineering', () => {
+@@ -1145,7 +1146,7 @@ describe('contextEngineering', () => {
        // System role should be first (with model context appended), followed by all messages with input template applied to user messages
        expect(result).toEqual([
          {
@@ -2757,7 +2716,7 @@ index 73539db5141..6359c706117 100644
            role: 'system',
          },
          {
-@@ -1183,7 +1184,7 @@ describe('contextEngineering', () => {
+@@ -1182,7 +1183,7 @@ describe('contextEngineering', () => {
  
        // Should pass message unchanged (with system context prepended)
        expect(result).toEqual([
@@ -2766,7 +2725,7 @@ index 73539db5141..6359c706117 100644
          {
            content: 'Simple message',
            role: 'user',
-@@ -1226,7 +1227,7 @@ describe('contextEngineering', () => {
+@@ -1225,7 +1226,7 @@ describe('contextEngineering', () => {
        // Should have system role (with model context) + all messages
        expect(result).toEqual([
          {
@@ -2775,7 +2734,7 @@ index 73539db5141..6359c706117 100644
            role: 'system',
          },
          {
-@@ -1265,7 +1266,7 @@ describe('contextEngineering', () => {
+@@ -1264,7 +1265,7 @@ describe('contextEngineering', () => {
        });
  
        expect(result).toEqual([
@@ -2788,10 +2747,10 @@ index 73539db5141..6359c706117 100644
 2.39.5
 
 
-From 41bbaaa47fbef643b6abda858c2bfe40693c5130 Mon Sep 17 00:00:00 2001
+From c75343261339b54d37531a08866a5f9fc77b3478 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Mon, 21 Dec 2026 07:21:18 +0000
-Subject: [PATCH 07/28] ✨ feat(agent): keep tools explicitly user-controlled
+Date: Sun, 27 Dec 2026 23:20:51 +0000
+Subject: [PATCH 07/30] ✨ feat(agent): keep tools explicitly user-controlled
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -2815,39 +2774,41 @@ No tool reaches a run unless the agent turned it on or the runtime adds it:
 - The tool bridge for heterogeneous (CLI) agents lists an MCP connector,
   Composio app or LobeHub Skill only when the agent turned it on.
 
-Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
 ---
- .../AgentToolsEngine/__tests__/index.test.ts  |  8 ++--
- .../aiAgent/pipeline/toolDiscovery/index.ts   | 13 ++---
- .../services/heteroToolBridge/index.test.ts   | 28 +++++++++--
- .../src/services/heteroToolBridge/index.ts    | 14 ++++--
- .../builtin-agents/src/agents/inbox/index.ts  |  4 +-
- packages/builtin-tools/src/index.ts           | 27 ++++-------
- packages/mecha/src/resolveAgentConfig.test.ts |  9 ++--
- packages/mecha/src/resolveAgentConfig.ts      | 13 ++---
- .../mecha/src/toolSet/builtinSkillGate.ts     | 21 ++++----
- .../src/toolSet/connectorActivation.test.ts   | 25 ++++++----
- .../mecha/src/toolSet/connectorActivation.ts  |  7 ++-
- .../toolSet/discoveryPool.coreTools.test.ts   |  7 ++-
- .../mecha/src/toolSet/discoveryPool.test.ts   | 23 +++++++--
- packages/mecha/src/toolSet/discoveryPool.ts   |  8 +++-
- .../toolSet/resolveToolRules.identity.test.ts |  5 +-
- .../resolveToolRules.mcpEvents.test.ts        |  5 +-
- .../src/toolSet/resolveToolRules.test.ts      |  4 +-
- .../mecha/src/toolSet/resolveToolRules.ts     |  8 ++--
- packages/types/src/agent/pluginConfig.test.ts | 10 ++--
- packages/types/src/agent/pluginConfig.ts      | 31 ++++++------
- .../ChatInput/ActionBar/Tools/useControls.tsx |  8 ++--
- src/features/ProfileEditor/AgentTool.tsx      | 41 ++--------------
- .../connectorActivation.test.ts               | 48 +++++++++++++------
- .../toolEngineering/connectorActivation.ts    | 12 ++---
- src/helpers/toolEngineering/index.ts          |  9 +---
- .../tool/slices/builtin/selectors.test.ts     |  6 +--
- src/store/tool/slices/builtin/selectors.ts    |  1 -
- 27 files changed, 205 insertions(+), 190 deletions(-)
+ .../AgentToolsEngine/__tests__/index.test.ts  |   8 +-
+ .../toolDiscovery.featureGate.test.ts         |  19 +++
+ .../toolDiscovery.installedPlugins.test.ts    | 131 ++++++++----------
+ .../aiAgent/pipeline/toolDiscovery/index.ts   |  13 +-
+ .../services/heteroToolBridge/index.test.ts   |  28 +++-
+ .../src/services/heteroToolBridge/index.ts    |  14 +-
+ .../builtin-agents/src/agents/inbox/index.ts  |   4 +-
+ packages/builtin-tools/src/index.ts           |  27 ++--
+ packages/mecha/src/resolveAgentConfig.test.ts |   9 +-
+ packages/mecha/src/resolveAgentConfig.ts      |  13 +-
+ .../mecha/src/toolSet/builtinSkillGate.ts     |  21 ++-
+ .../src/toolSet/connectorActivation.test.ts   |  25 ++--
+ .../mecha/src/toolSet/connectorActivation.ts  |   7 +-
+ .../toolSet/discoveryPool.coreTools.test.ts   |   7 +-
+ .../mecha/src/toolSet/discoveryPool.test.ts   |  23 ++-
+ packages/mecha/src/toolSet/discoveryPool.ts   |   8 +-
+ .../toolSet/resolveToolRules.identity.test.ts |   5 +-
+ .../resolveToolRules.mcpEvents.test.ts        |   5 +-
+ .../src/toolSet/resolveToolRules.test.ts      |   4 +-
+ .../mecha/src/toolSet/resolveToolRules.ts     |   8 +-
+ packages/types/src/agent/pluginConfig.test.ts |  10 +-
+ packages/types/src/agent/pluginConfig.ts      |  31 ++---
+ .../ChatInput/ActionBar/Tools/useControls.tsx |   8 +-
+ src/features/ProfileEditor/AgentTool.tsx      |  41 +-----
+ .../connectorActivation.test.ts               |  48 +++++--
+ .../toolEngineering/connectorActivation.ts    |  12 +-
+ src/helpers/toolEngineering/index.ts          |   9 +-
+ .../tool/slices/builtin/selectors.test.ts     |   6 +-
+ src/store/tool/slices/builtin/selectors.ts    |   1 -
+ 29 files changed, 281 insertions(+), 264 deletions(-)
 
 diff --git a/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts b/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts
-index c763c6a86bf..73793a93036 100644
+index 6f5544b8306..a674b318f7c 100644
 --- a/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts
 +++ b/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts
 @@ -682,7 +682,7 @@ describe('createServerAgentToolsEngine', () => {
@@ -2873,11 +2834,271 @@ index c763c6a86bf..73793a93036 100644
      const skills = result.enabledManifests.find((m) => m.identifier === SkillsManifest.identifier);
      const runCommand = skills?.api.find((a) => a.name === SkillsApiName.runCommand);
      expect(runCommand?.description).toContain('local device but it is offline');
+diff --git a/apps/server/src/services/aiAgent/pipeline/__tests__/toolDiscovery.featureGate.test.ts b/apps/server/src/services/aiAgent/pipeline/__tests__/toolDiscovery.featureGate.test.ts
+index 1a2f270141a..d1e4b9a70e8 100644
+--- a/apps/server/src/services/aiAgent/pipeline/__tests__/toolDiscovery.featureGate.test.ts
++++ b/apps/server/src/services/aiAgent/pipeline/__tests__/toolDiscovery.featureGate.test.ts
+@@ -279,6 +279,15 @@ describe('discoverTools - feature-flagged builtin tools', () => {
+   });
+ 
+   it('merges documents and knowledge bases only for users with agent libraries', async () => {
++    // MSM: tools are opt-in, so there is something to merge only once Agent Documents is on.
++    mockGetAgentConfig.mockResolvedValue({
++      chatConfig: {},
++      id: 'agent-1',
++      model: 'gpt-4',
++      plugins: ['lobe-agent-documents'],
++      provider: 'openai',
++      systemRole: '',
++    });
+     const merged = async () => {
+       mockCreateServerAgentToolsEngine.mockClear();
+       await service.execAgent({ agentId: 'agent-1', prompt: 'Hello' });
+@@ -289,6 +298,16 @@ describe('discoverTools - feature-flagged builtin tools', () => {
+     await expect(merged()).resolves.toBe(false);
+     libraryFlag.value = ['user-1'];
+     await expect(merged()).resolves.toBe(true);
++
++    mockGetAgentConfig.mockResolvedValue({
++      chatConfig: {},
++      id: 'agent-1',
++      model: 'gpt-4',
++      plugins: [],
++      provider: 'openai',
++      systemRole: '',
++    });
++    await expect(merged()).resolves.toBe(false);
+     libraryFlag.value = false;
+   });
+ 
+diff --git a/apps/server/src/services/aiAgent/pipeline/__tests__/toolDiscovery.installedPlugins.test.ts b/apps/server/src/services/aiAgent/pipeline/__tests__/toolDiscovery.installedPlugins.test.ts
+index ea0246de4ec..5785abe494c 100644
+--- a/apps/server/src/services/aiAgent/pipeline/__tests__/toolDiscovery.installedPlugins.test.ts
++++ b/apps/server/src/services/aiAgent/pipeline/__tests__/toolDiscovery.installedPlugins.test.ts
+@@ -171,72 +171,59 @@ const offeredToolNames = (result: { tools?: { function: { name: string } }[] })
+ const ON = { autoSkillIds: [FEISHU] };
+ const MANUAL = { chatConfig: { skillActivateMode: 'manual' } };
+ 
++// MSM: tools are opt-in. A run gets what its own switches (search, memory) and the agent turned
++// on, all of it directly: no activator, no Skills, and nothing to discover.
+ describe('Agent first-turn tool payload', () => {
+   it.each([
+     {
+-      discoverable: ['lobe-user-memory'],
+-      enabled: ['builtin-skills', 'lobe-activator', 'lobe-web-browsing'],
+-      explicitlyActivatable: ['lobe-agent-documents', 'lobe-user-memory', 'lobe-web-browsing'],
++      enabled: ['lobe-user-memory', 'lobe-web-browsing'],
+       memory: true,
+-      offeredCount: 14,
+       search: true,
+     },
+     {
+-      discoverable: ['lobe-user-memory'],
+-      enabled: ['builtin-skills', 'lobe-activator'],
+-      explicitlyActivatable: ['lobe-agent-documents', 'lobe-user-memory'],
++      enabled: ['lobe-user-memory'],
+       memory: true,
+-      offeredCount: 11,
+       search: false,
+     },
+     {
+-      discoverable: [],
+-      enabled: ['builtin-skills', 'lobe-activator', 'lobe-web-browsing'],
+-      explicitlyActivatable: ['lobe-agent-documents', 'lobe-web-browsing'],
++      enabled: ['lobe-web-browsing'],
+       memory: false,
+-      offeredCount: 14,
+       search: true,
+     },
+     {
+-      discoverable: [],
+-      enabled: ['builtin-skills', 'lobe-activator'],
+-      explicitlyActivatable: ['lobe-agent-documents'],
++      enabled: [],
+       memory: false,
+-      offeredCount: 11,
+       search: false,
+     },
+   ])(
+-    'preloads web browsing when enabled and defers other available capabilities (memory=$memory, search=$search)',
+-    async ({ discoverable, enabled, explicitlyActivatable, memory, offeredCount, search }) => {
++    'offers only search and memory, each by its own switch (memory=$memory, search=$search)',
++    async ({ enabled, memory, search }) => {
+       const result = await run({
+         chatConfig: { searchMode: search ? 'auto' : 'off' },
+         memoryEnabled: memory,
+       });
+-      const capabilities = ['lobe-user-memory', 'lobe-web-browsing'];
+       expect(result.toolsResult.enabledToolIds.toSorted()).toEqual(enabled);
+-      expect(offeredToolNames(result)).toHaveLength(offeredCount);
+-      expect(
+-        availableToolIds(result.toolManifestMap, result.toolsResult.enabledToolIds)
+-          .filter((id) => capabilities.includes(id))
+-          .toSorted(),
+-      ).toEqual(discoverable);
++      expect(availableToolIds(result.toolManifestMap, result.toolsResult.enabledToolIds)).toEqual(
++        [],
++      );
+       const activated = result.toolsEngine!.generateToolsDetailed({
+         context: { isExplicitActivation: true },
+         model: 'test-model',
+         provider: 'test-provider',
+         skipDefaultTools: true,
+         toolIds: [
+-          ...capabilities,
++          ...enabled,
+           'builtin-attachments',
+           'builtin-agent-mail',
+           'lobe-browser',
+-          // Merged into the documents tool, which is what an activation gets instead.
+           'builtin-knowledge-base',
+           'lobe-agent-documents',
+           'builtin-mcp-events',
+         ],
+       });
+-      expect(activated.enabledToolIds.toSorted()).toEqual(explicitlyActivatable);
++      // The runtime manages the knowledge base itself, so it is not walled off; with no
++      // activator in the run, the model has no way to ask for it.
++      expect(activated.enabledToolIds.toSorted()).toEqual(['builtin-knowledge-base', ...enabled]);
+     },
+   );
+ });
+@@ -254,8 +241,11 @@ describe.each([
+     libraryFlag.value = undefined;
+   });
+ 
++  // MSM: the merged tool is Agent Documents, which the agent has to turn on.
++  const plugins = merged ? [toolId] : [];
++
+   it('offers knowledge base search without an activation step when one is linked and on', async () => {
+-    const result = await run({ knowledgeBases: [{ enabled: true, id: 'kb-1' }] });
++    const result = await run({ knowledgeBases: [{ enabled: true, id: 'kb-1' }], plugins });
+ 
+     expect(result.toolsResult.enabledToolIds).toContain(toolId);
+     expect(offeredToolNames(result)).toContain(search);
+@@ -267,14 +257,17 @@ describe.each([
+   it.each([
+     ['none is linked', undefined],
+     ['the linked one is off', [{ enabled: false, id: 'kb-1' }]],
+-  ])('keeps the tool on demand when %s', async (_, knowledgeBases) => {
+-    const result = await run({ knowledgeBases });
++  ])(
++    'MSM: offers and lists nothing when %s and the agent turned nothing on',
++    async (_, knowledgeBases) => {
++      const result = await run({ knowledgeBases });
+ 
+-    expect(offeredToolNames(result)).not.toContain(search);
+-    expect(availableToolIds(result.toolManifestMap, result.toolsResult.enabledToolIds)).toContain(
+-      toolId,
+-    );
+-  });
++      expect(offeredToolNames(result)).not.toContain(search);
++      expect(
++        availableToolIds(result.toolManifestMap, result.toolsResult.enabledToolIds),
++      ).not.toContain(toolId);
++    },
++  );
+ 
+   it('respects an agent that turned the tool off', async () => {
+     const result = await run({
+@@ -291,14 +284,8 @@ describe('discoverTools — installed plugin discovery', () => {
+   const availableBuiltins = onDemandBuiltinToolIds.filter(
+     (id) => id !== AuvManifest.identifier && isToolEnabledByFeatureFlags(id, {}),
+   );
+-  it.each(availableBuiltins)('defers %s until activation and respects opt-out', async (id) => {
+-    const result = await run();
+-    expect(availableToolIds(result.toolManifestMap, result.toolsResult.enabledToolIds)).toContain(
+-      id,
+-    );
+-    expect(result.toolsResult.enabledToolIds).not.toContain(id);
+-    expect(offeredToolNames(result).filter((name) => name.startsWith(`${id}____`))).toEqual([]);
+-    const activate = (engine: typeof result.toolsEngine) =>
++  it.each(availableBuiltins)('MSM: keeps %s out until the agent turns it on', async (id) => {
++    const activate = (engine: Awaited<ReturnType<typeof run>>['toolsEngine']) =>
+       engine!.generateToolsDetailed({
+         context: { isExplicitActivation: true },
+         model: 'test-model',
+@@ -306,12 +293,19 @@ describe('discoverTools — installed plugin discovery', () => {
+         skipDefaultTools: true,
+         toolIds: [id],
+       });
+-    const activated = activate(result.toolsEngine);
+-    expect(activated.enabledToolIds).toEqual([id]);
+-    expect(offeredToolNames(activated)).toContainEqual(expect.stringMatching(`^${id}____`));
+-    const off = await run({ disabledPluginIds: [id] });
++    const untouched = await run();
++    expect(untouched.toolManifestMap[id]).toBeUndefined();
++    expect(untouched.toolsResult.enabledToolIds).not.toContain(id);
++    expect(activate(untouched.toolsEngine).enabledToolIds).not.toContain(id);
++
++    const on = await run({ plugins: [id] });
++    expect(on.toolManifestMap[id]).toBeDefined();
++    expect(offeredToolNames(activate(on.toolsEngine))).toContainEqual(
++      expect.stringMatching(`^${id}____`),
++    );
++
++    const off = await run({ disabledPluginIds: [id], plugins: [id] });
+     expect(off.toolManifestMap[id]).toBeUndefined();
+-    expect(activate(off.toolsEngine).enabledToolIds).not.toContain(id);
+   });
+ 
+   it('keeps a disabled installed plugin out of the run', async () => {
+@@ -325,36 +319,25 @@ describe('discoverTools — installed plugin discovery', () => {
+     expect(offeredToolNames(result).some((name) => name.startsWith(`${FEISHU}____`))).toBe(false);
+   });
+ 
+-  it.each([
+-    { label: 'inherits', options: {} },
+-    { label: 'turned on', options: ON },
+-    { label: 'turned on with an old manual preference', options: { ...ON, ...MANUAL } },
+-    { label: 'pinned with an old manual preference', options: { ...MANUAL, plugins: [FEISHU] } },
+-    { label: 'pinned', options: { plugins: [FEISHU] } },
+-  ])(
+-    'offers an installed plugin the agent $label to the activator without enabling it',
+-    async ({ options }) => {
+-      const result = await run(options);
+-
+-      // Discoverable: the activator resolves against `toolManifestMap`, so a
+-      // missing entry here is exactly the "Not found: tituwork-feishu-mcp" the
+-      // model used to get.
+-      expect(result.toolManifestMap[FEISHU]).toBeDefined();
+-      expect(result.toolSourceMap[FEISHU]).toBe('mcp');
+-      expect(availableToolIds(result.toolManifestMap, result.toolsResult.enabledToolIds)).toContain(
+-        FEISHU,
+-      );
++  it('MSM: neither offers nor lists an installed plugin the agent did not turn on', async () => {
++    const result = await run();
+ 
+-      // …but NOT enabled: a plugin that is on is found on demand, so the APIs
+-      // are not offered up-front and the model has to activate.
+-      expect(result.toolsResult.enabledToolIds).not.toContain(FEISHU);
+-      expect(offeredToolNames(result).some((name) => name.startsWith(`${FEISHU}____`))).toBe(false);
+-    },
+-  );
++    expect(result.toolsResult.enabledToolIds).not.toContain(FEISHU);
++    expect(
++      availableToolIds(result.toolManifestMap, result.toolsResult.enabledToolIds),
++    ).not.toContain(FEISHU);
++    expect(offeredToolNames(result).some((name) => name.startsWith(`${FEISHU}____`))).toBe(false);
++  });
+ 
+   it.each([
+     // The turn brings the plugin in itself, whatever the agent's switch says.
+     { label: 'the turn @-mentions', options: { selectedToolIds: [FEISHU] } },
++    // MSM: so does the agent's own switch, however it was saved.
++    { label: 'the agent turned on', options: { plugins: [FEISHU] } },
++    {
++      label: 'the agent turned on with an old manual preference',
++      options: { ...MANUAL, plugins: [FEISHU] },
++    },
+   ])('enables a plugin $label directly', async ({ options }) => {
+     const result = await run(options);
+ 
 diff --git a/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.ts b/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.ts
-index bf8c26318b0..ba2f406abfe 100644
+index 91395621828..748af1b52af 100644
 --- a/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.ts
 +++ b/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.ts
-@@ -37,11 +37,9 @@ import {
+@@ -37,12 +37,10 @@ import {
  } from '@lobechat/mecha';
  import type { BuiltinToolResolveContext, FrozenCredentialFacts } from '@lobechat/types';
  import {
@@ -2885,11 +3106,12 @@ index bf8c26318b0..ba2f406abfe 100644
    getOptedInPluginIds,
    manifestBaseIdentifier,
    normalizeBuiltinToolIdentifier,
+   normalizeBuiltinToolIdentifiers,
 -  resolveToolMode,
  } from '@lobechat/types';
  import debug from 'debug';
  
-@@ -224,11 +222,8 @@ export const discoverTools = async (
+@@ -227,11 +225,8 @@ export const discoverTools = async (
      isInGroupMember,
      resolvedAgentId,
    });
@@ -2903,7 +3125,7 @@ index bf8c26318b0..ba2f406abfe 100644
    // Skills ids saved before the rename (`lobe-skills`) resolve to the current
    // one; agent configs already do so through `parsePluginEntry`.
    let agentPlugins: string[] = exclusivePluginIds
-@@ -267,11 +262,11 @@ export const discoverTools = async (
+@@ -270,11 +265,11 @@ export const discoverTools = async (
      agentPlugins = filterPluginsByShareGate(agentPlugins, shareGate);
    }
  
@@ -2918,10 +3140,10 @@ index bf8c26318b0..ba2f406abfe 100644
      exclusivePluginIds || isGoalTurn
        ? undefined
 diff --git a/apps/server/src/services/heteroToolBridge/index.test.ts b/apps/server/src/services/heteroToolBridge/index.test.ts
-index ac51cd2b32f..d4fbb1116d5 100644
+index 23c441933e0..fa01c39dd9e 100644
 --- a/apps/server/src/services/heteroToolBridge/index.test.ts
 +++ b/apps/server/src/services/heteroToolBridge/index.test.ts
-@@ -137,6 +137,10 @@ describe('HeteroToolBridge', () => {
+@@ -178,6 +178,10 @@ describe('HeteroToolBridge', () => {
  
    it('keeps a Composio or LobeHub Skill tool the user set to need approval out of reach', async () => {
      // The raw manifests carry no stored permissions; without them `needs_approval` ran unasked.
@@ -2932,7 +3154,7 @@ index ac51cd2b32f..d4fbb1116d5 100644
      mocks.skillManifests.mockResolvedValue([
        {
          ...manifest('github', 'list_issues'),
-@@ -214,6 +218,10 @@ describe('HeteroToolBridge', () => {
+@@ -279,6 +283,10 @@ describe('HeteroToolBridge', () => {
        },
      ]);
      mocks.composioManifests.mockResolvedValue([manifest('gmail', 'GMAIL_SEND_EMAIL')]);
@@ -2943,7 +3165,7 @@ index ac51cd2b32f..d4fbb1116d5 100644
  
      const result = await bridge().exec({
        api: 'GMAIL_SEND_EMAIL',
-@@ -263,7 +271,7 @@ describe('HeteroToolBridge', () => {
+@@ -328,7 +336,7 @@ describe('HeteroToolBridge', () => {
      expect(await listed()).toContain('my-mcp');
    });
  
@@ -2952,7 +3174,7 @@ index ac51cd2b32f..d4fbb1116d5 100644
      mocks.resolveToolSets.mockResolvedValue([
        {
          createdAt: new Date('2026-11-20T00:00:00Z'),
-@@ -301,12 +309,16 @@ describe('HeteroToolBridge', () => {
+@@ -366,12 +374,16 @@ describe('HeteroToolBridge', () => {
      const ids = (
        (await bridge().search({})) as { categories: { identifier: string }[] }
      ).categories.map((category) => category.identifier);
@@ -2970,7 +3192,7 @@ index ac51cd2b32f..d4fbb1116d5 100644
  
      await bridge().exec({ api: 'list_issues', arguments: {}, identifier: 'github' });
  
-@@ -316,10 +328,20 @@ describe('HeteroToolBridge', () => {
+@@ -381,10 +393,20 @@ describe('HeteroToolBridge', () => {
      );
    });
  
@@ -2993,10 +3215,10 @@ index ac51cd2b32f..d4fbb1116d5 100644
  
      expect(result).toEqual({
 diff --git a/apps/server/src/services/heteroToolBridge/index.ts b/apps/server/src/services/heteroToolBridge/index.ts
-index d4dc74e0519..ab22305aa17 100644
+index 9478c6d85d2..f47deeae4f2 100644
 --- a/apps/server/src/services/heteroToolBridge/index.ts
 +++ b/apps/server/src/services/heteroToolBridge/index.ts
-@@ -4,7 +4,6 @@ import {
+@@ -3,7 +3,6 @@ import {
    hasCallableMcpEndpoint,
    hasMandatoryApproval,
    humanInterventionMayResolveTo,
@@ -3004,7 +3226,7 @@ index d4dc74e0519..ab22305aa17 100644
  } from '@lobechat/const';
  import { isSyncedMcpToolVisibleTo } from '@lobechat/const/mcpApp';
  import type { LobeToolManifest } from '@lobechat/context-engine';
-@@ -574,7 +573,7 @@ export class HeteroToolBridge {
+@@ -738,7 +737,7 @@ export class HeteroToolBridge {
      this.connectorCatalog ??= (async () => {
        const ctx = await this.connectorContext();
        if (!(await ctx.agentModel.existsById(this.run.agentId))) return [];
@@ -3013,7 +3235,7 @@ index d4dc74e0519..ab22305aa17 100644
          ctx.connectorModel.resolveToolSets({
            agentId: this.run.agentId,
            topicId: this.run.topicId,
-@@ -591,8 +590,8 @@ export class HeteroToolBridge {
+@@ -755,8 +754,8 @@ export class HeteroToolBridge {
            row.status !== 'error' &&
            row.status !== 'pending_oauth' &&
            hasCallableMcpEndpoint(row) &&
@@ -3024,7 +3246,7 @@ index d4dc74e0519..ab22305aa17 100644
        );
        const tools = await ctx.connectorToolModel.queryAllByConnectorIds(
          connectors.map((row) => row.id),
-@@ -628,7 +627,12 @@ export class HeteroToolBridge {
+@@ -792,7 +791,12 @@ export class HeteroToolBridge {
        const manifests = [
          ...composio.map((manifest) => ({ execution: 'composio' as const, manifest })),
          ...skills.map((manifest) => ({ execution: 'lobehubSkill' as const, manifest })),
@@ -3058,10 +3280,10 @@ index 4f01b767fe0..8b409f1aaca 100644
    }),
  
 diff --git a/packages/builtin-tools/src/index.ts b/packages/builtin-tools/src/index.ts
-index 07a41b9c095..b03389c7e19 100644
+index b8f161fafef..cd06c6b435b 100644
 --- a/packages/builtin-tools/src/index.ts
 +++ b/packages/builtin-tools/src/index.ts
-@@ -93,13 +93,11 @@ export const defaultToolIds = [
+@@ -96,13 +96,11 @@ export const defaultToolIds = [
  ];
  
  /**
@@ -3079,7 +3301,7 @@ index 07a41b9c095..b03389c7e19 100644
  
  /** Ignore stale picker preferences for fixed infrastructure in ordinary Agent mode.
   * Only use for saved user choices, never for a share allowlist or runtime exclusion. */
-@@ -326,22 +324,16 @@ const builtinToolRegistry: LobeBuiltinTool[] = [
+@@ -328,22 +326,16 @@ const builtinToolRegistry: LobeBuiltinTool[] = [
      type: 'builtin',
    },
    {
@@ -3102,7 +3324,7 @@ index 07a41b9c095..b03389c7e19 100644
      identifier: SkillsManifest.identifier,
      manifest: SkillsManifest,
      // Context-aware: prefixes exec-class API descriptions with the run's
-@@ -584,8 +576,6 @@ const builtinToolRegistry: LobeBuiltinTool[] = [
+@@ -594,8 +586,6 @@ const builtinToolRegistry: LobeBuiltinTool[] = [
      type: 'builtin',
    },
    {
@@ -3111,7 +3333,7 @@ index 07a41b9c095..b03389c7e19 100644
      identifier: UserInteractionManifest.identifier,
      manifest: UserInteractionManifest,
      type: 'builtin',
-@@ -700,15 +690,18 @@ export const getLegacyDisabledBuiltinToolIds = (
+@@ -710,15 +700,18 @@ export const getLegacyDisabledBuiltinToolIds = (
    overrides: readonly string[],
  ) => uninstalled.filter((id) => isOnDemandBuiltinTool(id) && !overrides.includes(id));
  
@@ -3134,7 +3356,7 @@ index 07a41b9c095..b03389c7e19 100644
    const allowed = new Set(available);
    return onDemandBuiltinToolIds.filter((id) => !allowed.has(id) || legacyDisabled.includes(id));
 diff --git a/packages/mecha/src/resolveAgentConfig.test.ts b/packages/mecha/src/resolveAgentConfig.test.ts
-index 52e163d4692..39bd56e8280 100644
+index 910a4cdf9bb..076a309ba7d 100644
 --- a/packages/mecha/src/resolveAgentConfig.test.ts
 +++ b/packages/mecha/src/resolveAgentConfig.test.ts
 @@ -80,7 +80,7 @@ describe('resolveAgentConfig without a host', () => {
@@ -3324,7 +3546,7 @@ index 76d0a982f27..f2fc0fad47f 100644
  
  export interface ConnectorActivationRequest {
 diff --git a/packages/mecha/src/toolSet/discoveryPool.coreTools.test.ts b/packages/mecha/src/toolSet/discoveryPool.coreTools.test.ts
-index 1decaba73f5..2c686511bfe 100644
+index 80a3bd4391e..05d30d6a219 100644
 --- a/packages/mecha/src/toolSet/discoveryPool.coreTools.test.ts
 +++ b/packages/mecha/src/toolSet/discoveryPool.coreTools.test.ts
 @@ -1,3 +1,4 @@
@@ -3343,10 +3565,10 @@ index 1decaba73f5..2c686511bfe 100644
 +      agent: { chatConfig: { enableAgentMode: true }, plugins: [LobeActivatorIdentifier] },
 +    });
      expect(functions).toContain('lobe-local-system____readFile');
-     expect(functions).toContain('lobe-attachments____readAttachment');
+     expect(functions).toContain('builtin-attachments____readAttachment');
      expect(functions.some((name) => name.startsWith('lobe-web-browsing____'))).toBe(true);
 diff --git a/packages/mecha/src/toolSet/discoveryPool.test.ts b/packages/mecha/src/toolSet/discoveryPool.test.ts
-index 65b712af4a5..8ecad9c2fb6 100644
+index 408c88447f2..e7cedc97a3b 100644
 --- a/packages/mecha/src/toolSet/discoveryPool.test.ts
 +++ b/packages/mecha/src/toolSet/discoveryPool.test.ts
 @@ -69,9 +69,15 @@ describe('resolveInvocationToolIds', () => {
@@ -3398,7 +3620,7 @@ index 65b712af4a5..8ecad9c2fb6 100644
      const customSelection = initialToolSelection(['lobe-web-browsing', 'lobe-user-memory'], {
        toolMode: 'custom',
 diff --git a/packages/mecha/src/toolSet/discoveryPool.ts b/packages/mecha/src/toolSet/discoveryPool.ts
-index caa6bff1f97..7a67cb11b70 100644
+index a4a2cd36ff0..f3a7cde4c81 100644
 --- a/packages/mecha/src/toolSet/discoveryPool.ts
 +++ b/packages/mecha/src/toolSet/discoveryPool.ts
 @@ -1,3 +1,4 @@
@@ -3406,7 +3628,7 @@ index caa6bff1f97..7a67cb11b70 100644
  import { AttachmentsManifest } from '@lobechat/builtin-tool-attachments';
  import { AuvManifest } from '@lobechat/builtin-tool-auv';
  import { CloudSandboxManifest } from '@lobechat/builtin-tool-cloud-sandbox';
-@@ -66,7 +67,12 @@ export const initialToolSelection = (
+@@ -67,7 +68,12 @@ export const initialToolSelection = (
    chatConfig?: Pick<LobeAgentChatConfig, 'enableAgentMode' | 'toolMode'> | null,
    skipDefaultTools?: boolean,
  ): Pick<GenerateToolsParams, 'toolIds' | 'excludeDefaultToolIds' | 'skipDefaultTools'> => {
@@ -3463,7 +3685,7 @@ index 8fb6bff6e1e..7faf0ee7c37 100644
    });
  
 diff --git a/packages/mecha/src/toolSet/resolveToolRules.test.ts b/packages/mecha/src/toolSet/resolveToolRules.test.ts
-index 37fa2ee5c8d..6e92faa9381 100644
+index ee3b2b001e1..c7a78fd9009 100644
 --- a/packages/mecha/src/toolSet/resolveToolRules.test.ts
 +++ b/packages/mecha/src/toolSet/resolveToolRules.test.ts
 @@ -66,14 +66,14 @@ describe('resolveToolRules', () => {
@@ -3481,13 +3703,13 @@ index 37fa2ee5c8d..6e92faa9381 100644
 -    expect(resolved.rules['lobe-activator']).toBe(true);
 +    expect(resolved.rules['lobe-activator']).toBeUndefined();
      expect(resolved.rules['lobe-agent']).toBeUndefined();
-     expect(resolved.rules['lobe-skill-store']).toBeUndefined();
+     expect(resolved.rules['builtin-skill-store']).toBeUndefined();
      for (const id of groupSupervisorToolIds) {
 diff --git a/packages/mecha/src/toolSet/resolveToolRules.ts b/packages/mecha/src/toolSet/resolveToolRules.ts
-index 89d78281b8e..450c5a14bb0 100644
+index f0d470a9bd7..e68839a870a 100644
 --- a/packages/mecha/src/toolSet/resolveToolRules.ts
 +++ b/packages/mecha/src/toolSet/resolveToolRules.ts
-@@ -106,9 +106,9 @@ export const resolveToolRules = (request: ToolRuleRequest): ResolvedToolRules =>
+@@ -128,9 +128,9 @@ export const resolveToolRules = (request: ToolRuleRequest): ResolvedToolRules =>
      [BrowserManifest.identifier]: runtimeMode === 'local' && request.localExecutionReady,
      [MemoryManifest.identifier]: memoryEnabled,
      ...(request.isBotConversation && { [MessageManifest.identifier]: true }),
@@ -3500,7 +3722,7 @@ index 89d78281b8e..450c5a14bb0 100644
      [AgentEmailManifest.identifier]: request.hasMailAccount ?? false,
      [McpEventsManifest.identifier]: request.hasEventConnector ?? false,
      ...(request.isGroupSupervisor && enableAll(groupSupervisorToolIds)),
-@@ -169,8 +169,6 @@ export const resolveToolRules = (request: ToolRuleRequest): ResolvedToolRules =>
+@@ -192,8 +192,6 @@ export const resolveToolRules = (request: ToolRuleRequest): ResolvedToolRules =>
          ? [...pinnedPluginIds]
          : [
              ...defaultToolIds,
@@ -3510,10 +3732,10 @@ index 89d78281b8e..450c5a14bb0 100644
            ],
      deviceCapable,
 diff --git a/packages/types/src/agent/pluginConfig.test.ts b/packages/types/src/agent/pluginConfig.test.ts
-index cca19ca935c..ea9bd045264 100644
+index e79e7f558a3..022ecdd547d 100644
 --- a/packages/types/src/agent/pluginConfig.test.ts
 +++ b/packages/types/src/agent/pluginConfig.test.ts
-@@ -192,8 +192,8 @@ describe('library skills', () => {
+@@ -195,8 +195,8 @@ describe('library skills', () => {
  });
  
  describe('connectors', () => {
@@ -3524,7 +3746,7 @@ index cca19ca935c..ea9bd045264 100644
      const custom = { toolMode: 'custom' } as const;
      expect(shouldEnableConnectorOnConnect([], 'notion', custom)).toBe(true);
      expect(
-@@ -205,10 +205,10 @@ describe('connectors', () => {
+@@ -208,10 +208,10 @@ describe('connectors', () => {
      ).toBe(false);
    });
  
@@ -3539,10 +3761,10 @@ index cca19ca935c..ea9bd045264 100644
  
    it('keeps a user-defined MCP off until the agent turns it on', () => {
 diff --git a/packages/types/src/agent/pluginConfig.ts b/packages/types/src/agent/pluginConfig.ts
-index 101c0f72875..9dc457960c7 100644
+index a22bfa135a4..2c47f60a055 100644
 --- a/packages/types/src/agent/pluginConfig.ts
 +++ b/packages/types/src/agent/pluginConfig.ts
-@@ -110,12 +110,12 @@ export const getLibrarySkillMode = (
+@@ -158,12 +158,12 @@ export const getLibrarySkillMode = (
  };
  
  /**
@@ -3560,7 +3782,7 @@ index 101c0f72875..9dc457960c7 100644
  
  /**
   * A user-defined MCP (`isOptInMcpConnector` in `@lobechat/const`) is off
-@@ -134,29 +134,26 @@ export const CONNECTOR_ON_MODE: AgentPluginMode = 'auto';
+@@ -182,29 +182,26 @@ export const CONNECTOR_ON_MODE: AgentPluginMode = 'auto';
  export const getConnectorMode = (
    plugins: AgentPluginEntry[] | undefined,
    identifier: string,
@@ -3856,7 +4078,7 @@ index 249e6c587a9..2727852db29 100644
      ),
      optedInIds,
 diff --git a/src/helpers/toolEngineering/index.ts b/src/helpers/toolEngineering/index.ts
-index be5cc52901c..50015247b81 100644
+index 3c1522c15ec..867533ff8e8 100644
 --- a/src/helpers/toolEngineering/index.ts
 +++ b/src/helpers/toolEngineering/index.ts
 @@ -5,7 +5,6 @@ import { AuvManifest } from '@lobechat/builtin-tool-auv';
@@ -3879,7 +4101,7 @@ index be5cc52901c..50015247b81 100644
    type ToolManifest,
    type WorkingModel,
  } from '@lobechat/types';
-@@ -273,11 +270,9 @@ export const createAgentToolsEngine = (
+@@ -299,11 +296,9 @@ export const createAgentToolsEngine = (
    const resolved = resolveToolRules({
      agent: {
        chatConfig,
@@ -3894,7 +4116,7 @@ index be5cc52901c..50015247b81 100644
        ),
      },
 diff --git a/src/store/tool/slices/builtin/selectors.test.ts b/src/store/tool/slices/builtin/selectors.test.ts
-index 9b8de6df5bc..2ddee817d30 100644
+index 96fc98e613f..a13e3e89b20 100644
 --- a/src/store/tool/slices/builtin/selectors.test.ts
 +++ b/src/store/tool/slices/builtin/selectors.test.ts
 @@ -129,14 +129,14 @@ describe('builtinToolSelectors', () => {
@@ -3912,17 +4134,17 @@ index 9b8de6df5bc..2ddee817d30 100644
 -      expect(ids).not.toContain('lobe-activator');
 +      expect(ids).toContain('builtin-skills');
 +      expect(ids).toContain('lobe-activator');
-       expect(ids).toContain('lobe-skill-store');
+       expect(ids).toContain('builtin-skill-store');
      }
    });
 diff --git a/src/store/tool/slices/builtin/selectors.ts b/src/store/tool/slices/builtin/selectors.ts
-index c917a703438..accecad7686 100644
+index 53e1d71cd8c..41f8d879309 100644
 --- a/src/store/tool/slices/builtin/selectors.ts
 +++ b/src/store/tool/slices/builtin/selectors.ts
 @@ -172,7 +172,6 @@ const EXCLUDED_TOOLS = new Set([
-   'lobe-agent-builder',
-   'lobe-group-agent-builder',
-   'lobe-group-management',
+   'builtin-agent-builder',
+   'builtin-group-agent-builder',
+   'builtin-group-management',
 -  'builtin-skills',
  ]);
  
@@ -3931,10 +4153,10 @@ index c917a703438..accecad7686 100644
 2.39.5
 
 
-From ce44c104f4fed1902172947a84424e00e3fca9fa Mon Sep 17 00:00:00 2001
+From 4044e1517e42e375479ecf5f514badde6540fca0 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:21 +0000
-Subject: [PATCH 08/28] ✨ feat(agent): summarize topics in the conversation
+Subject: [PATCH 08/30] ✨ feat(agent): summarize topics in the conversation
  language
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3976,10 +4198,10 @@ index f8194b9dfde..8473bf11f96 100644
 2.39.5
 
 
-From 96336f675f685cdea6441829f31a0bd9dfb61d5d Mon Sep 17 00:00:00 2001
+From 2b40f695dead824f36cc3ca226cf7d9bfcfeca95 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 06:52:57 +0000
-Subject: [PATCH 09/28] 🐛 fix(qstash): construct the client lazily and drop
+Subject: [PATCH 09/30] 🐛 fix(qstash): construct the client lazily and drop
  debug logs
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3987,14 +4209,14 @@ Content-Transfer-Encoding: 8bit
 
 Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
 ---
- .../src/router-hono/workflows/qstashClient.ts | 24 +++++---
- patches/@upstash__qstash.patch                | 24 +-------
- src/libs/qstash/index.test.ts                 | 12 +++-
- src/libs/qstash/index.ts                      | 57 +++++++++++++------
- 4 files changed, 68 insertions(+), 49 deletions(-)
+ .../src/router-hono/workflows/qstashClient.ts | 24 ++++++---
+ patches/@upstash__qstash.patch                | 24 +--------
+ src/libs/qstash/index.test.ts                 | 12 ++++-
+ src/libs/qstash/index.ts                      | 53 +++++++++++++------
+ 4 files changed, 66 insertions(+), 47 deletions(-)
 
 diff --git a/apps/server/src/router-hono/workflows/qstashClient.ts b/apps/server/src/router-hono/workflows/qstashClient.ts
-index 8eba737c917..825d378d2dd 100644
+index 8eba737c917..76ca6a71620 100644
 --- a/apps/server/src/router-hono/workflows/qstashClient.ts
 +++ b/apps/server/src/router-hono/workflows/qstashClient.ts
 @@ -1,4 +1,4 @@
@@ -4008,8 +4230,8 @@ index 8eba737c917..825d378d2dd 100644
  // a shared QStash client. See:
  // https://upstash.com/docs/workflow/troubleshooting/vercel#step-2-pass-header-when-triggering
 +//
-+// Lazily construct so Next.js page-data collection / route module evaluation can succeed without
-+// QSTASH_TOKEN at build time (token is only required on first real client use).
++// Lazily construct so the server can load its route modules without QSTASH_TOKEN (the token is only
++// required on first real client use).
  export const createWorkflowQstashClient = () =>
 -  new OtelQstashClient({
 -    headers: { ...upstashWorkflowExtraHeaders },
@@ -4099,7 +4321,7 @@ index 515ffc22ce6..8b6f8f8aae5 100644
      expect(mockQstashClientConfigs[0]).not.toHaveProperty('baseUrl');
      expect(mockWorkflowClientConfigs[0]).not.toHaveProperty('baseUrl');
 diff --git a/src/libs/qstash/index.ts b/src/libs/qstash/index.ts
-index 85006591d0f..5684430cd09 100644
+index bca82a7669c..6c64480111d 100644
 --- a/src/libs/qstash/index.ts
 +++ b/src/libs/qstash/index.ts
 @@ -3,13 +3,10 @@ import { recordUpstashWorkflowEvent } from '@lobechat/observability-otel/modules
@@ -4115,8 +4337,8 @@ index 85006591d0f..5684430cd09 100644
 -
  export { toQStashDeduplicationId } from './deduplicationId';
  
- const headers = {
-@@ -136,27 +133,55 @@ export class OtelWorkflowClient extends WorkflowClient {
+ const normalizeLabel = (label?: string | string[]): string | undefined =>
+@@ -130,21 +127,49 @@ export class OtelWorkflowClient extends WorkflowClient {
    }
  }
  
@@ -4143,38 +4365,30 @@ index 85006591d0f..5684430cd09 100644
 +};
 +
  /**
-  * QStash client with Vercel Deployment Protection bypass headers.
   * Use as `qstashClient` option in Upstash Workflow `serve()`.
-  *
-  * @see https://upstash.com/docs/workflow/troubleshooting/vercel
   */
 -export const qstashClient = new OtelQstashClient({
--  headers,
 -  token: process.env.QSTASH_TOKEN!,
 -  ...qstashEndpoint,
 -});
 +export const qstashClient: OtelQstashClient = createLazyClient(
 +  () =>
 +    new OtelQstashClient({
-+      headers,
 +      token: requireQstashToken(),
 +      ...qstashEndpoint,
 +    }),
 +);
  
  /**
-  * Workflow client with Vercel Deployment Protection bypass headers.
   * Use for triggering workflows via `workflowClient.trigger()`.
   */
 -export const workflowClient = new OtelWorkflowClient({
--  headers,
 -  token: process.env.QSTASH_TOKEN!,
 -  ...qstashEndpoint,
 -});
 +export const workflowClient: OtelWorkflowClient = createLazyClient(
 +  () =>
 +    new OtelWorkflowClient({
-+      headers,
 +      token: requireQstashToken(),
 +      ...qstashEndpoint,
 +    }),
@@ -4182,7 +4396,7 @@ index 85006591d0f..5684430cd09 100644
  
  /**
   * Verify QStash signature using Receiver.
-@@ -181,11 +206,9 @@ export async function verifyQStashSignature(request: Request, rawBody: string):
+@@ -169,11 +194,9 @@ export async function verifyQStashSignature(request: Request, rawBody: string):
  
      try {
        if (await receiver.verify({ body: rawBody, signature })) return true;
@@ -4200,10 +4414,10 @@ index 85006591d0f..5684430cd09 100644
 2.39.5
 
 
-From 24d5cf1bf0ba070d80cda32d43a060c2bc1c6431 Mon Sep 17 00:00:00 2001
+From e39bd23550dea8dbc762aabe597bdfe1b1a2a812 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 2 Nov 2026 03:55:50 +0000
-Subject: [PATCH 10/28] ✨ feat(ui): keep patched fonts at the app boundary
+Subject: [PATCH 10/30] ✨ feat(ui): keep patched fonts at the app boundary
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4379,7 +4593,7 @@ index ba69e938bce..b9e5260964e 100644
    });
  });
 diff --git a/vite.config.ts b/vite.config.ts
-index 33486bce1bb..7c4cdb6b27d 100644
+index 98bb0381c36..36a0a7108ff 100644
 --- a/vite.config.ts
 +++ b/vite.config.ts
 @@ -143,7 +143,7 @@ export default defineConfig({
@@ -4395,10 +4609,10 @@ index 33486bce1bb..7c4cdb6b27d 100644
 2.39.5
 
 
-From 772bb75e7e08c18408a603d13424f2292c1061a1 Mon Sep 17 00:00:00 2001
+From 01bad7cc88b971af2b2e538f4c4301d95adadf64 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:41 +0000
-Subject: [PATCH 11/28] ✨ feat(ui): offer only English and Japanese
+Subject: [PATCH 11/30] ✨ feat(ui): offer only English and Japanese
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4480,10 +4694,10 @@ index 0dd8228306c..e3bb30bc763 100644
 2.39.5
 
 
-From 4af4e6da567d586bec5891fc62ddd1429eb41274 Mon Sep 17 00:00:00 2001
+From 31f2c9509c2328f9520efaa531055f889d21c6b2 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 13 Nov 2026 01:05:12 +0000
-Subject: [PATCH 12/28] ✨ feat(ui): keep user-message edits manual
+Subject: [PATCH 12/30] ✨ feat(ui): keep user-message edits manual
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4630,7 +4844,7 @@ index bc6455158b9..2e2d4db98fd 100644
    });
  });
 diff --git a/src/features/EditorModal/EditorCanvas.tsx b/src/features/EditorModal/EditorCanvas.tsx
-index 6305b249030..16812b2ac2e 100644
+index b76ff3b2b69..16812b2ac2e 100644
 --- a/src/features/EditorModal/EditorCanvas.tsx
 +++ b/src/features/EditorModal/EditorCanvas.tsx
 @@ -1,59 +1,45 @@
@@ -4658,7 +4872,7 @@ index 6305b249030..16812b2ac2e 100644
 -installTableObserverTeardownFix();
 -
 -const EDITOR_PLUGINS = [
--  ...createChatInputRichPlugins({ linkPlugin: ReactLinkPlugin }),
+-  ...createChatInputRichPlugins({ inputSlots: true, linkPlugin: ReactLinkPlugin }),
 -  ReactTablePlugin,
 -];
 -
@@ -4729,10 +4943,10 @@ index 6305b249030..16812b2ac2e 100644
 2.39.5
 
 
-From fec7d75206933ba3baec2658657a38bc80fbb7ed Mon Sep 17 00:00:00 2001
+From 11e32ebc3f09de66858119428c701cb4d3238c49 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 24 Sep 2026 06:58:55 +0000
-Subject: [PATCH 13/28] ✨ feat(ui): show exact token counts
+Subject: [PATCH 13/30] ✨ feat(ui): show exact token counts
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4831,10 +5045,10 @@ index 4d5815a2ee8..6ae035c63bf 100644
 2.39.5
 
 
-From bc70336d41f147842bbd0953e6851155e52ee97e Mon Sep 17 00:00:00 2001
+From 2596e6d324274f5053e874d7f2b52355d6ee9573 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 15:36:06 +0000
-Subject: [PATCH 14/28] ✨ feat(ui): use MSM defaults for model and share
+Subject: [PATCH 14/30] ✨ feat(ui): use MSM defaults for model and share
  panels
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4906,10 +5120,10 @@ index 6249d4dddb2..2f904b212ef 100644
    withSystemRole: true,
  };
 diff --git a/src/store/global/initialState.ts b/src/store/global/initialState.ts
-index 611221918a3..b41babb43f6 100644
+index c9c3c78881c..80acdc53473 100644
 --- a/src/store/global/initialState.ts
 +++ b/src/store/global/initialState.ts
-@@ -160,9 +160,6 @@ export type ModelDetailPanelExpandedKey = (typeof MODEL_DETAIL_PANEL_EXPANDED_KE
+@@ -162,9 +162,6 @@ export type ModelDetailPanelExpandedKey = (typeof MODEL_DETAIL_PANEL_EXPANDED_KE
   * newly added sections default to expanded automatically.
   */
  export const MODEL_DETAIL_PANEL_EXPANDABLE_KEYS = [
@@ -4923,10 +5137,10 @@ index 611221918a3..b41babb43f6 100644
 2.39.5
 
 
-From 56161e8aace29bf7b2362d29b16c87eee905bc3f Mon Sep 17 00:00:00 2001
+From 6f22cb83d14e6473800b6296ca8e8083abf72da5 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 23 Nov 2026 08:50:31 +0000
-Subject: [PATCH 15/28] ✨ feat(ui): shorten topic previews and honor
+Subject: [PATCH 15/30] ✨ feat(ui): shorten topic previews and honor
  modifier-clicks
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4939,10 +5153,10 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  2 files changed, 39 insertions(+), 10 deletions(-)
 
 diff --git a/src/features/AgentSidebar/Topic/List/Item/index.tsx b/src/features/AgentSidebar/Topic/List/Item/index.tsx
-index 49f6e6dc236..ac136b6584d 100644
+index 9cdb89d9ca7..a753534c370 100644
 --- a/src/features/AgentSidebar/Topic/List/Item/index.tsx
 +++ b/src/features/AgentSidebar/Topic/List/Item/index.tsx
-@@ -53,6 +53,7 @@ import { operationSelectors } from '@/store/chat/selectors';
+@@ -55,6 +55,7 @@ import { operationSelectors } from '@/store/chat/selectors';
  import { messageMapKey } from '@/store/chat/utils/messageMapKey';
  import { useUserStore } from '@/store/user';
  import { preferenceSelectors, userProfileSelectors } from '@/store/user/selectors';
@@ -4950,7 +5164,7 @@ index 49f6e6dc236..ac136b6584d 100644
  
  import { useTopicHoverPrefetch } from '../../hooks/topicHoverPrefetch/useTopicHoverPrefetch';
  import { markSidebarTopicActivation } from '../../hooks/useScrollActiveTopicIntoView';
-@@ -335,10 +336,15 @@ const TopicItemRow = memo<TopicItemRowProps>(
+@@ -337,10 +338,15 @@ const TopicItemRow = memo<TopicItemRowProps>(
      // gesture (Cmd/Ctrl+click, middle click, or the context menu): a double
      // click used to open one, and a lagging UI turned repeated clicks into
      // unwanted tabs.
@@ -5048,10 +5262,10 @@ index 1718b111396..6031a24cc36 100644
 2.39.5
 
 
-From 2ad1991f420175ba6c3d56d899989fd291348193 Mon Sep 17 00:00:00 2001
+From 5f5b3ef0d0ae8ed9ddbfc6b2e0ee69f8bd8f77c6 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 11 Dec 2026 02:02:46 +0000
-Subject: [PATCH 16/28] ✨ feat(ui): add text verbosity to the composer model
+Subject: [PATCH 16/30] ✨ feat(ui): add text verbosity to the composer model
  panel
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -5265,10 +5479,10 @@ index 00000000000..4b57db41360
 2.39.5
 
 
-From 8c3cf5c1c0ccff8d0df845385cd9ea64778f9254 Mon Sep 17 00:00:00 2001
+From 6c3c0e778280b0d7a217d49fd6e14dcfb7fbe9da Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 12 Nov 2026 23:31:44 +0000
-Subject: [PATCH 17/28] ✨ feat(ui): open usage details on click and show the
+Subject: [PATCH 17/30] ✨ feat(ui): open usage details on click and show the
  full count
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -5351,10 +5565,10 @@ index f740db02764..b8996209abb 100644
 2.39.5
 
 
-From 01803b622ecd9af415356d50c33923d6f42f96a4 Mon Sep 17 00:00:00 2001
+From bf420d73f95439b556231e05e573be71bddc0d8a Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 13 Nov 2026 01:26:51 +0000
-Subject: [PATCH 18/28] ✨ feat(ui): show USD cost in the usage popover
+Subject: [PATCH 18/30] ✨ feat(ui): show USD cost in the usage popover
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5373,10 +5587,10 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  create mode 100644 src/features/Conversation/Messages/components/Extras/Usage/UsageDetail/usageCost.ts
 
 diff --git a/locales/en-US/chat.json b/locales/en-US/chat.json
-index f3b54d4d5e9..02b51f340ee 100644
+index 9c774e9c5ad..908510c754d 100644
 --- a/locales/en-US/chat.json
 +++ b/locales/en-US/chat.json
-@@ -2160,16 +2160,16 @@
+@@ -2163,16 +2163,16 @@
    "messages.channelPrompt.self": "This agent",
    "messages.dm.sentTo": "Visible only to {{name}}",
    "messages.dm.title": "DM",
@@ -5397,10 +5611,10 @@ index f3b54d4d5e9..02b51f340ee 100644
    "messages.tokenDetails.cliCredits.title": "{{value}} credits",
    "messages.tokenDetails.cliCredits.tooltip": "Subscription credits reported by the agent CLI for this turn. The CLI bills in credits instead of reporting tokens; this is separate from your LobeHub usage.",
 diff --git a/packages/locales/src/default/chat.ts b/packages/locales/src/default/chat.ts
-index dc454db0ca4..cdb5b9a210c 100644
+index 33d834bdaec..ee374cc12bf 100644
 --- a/packages/locales/src/default/chat.ts
 +++ b/packages/locales/src/default/chat.ts
-@@ -1478,17 +1478,17 @@ export default {
+@@ -1493,17 +1493,17 @@ export default {
    'messages.channelPrompt.self': 'This agent',
    'messages.dm.sentTo': 'Visible only to {{name}}',
    'messages.dm.title': 'DM',
@@ -5773,10 +5987,10 @@ index 00000000000..1e7e4bf1fc4
 2.39.5
 
 
-From aa362fd9618db4fcdbeba765733ecefe661a14e2 Mon Sep 17 00:00:00 2001
+From 20fe37eed378f3f732ecd3a23663fbfebf506fee Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 16 Nov 2026 22:04:46 +0000
-Subject: [PATCH 19/28] 🏷️ fix(types): pin two order-sensitive inferences
+Subject: [PATCH 19/30] 🏷️ fix(types): pin two order-sensitive inferences
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5793,10 +6007,10 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  2 files changed, 9 insertions(+), 3 deletions(-)
 
 diff --git a/src/features/MCPApp/appHost.ts b/src/features/MCPApp/appHost.ts
-index e8e531e00ce..9ae99aa84a6 100644
+index fff8cc6e2ed..0065cd93036 100644
 --- a/src/features/MCPApp/appHost.ts
 +++ b/src/features/MCPApp/appHost.ts
-@@ -183,11 +183,14 @@ export const connectAppView = ({
+@@ -190,11 +190,14 @@ export const connectAppView = ({
          relayWorkspaceId,
          server,
          sourceInvocation,
@@ -5841,10 +6055,10 @@ index 072c683afad..f19c29a34c7 100644
 2.39.5
 
 
-From c455ff04c6bddcdab5f5d29fc4fc28aadbf69576 Mon Sep 17 00:00:00 2001
+From c0ae47d0612745335130a205d6d8f9807edb6c55 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Sun, 6 Dec 2026 02:32:55 +0000
-Subject: [PATCH 20/28] ✨ feat(ui): keep editors plain text
+Date: Sun, 27 Dec 2026 23:05:27 +0000
+Subject: [PATCH 20/30] ✨ feat(ui): keep editors plain text
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5858,9 +6072,10 @@ documents as raw lines and writes them back verbatim, and turns stray rich
 nodes (formatted text, headings, quotes, LiteXML blocks from agents) back
 into Markdown source.
 
-Inline chips (mentions, skills, tools, topic / document / file references)
-and image, video and file attachments stay. The message edit dialog loads the
-saved editor data again, so chips come back there too; saved data a plain
+Inline chips (mentions, skills, tools, topic / document / file references),
+prompt-template slots in the composer and the edit dialog, and image, video
+and file attachments stay. The message edit dialog loads the saved editor
+data again, so chips come back there too; saved data or a draft a plain
 editor can't show falls back to the text instead of opening empty.
 
 Pages the user can't write (no permission, view access, locked by someone
@@ -5871,7 +6086,7 @@ Paste conversion can no longer be turned on, so Settings > Conversation >
 Sending drops its switch, along with its settings-search entry and skeleton
 row.
 
-Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
 ---
  .../src/client/Intervention/CreatePlan.tsx    |  31 +-
  .../src/client/Intervention/CreateGoal.tsx    |  20 +-
@@ -5887,8 +6102,8 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  .../ChatInput/InputEditor/index.test.tsx      |  30 +-
  src/features/ChatInput/InputEditor/index.tsx  |   8 +-
  .../ChatInput/InputEditor/plugins.test.ts     |  79 +----
- src/features/ChatInput/InputEditor/plugins.ts |  58 ++--
- .../ChatInput/hooks/useChatInputDraft.ts      |  12 +-
+ src/features/ChatInput/InputEditor/plugins.ts |  65 ++--
+ .../ChatInput/hooks/useChatInputDraft.ts      |  11 +-
  .../ChatInput/hooks/useChatInputHistory.ts    |   5 +-
  src/features/DailyBrief/CommentInput.tsx      |   6 +-
  src/features/EditorCanvas/EditorCanvas.tsx    |   8 +-
@@ -5898,7 +6113,7 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  src/features/EditorCanvas/InternalEditor.tsx  |  67 +---
  .../EditorCanvas/ReadOnlyMarkdown.tsx         | 105 +++++++
  .../EditorModal/EditorCanvas.test.tsx         |   5 +-
- src/features/EditorModal/EditorCanvas.tsx     |  83 +++--
+ src/features/EditorModal/EditorCanvas.tsx     |  84 +++--
  .../DocumentComments/CommentCard.tsx          |   9 -
  .../PageEditor/DocumentComments/Composer.tsx  |  25 +-
  .../EditorCanvas/RoomBodyPreview.test.tsx     |  46 +--
@@ -5921,7 +6136,7 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  .../features/EditorCanvas/index.test.tsx      |   3 +-
  .../profile/features/EditorCanvas/index.tsx   |  50 +--
  src/store/document/slices/editor/action.ts    |   6 +-
- 48 files changed, 1023 insertions(+), 793 deletions(-)
+ 48 files changed, 1028 insertions(+), 795 deletions(-)
  create mode 100644 src/features/EditorCanvas/ReadOnlyMarkdown.tsx
  create mode 100644 src/features/PageEditor/usePageReadOnlyView.ts
  create mode 100644 src/libs/editor/plainText/PlainTextPlugin.ts
@@ -6007,7 +6222,7 @@ index 598bdcd4679..a8fb457584a 100644
                minHeight: 200,
              }}
 diff --git a/packages/builtin-tool-task/src/client/Intervention/CreateGoal.tsx b/packages/builtin-tool-task/src/client/Intervention/CreateGoal.tsx
-index a173c50d688..c5eb0ee1d14 100644
+index 9566de916fd..a15fda1855c 100644
 --- a/packages/builtin-tool-task/src/client/Intervention/CreateGoal.tsx
 +++ b/packages/builtin-tool-task/src/client/Intervention/CreateGoal.tsx
 @@ -1,14 +1,6 @@
@@ -6607,7 +6822,7 @@ index f73ff6d3776..b6da02a1559 100644
  
    it('renders the editor at 16px on mobile', async () => {
 diff --git a/src/features/ChatInput/InputEditor/index.tsx b/src/features/ChatInput/InputEditor/index.tsx
-index 9ba6e0d950e..6ea28e5d386 100644
+index 3d0ae28e452..d6a10cf2eca 100644
 --- a/src/features/ChatInput/InputEditor/index.tsx
 +++ b/src/features/ChatInput/InputEditor/index.tsx
 @@ -23,6 +23,7 @@ import { useEnterToSend } from '@/hooks/useEnterToSend';
@@ -6639,8 +6854,8 @@ index 9ba6e0d950e..6ea28e5d386 100644
    );
  
    const plugins = useMemo(() => {
-+    // Plain text with chips (see plugins.ts); the options are ignored now.
-     const basePlugins = createChatInputRichPlugins({ linkPlugin: false });
++    // Plain text with chips and template slots (see plugins.ts).
+     const basePlugins = createChatInputRichPlugins({ inputSlots: true, linkPlugin: false });
  
      return autoCompletePlugin ? [...basePlugins, autoCompletePlugin] : basePlugins;
 @@ -626,14 +625,13 @@ const InputEditor = memo<{
@@ -6754,10 +6969,10 @@ index 2d3919d2f0b..06fff2eeca1 100644
    });
  });
 diff --git a/src/features/ChatInput/InputEditor/plugins.ts b/src/features/ChatInput/InputEditor/plugins.ts
-index 53463b63556..9d450466b92 100644
+index f1429fab0d1..2bca17facfd 100644
 --- a/src/features/ChatInput/InputEditor/plugins.ts
 +++ b/src/features/ChatInput/InputEditor/plugins.ts
-@@ -1,14 +1,7 @@
+@@ -1,17 +1,9 @@
 -import {
 -  ReactCodemirrorPlugin,
 -  ReactCodePlugin,
@@ -6767,26 +6982,39 @@ index 53463b63556..9d450466b92 100644
 -  ReactMathPlugin,
 -  ReactMentionPlugin,
 -  ReactVirtualBlockPlugin,
+-  useLexicalEditor,
 -} from '@lobehub/editor';
 -import { Editor } from '@lobehub/editor/react';
-+import { ReactMentionPlugin, ReactVirtualBlockPlugin } from '@lobehub/editor';
++import { ReactMentionPlugin, ReactVirtualBlockPlugin, useLexicalEditor } from '@lobehub/editor';
 +import { type Editor } from '@lobehub/editor/react';
-+
+ import { IS_APPLE, IS_CHROME } from 'lexical';
+ 
 +import ReactPlainTextPlugin from '@/libs/editor/plainText/ReactPlainTextPlugin';
- 
++
  import { ReactActionTagPlugin } from './ActionTag';
+ import { registerEmptyInputSelection } from './emptyInputSelection';
  import { ReactImageRefTagPlugin } from './ImageRefTag';
-@@ -19,6 +12,9 @@ import { ReactReferTopicPlugin } from './ReferTopic';
+@@ -28,13 +20,18 @@ const EmptyInputSelectionPlugin = () => {
+   return null;
+ };
  
- type EditorPlugins = NonNullable<Parameters<typeof Editor>[0]['plugins']>;
- 
-+/**
-+ * @deprecated Ignored: editors stay plain text, so there is no link or math plugin to choose.
-+ */
- interface CreateChatInputRichPluginsOptions {
+-interface CreateChatInputRichPluginsOptions {
++interface CreateChatInputPlainPluginsOptions {
+   /**
+    * Slots of a prompt template. For message editors only: their documents are saved through
+    * `storeInputSlots`, while a page or an agent profile would save the slot node itself.
+    */
+   inputSlots?: boolean;
++}
++
++interface CreateChatInputRichPluginsOptions extends CreateChatInputPlainPluginsOptions {
++  /** @deprecated Ignored: editors stay plain text, so there is no link plugin to choose. */
    linkPlugin?: EditorPlugins[number] | false;
++  /** @deprecated Ignored: editors stay plain text, so there is no math plugin to choose. */
    mathPlugin?: EditorPlugins[number] | false;
-@@ -35,24 +31,30 @@ export const CHAT_INPUT_EMBED_PLUGINS: EditorPlugins = [
+ }
+ 
+@@ -49,27 +46,35 @@ export const CHAT_INPUT_EMBED_PLUGINS: EditorPlugins = [
  ];
  
  /**
@@ -6801,6 +7029,8 @@ index 53463b63556..9d450466b92 100644
 -export const CHAT_INPUT_MATH_PLUGIN_PROPS = { enableInlineMath: false } as const;
 -
 -export const createChatInputRichPlugins = ({
++export const createChatInputPlainPlugins = ({
+   inputSlots = false,
 -  linkPlugin = ReactLinkHighlightPlugin,
 -  mathPlugin = Editor.withProps(ReactMathPlugin, CHAT_INPUT_MATH_PLUGIN_PROPS),
 -}: CreateChatInputRichPluginsOptions = {}): EditorPlugins => [
@@ -6809,20 +7039,23 @@ index 53463b63556..9d450466b92 100644
 -  ReactCodemirrorPlugin,
 -  ReactHRPlugin,
 -  ...(linkPlugin ? [linkPlugin] : []),
-+export const createChatInputPlainPlugins = (): EditorPlugins => [
++}: CreateChatInputPlainPluginsOptions = {}): EditorPlugins => [
 +  ReactPlainTextPlugin,
    ReactVirtualBlockPlugin,
 -  ...(mathPlugin ? [mathPlugin] : []),
    ...CHAT_INPUT_EMBED_PLUGINS,
+   ...(inputSlots ? [ReactInputSlotPlugin] : []),
+   ...(IS_APPLE && IS_CHROME ? [EmptyInputSelectionPlugin] : []),
  ];
 +
 +/**
 + * Kept under its upstream name for existing call sites; it now returns the
-+ * plain-text set and ignores its options.
++ * plain-text set and uses only the `inputSlots` option.
 + */
-+export const createChatInputRichPlugins = (
-+  _options: CreateChatInputRichPluginsOptions = {},
-+): EditorPlugins => createChatInputPlainPlugins();
++export const createChatInputRichPlugins = ({
++  inputSlots,
++}: CreateChatInputRichPluginsOptions = {}): EditorPlugins =>
++  createChatInputPlainPlugins({ inputSlots });
 +
 +/** Markdown for a chat-input mention chip, the format the message is sent in. */
 +export const writeChatInputMentionMarkdown = (mention: any): string => {
@@ -6835,36 +7068,41 @@ index 53463b63556..9d450466b92 100644
 +  return `<mention name="${mention.label}" id="${mention.metadata.id}" />`;
 +};
 diff --git a/src/features/ChatInput/hooks/useChatInputDraft.ts b/src/features/ChatInput/hooks/useChatInputDraft.ts
-index 8132d22d617..ad3d64dadc5 100644
+index cc49b277ca2..5f2b777c3d3 100644
 --- a/src/features/ChatInput/hooks/useChatInputDraft.ts
 +++ b/src/features/ChatInput/hooks/useChatInputDraft.ts
-@@ -2,8 +2,10 @@ import type { IEditor } from '@lobehub/editor';
+@@ -2,6 +2,8 @@ import type { IEditor } from '@lobehub/editor';
  import { debounce } from 'es-toolkit/compat';
  import { useCallback, useEffect, useMemo, useRef } from 'react';
  
 +import { loadPlainDocument } from '@/libs/editor/plainText/plainEditorData';
 +
- import { getDraftEntry, removeDraftIfUnchanged, saveDraft } from '../draftStorage';
+ import {
+   clearHydratedDraftState,
+   getDraftEntry,
+@@ -10,7 +12,7 @@ import {
+   removeDraftIfUnchanged,
+   saveDraft,
+ } from '../draftStorage';
 -import { canSerialize, writeDocument } from '../editorDocument';
 +import { canSerialize } from '../editorDocument';
  import { useStoreApi } from '../store';
  
  const SAVE_DEBOUNCE_MS = 500;
-@@ -79,7 +81,13 @@ export const useChatInputDraft = () => {
+@@ -88,7 +90,12 @@ export const useChatInputDraft = () => {
  
-       if (!editor.isEmpty) return;
- 
--      if (draft) writeDocument(editor, 'json', draft.json);
-+      if (!draft) return;
-+      try {
-+        // A draft saved by a rich editor falls back to its text instead of blanking.
-+        loadPlainDocument(editor, { editorData: draft.json });
-+      } catch {
-+        /* the composer this content belongs to went away mid write */
-+      }
-     },
-     [storeApi],
-   );
+       if (draft) {
+         markDraftHydrating(draftKey);
+-        writeDocument(editor, 'json', draft.json);
++        try {
++          // A draft saved by a rich editor falls back to its text instead of blanking.
++          loadPlainDocument(editor, { editorData: draft.json });
++        } catch {
++          /* the composer this content belongs to went away mid write */
++        }
+         const immediate = storeApi.getState().getMarkdownContent?.();
+         if (typeof immediate === 'string' && immediate.trim().length > 0) {
+           recordHydratedDraft(draftKey, immediate);
 diff --git a/src/features/ChatInput/hooks/useChatInputHistory.ts b/src/features/ChatInput/hooks/useChatInputHistory.ts
 index b971c067396..7cdde972632 100644
 --- a/src/features/ChatInput/hooks/useChatInputHistory.ts
@@ -7039,10 +7277,10 @@ index 14549ce6fce..959493afc5c 100644
  
      it('registers nothing when not editable and there is nothing to act on', () => {
 diff --git a/src/features/EditorCanvas/InternalEditor.test.tsx b/src/features/EditorCanvas/InternalEditor.test.tsx
-index 5af30d63fff..295f0992df1 100644
+index f1514f9542a..4f87e8b8fbd 100644
 --- a/src/features/EditorCanvas/InternalEditor.test.tsx
 +++ b/src/features/EditorCanvas/InternalEditor.test.tsx
-@@ -160,7 +160,7 @@ describe('InternalEditor', () => {
+@@ -161,7 +161,7 @@ describe('InternalEditor', () => {
    });
  
    describe('video', () => {
@@ -7051,7 +7289,7 @@ index 5af30d63fff..295f0992df1 100644
        let editorInstance: IEditor | undefined;
  
        render(
-@@ -183,8 +183,8 @@ describe('InternalEditor', () => {
+@@ -184,8 +184,8 @@ describe('InternalEditor', () => {
          await moment();
        });
  
@@ -7063,7 +7301,7 @@ index 5af30d63fff..295f0992df1 100644
        );
      });
 diff --git a/src/features/EditorCanvas/InternalEditor.tsx b/src/features/EditorCanvas/InternalEditor.tsx
-index b9c136bb93f..b8b2f7ef603 100644
+index 69c3e79211f..db454909987 100644
 --- a/src/features/EditorCanvas/InternalEditor.tsx
 +++ b/src/features/EditorCanvas/InternalEditor.tsx
 @@ -3,17 +3,11 @@
@@ -7084,7 +7322,7 @@ index b9c136bb93f..b8b2f7ef603 100644
    ReactToolbarPlugin,
    ReactVideoPlugin,
  } from '@lobehub/editor';
-@@ -28,7 +22,8 @@ import { useTranslation } from 'react-i18next';
+@@ -29,7 +23,8 @@ import { useTranslation } from 'react-i18next';
  
  import { createChatInputRichPlugins } from '@/features/ChatInput/InputEditor/plugins';
  import { writeTopicCommentMentionMarkdown } from '@/features/Portal/TopicComments/editorUtils';
@@ -7094,7 +7332,7 @@ index b9c136bb93f..b8b2f7ef603 100644
  
  import { type EditorCanvasProps } from './EditorCanvas';
  import InlineToolbar from './InlineToolbar';
-@@ -38,8 +33,7 @@ import { registerBlockDecoratorCaretGuard } from './registerBlockDecoratorCaretG
+@@ -39,8 +34,7 @@ import { registerBlockDecoratorCaretGuard } from './registerBlockDecoratorCaretG
  import { registerBlockDecoratorClickToWrite } from './registerBlockDecoratorClickToWrite';
  import { registerImageFilePastePreference } from './registerImageFilePastePreference';
  import { needsImageRehost, rehostImage } from './rehostImage';
@@ -7104,7 +7342,7 @@ index b9c136bb93f..b8b2f7ef603 100644
  import { useFileUpload, useImageUpload } from './useImageUpload';
  
  interface FileFilter {
-@@ -150,26 +144,20 @@ const listMarkerStyles = createStaticStyles(({ css, cssVar }) => {
+@@ -151,26 +145,20 @@ const listMarkerStyles = createStaticStyles(({ css, cssVar }) => {
    };
  });
  
@@ -7135,7 +7373,7 @@ index b9c136bb93f..b8b2f7ef603 100644
  ];
  
  const EDITOR_INIT_DATA_SOURCE_TYPES = ['json', 'markdown'] as const;
-@@ -230,7 +218,6 @@ const InternalEditor = memo<InternalEditorProps>(
+@@ -246,7 +234,6 @@ const InternalEditor = memo<InternalEditorProps>(
      disabled,
      editable = true,
      editor,
@@ -7143,7 +7381,7 @@ index b9c136bb93f..b8b2f7ef603 100644
      extraPlugins,
      floatingToolbar = true,
      getPopupContainer,
-@@ -308,8 +295,8 @@ const InternalEditor = memo<InternalEditorProps>(
+@@ -324,8 +311,8 @@ const InternalEditor = memo<InternalEditorProps>(
  
      // Build plugins array
      const plugins = useMemo(() => {
@@ -7154,7 +7392,7 @@ index b9c136bb93f..b8b2f7ef603 100644
  
        const imagePlugin = Editor.withProps(ReactImagePlugin, {
          defaultBlockImage: true,
-@@ -330,8 +317,6 @@ const InternalEditor = memo<InternalEditorProps>(
+@@ -346,8 +333,6 @@ const InternalEditor = memo<InternalEditorProps>(
          theme: { file: stylex.props(fileNodeStyles.fileWrapper).className },
        });
  
@@ -7163,7 +7401,7 @@ index b9c136bb93f..b8b2f7ef603 100644
        // Build base plugins with optional extra plugins prepended. The slash
        // plugin leads so its element keeps a stable position (plugins are
        // keyed by index) when `extraPlugins` grows, e.g. once collab attaches.
-@@ -339,7 +324,6 @@ const InternalEditor = memo<InternalEditorProps>(
+@@ -355,7 +340,6 @@ const InternalEditor = memo<InternalEditorProps>(
          ...(slashPlugin ? [slashPlugin] : []),
          ...(extraPlugins ?? []),
          ...STATIC_PLUGINS,
@@ -7171,7 +7409,7 @@ index b9c136bb93f..b8b2f7ef603 100644
          imagePlugin,
          videoPlugin,
          filePlugin,
-@@ -347,29 +331,11 @@ const InternalEditor = memo<InternalEditorProps>(
+@@ -363,29 +347,11 @@ const InternalEditor = memo<InternalEditorProps>(
  
        if (!floatingToolbar || disabled) return basePlugins;
  
@@ -7206,7 +7444,7 @@ index b9c136bb93f..b8b2f7ef603 100644
          return [
            ...basePlugins,
            Editor.withProps(ReactToolbarPlugin, {
-@@ -379,7 +345,7 @@ const InternalEditor = memo<InternalEditorProps>(
+@@ -395,7 +361,7 @@ const InternalEditor = memo<InternalEditorProps>(
                  selectionOnly
                  editor={editor}
                  editorState={editorState}
@@ -7215,7 +7453,7 @@ index b9c136bb93f..b8b2f7ef603 100644
                />
              ),
            }),
-@@ -393,7 +359,6 @@ const InternalEditor = memo<InternalEditorProps>(
+@@ -409,7 +375,6 @@ const InternalEditor = memo<InternalEditorProps>(
        editable,
        editor,
        editorState,
@@ -7223,7 +7461,7 @@ index b9c136bb93f..b8b2f7ef603 100644
        extraPlugins,
        floatingToolbar,
        handleFileUpload,
-@@ -557,10 +522,10 @@ const InternalEditor = memo<InternalEditorProps>(
+@@ -589,10 +554,10 @@ const InternalEditor = memo<InternalEditorProps>(
                ...style,
                ...contentStyle,
              }}
@@ -7370,10 +7608,10 @@ index 2e2d4db98fd..ffb5f633402 100644
  
    it('should keep markdown syntax as plain text', async () => {
 diff --git a/src/features/EditorModal/EditorCanvas.tsx b/src/features/EditorModal/EditorCanvas.tsx
-index 16812b2ac2e..ed6dc9b69e2 100644
+index 16812b2ac2e..0b2be0742f5 100644
 --- a/src/features/EditorModal/EditorCanvas.tsx
 +++ b/src/features/EditorModal/EditorCanvas.tsx
-@@ -1,45 +1,72 @@
+@@ -1,45 +1,73 @@
 -import { type IEditor } from '@lobehub/editor';
 +import { type IEditor, ReactMentionPlugin } from '@lobehub/editor';
  import { Editor } from '@lobehub/editor/react';
@@ -7414,7 +7652,8 @@ index 16812b2ac2e..ed6dc9b69e2 100644
 -  plugins: [],
 -};
 +const EDITOR_PLUGINS = [
-+  ...createChatInputPlainPlugins(),
++  // Slots of a prompt template too: `EditorModal` saves them as plain text nodes.
++  ...createChatInputPlainPlugins({ inputSlots: true }),
 +  // Same chip markdown as the chat input, so a saved edit sends the mention it shows.
 +  Editor.withProps(ReactMentionPlugin, { markdownWriter: writeChatInputMentionMarkdown }),
 +];
@@ -8237,10 +8476,10 @@ index 538c00df67e..e65f816bc08 100644
          children: (
            <Switch
 diff --git a/src/features/SettingsSearch/items.ts b/src/features/SettingsSearch/items.ts
-index 6ffb831cc54..9ec3da7a7d7 100644
+index ce8e617bf84..80ed77b3c93 100644
 --- a/src/features/SettingsSearch/items.ts
 +++ b/src/features/SettingsSearch/items.ts
-@@ -491,13 +491,6 @@ export const SETTINGS_SEARCH_ITEMS: SettingsSearchItem[] = [
+@@ -499,13 +499,6 @@ export const SETTINGS_SEARCH_ITEMS: SettingsSearchItem[] = [
      tab: SettingsTabs.Conversation,
      visible: (ctx) => !ctx.isMobile,
    },
@@ -8957,7 +9196,7 @@ index 7826434d370..3b3b4b7f3f8 100644
                onTextChange={handleChange}
              />
 diff --git a/src/store/document/slices/editor/action.ts b/src/store/document/slices/editor/action.ts
-index c0d830c1290..b1c5dc66469 100644
+index 2125ca3ca45..6d14817517a 100644
 --- a/src/store/document/slices/editor/action.ts
 +++ b/src/store/document/slices/editor/action.ts
 @@ -8,6 +8,7 @@ import { t } from 'i18next';
@@ -8968,7 +9207,7 @@ index c0d830c1290..b1c5dc66469 100644
  import { documentService } from '@/services/document';
  import type { StoreSetter } from '@/store/types';
  import { composeSkillMarkdown, parseSkillMarkdownFrontmatter } from '@/utils/skillMarkdown';
-@@ -544,7 +545,10 @@ export class EditorActionImpl {
+@@ -766,7 +767,10 @@ export class EditorActionImpl {
        doc.editorData &&
        typeof doc.editorData === 'object' &&
        Object.keys(doc.editorData).length > 0 &&
@@ -8984,10 +9223,10 @@ index c0d830c1290..b1c5dc66469 100644
 2.39.5
 
 
-From ffa5212deb9c1f7bf8964b1a247d19ad580854ed Mon Sep 17 00:00:00 2001
+From aeee3421785289728e808d99a9a40b1b71550a1f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Thu, 26 Nov 2026 15:36:26 +0000
-Subject: [PATCH 21/28] ✨ feat(ui): show message usage by default
+Subject: [PATCH 21/30] ✨ feat(ui): show message usage by default
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -9057,10 +9296,10 @@ index da360ac6ac6..f9ca8491e0a 100644
 2.39.5
 
 
-From 73531a60afe7b2b9e50b1e54155f246434ba7138 Mon Sep 17 00:00:00 2001
+From 465c6d8fdcfcb63e9523e5d7a87e050e0a6b702d Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 05:01:39 +0000
-Subject: [PATCH 22/28] ✨ feat(agent): never compress or summarize chats
+Subject: [PATCH 22/30] ✨ feat(agent): never compress or summarize chats
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -9097,7 +9336,7 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  15 files changed, 73 insertions(+), 233 deletions(-)
 
 diff --git a/apps/server/src/services/agentRuntime/AgentRuntimeService/runtimeFactory.ts b/apps/server/src/services/agentRuntime/AgentRuntimeService/runtimeFactory.ts
-index b584cbba521..a7ff99a29f2 100644
+index 2c162a07f47..69f2f3b3b5d 100644
 --- a/apps/server/src/services/agentRuntime/AgentRuntimeService/runtimeFactory.ts
 +++ b/apps/server/src/services/agentRuntime/AgentRuntimeService/runtimeFactory.ts
 @@ -295,7 +295,7 @@ export async function createAgentRuntime(
@@ -9305,7 +9544,7 @@ index 357ae392535..55d91eaf7b0 100644
  
      it('sends the history as is after a pause shorter than an hour', async () => {
 diff --git a/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.test.ts b/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.test.ts
-index 0b5f4bfe479..225edb5318a 100644
+index 2fae4db043d..482d8d4006a 100644
 --- a/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.test.ts
 +++ b/packages/agent-runtime/src/agents/__tests__/GeneralChatAgent.test.ts
 @@ -140,7 +140,6 @@ describe('GeneralChatAgent', () => {
@@ -9857,7 +10096,7 @@ index 8ab6e2a5a6f..6f043f8535f 100644
    });
  });
 diff --git a/src/store/chat/slices/agentRun/actions/transports/client/streamingExecutor/index.ts b/src/store/chat/slices/agentRun/actions/transports/client/streamingExecutor/index.ts
-index 4d56f2350b5..6d162417758 100644
+index 2866dfa2866..5aee6a3a118 100644
 --- a/src/store/chat/slices/agentRun/actions/transports/client/streamingExecutor/index.ts
 +++ b/src/store/chat/slices/agentRun/actions/transports/client/streamingExecutor/index.ts
 @@ -688,7 +688,7 @@ export class StreamingExecutorActionImpl {
@@ -9895,10 +10134,10 @@ index 75cd56bffad..0ee18c51d0b 100644
 2.39.5
 
 
-From 6858da5ef2c6407b500546ed735f50f6b73ff3a3 Mon Sep 17 00:00:00 2001
+From a588993d2d80efeb4271fabc54f62233b4c9e5d3 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 11 Dec 2026 07:27:12 +0000
-Subject: [PATCH 23/28] ✨ feat(ui): always show the context window usage
+Subject: [PATCH 23/30] ✨ feat(ui): always show the context window usage
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -9953,10 +10192,10 @@ index f5115393626..7ae9a36357e 100644
 2.39.5
 
 
-From 11139eba7140138ce7bf1a4f9f1873a58e17cbef Mon Sep 17 00:00:00 2001
+From e0a14efe7442658fc515a5b9e78a4e773a78a828 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 06:53:28 +0000
-Subject: [PATCH 24/28] ✨ feat(chat): add the draft as an AI or user message
+Subject: [PATCH 24/30] ✨ feat(chat): add the draft as an AI or user message
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -10009,10 +10248,10 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  create mode 100644 src/features/Conversation/ChatInput/useAddDraftMessage.ts
 
 diff --git a/locales/en-US/chat.json b/locales/en-US/chat.json
-index 02b51f340ee..52d2df3f2f4 100644
+index 908510c754d..cbea2f2d33f 100644
 --- a/locales/en-US/chat.json
 +++ b/locales/en-US/chat.json
-@@ -1893,6 +1893,10 @@
+@@ -1891,6 +1891,10 @@
    "inactive": "Inactive",
    "inbox.desc": "Collaborate in one workspace and move ideas into outcomes.",
    "inbox.title": "Lobe AI",
@@ -10024,7 +10263,7 @@ index 02b51f340ee..52d2df3f2f4 100644
    "input.agentRunFeeUnfunded.desc": "Top up or upgrade your plan, then send again.",
    "input.agentRunFeeUnfunded.descOverflow": "Your balance covers this run. Use your balance, then send again.",
 diff --git a/locales/en-US/hotkey.json b/locales/en-US/hotkey.json
-index 77232e74759..8217531ddac 100644
+index 5aba2a5ea62..408da7c1a7c 100644
 --- a/locales/en-US/hotkey.json
 +++ b/locales/en-US/hotkey.json
 @@ -1,4 +1,6 @@
@@ -10060,10 +10299,10 @@ index 0411c2c0812..069af8af863 100644
      group: HotkeyGroupEnum.Conversation,
      id: HotkeyEnum.EditMessage,
 diff --git a/packages/locales/src/default/chat.ts b/packages/locales/src/default/chat.ts
-index cdb5b9a210c..d2409890bc3 100644
+index ee374cc12bf..dd6e6e64989 100644
 --- a/packages/locales/src/default/chat.ts
 +++ b/packages/locales/src/default/chat.ts
-@@ -1194,6 +1194,11 @@ export default {
+@@ -1204,6 +1204,11 @@ export default {
    'inactive': 'Inactive',
    'inbox.desc': 'Collaborate in one workspace and move ideas into outcomes.',
    'inbox.title': 'Lobe AI',
@@ -10076,7 +10315,7 @@ index cdb5b9a210c..d2409890bc3 100644
      'The current model doesn’t support agentic tool calling. Switch to a model with agent capability for the best experience.',
    'input.agentRunFeeUnfunded.desc': 'Top up or upgrade your plan, then send again.',
 diff --git a/packages/locales/src/default/hotkey.ts b/packages/locales/src/default/hotkey.ts
-index 9de242815e1..4497f20519d 100644
+index ef1477849bd..a90556c3e66 100644
 --- a/packages/locales/src/default/hotkey.ts
 +++ b/packages/locales/src/default/hotkey.ts
 @@ -1,4 +1,6 @@
@@ -10528,7 +10767,7 @@ index b6da02a1559..d5a81b4711f 100644
      render(<InputEditor />);
  
 diff --git a/src/features/ChatInput/InputEditor/index.tsx b/src/features/ChatInput/InputEditor/index.tsx
-index 6ea28e5d386..6eac52e3f80 100644
+index d6a10cf2eca..12c90fd7003 100644
 --- a/src/features/ChatInput/InputEditor/index.tsx
 +++ b/src/features/ChatInput/InputEditor/index.tsx
 @@ -1,4 +1,5 @@
@@ -10638,10 +10877,10 @@ index 851f4fa2387..c55c65a60ac 100644
      // composer has nothing left to send it from.
      useEffect(() => () => storeApi.getState().cancelUploadQueuedSend(), [storeApi]);
 diff --git a/src/features/ChatInput/store/action.ts b/src/features/ChatInput/store/action.ts
-index ce8a247d0e1..07419e58301 100644
+index b98e220d865..595fe564b0b 100644
 --- a/src/features/ChatInput/store/action.ts
 +++ b/src/features/ChatInput/store/action.ts
-@@ -23,7 +23,7 @@ import {
+@@ -25,7 +25,7 @@ import {
  } from '../InputEditor/marketMention';
  import { addInputHistory } from '../inputHistoryStorage';
  import { getImageUploadRefs } from '../utils/imageUploads';
@@ -10650,7 +10889,7 @@ index ce8a247d0e1..07419e58301 100644
  import { initialState } from './initialState';
  import { selectors } from './selectors';
  
-@@ -34,6 +34,8 @@ export interface Action {
+@@ -36,6 +36,8 @@ export interface Action {
    dismissInputCompletionError: () => void;
    getJSONState: () => Record<string, any> | undefined;
    getMarkdownContent: () => string;
@@ -10659,7 +10898,7 @@ index ce8a247d0e1..07419e58301 100644
    /** `alternate`: sent with the alternate send key (see `resolveAlternateSend`). */
    handleSendButton: (options?: { alternate?: boolean }) => void;
    handleStop: () => void;
-@@ -85,6 +87,32 @@ export const store: CreateStore = (publicState) => (set, get) => ({
+@@ -89,6 +91,32 @@ export const store: CreateStore = (publicState) => (set, get) => ({
    getMarkdownContent: () => {
      return String(readDocument(get().editor, 'markdown', { format: false }) || '').trimEnd();
    },
@@ -11196,10 +11435,10 @@ index 8df72e4052e..9fce29c1fc4 100644
    sendMessage: sendMessage(set, get),
  });
 diff --git a/src/hooks/useHotkeys/chatScope.ts b/src/hooks/useHotkeys/chatScope.ts
-index 83e06244bd2..819d9a23469 100644
+index be267bc1617..04370af7823 100644
 --- a/src/hooks/useHotkeys/chatScope.ts
 +++ b/src/hooks/useHotkeys/chatScope.ts
-@@ -54,6 +54,19 @@ export const useFindInTopicHotkey = (enabled: boolean) => {
+@@ -40,6 +40,19 @@ export const useToggleTerminalPanelHotkey = (enabled: boolean = isDesktop) => {
  // Note: useDeleteAndRegenerateMessageHotkey has been moved to ConversationStore
  // Note: useDeleteLastMessageHotkey has been moved to ConversationStore
  
@@ -11220,10 +11459,10 @@ index 83e06244bd2..819d9a23469 100644
  
  export const useRegisterChatHotkeys = () => {
 diff --git a/src/routes/(main)/agent/features/Conversation/MainChatInput/index.tsx b/src/routes/(main)/agent/features/Conversation/MainChatInput/index.tsx
-index c7483d74ea4..4088f2a2ce3 100644
+index c13e2a036ae..9c0c25304aa 100644
 --- a/src/routes/(main)/agent/features/Conversation/MainChatInput/index.tsx
 +++ b/src/routes/(main)/agent/features/Conversation/MainChatInput/index.tsx
-@@ -46,7 +46,9 @@ const MainChatInput = memo(() => {
+@@ -55,7 +55,9 @@ const MainChatInput = memo(() => {
    return (
      <>
        <AgentConfigError />
@@ -11259,10 +11498,10 @@ index 65a8556e418..4c2477b4449 100644
 2.39.5
 
 
-From dbbad18d0e1c7a643f9551242d004c8a457d99c0 Mon Sep 17 00:00:00 2001
+From 6af856916a4a5c56c3f8cc7308b26fd6699fe4ac Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
-Date: Mon, 21 Dec 2026 06:27:38 +0000
-Subject: [PATCH 25/28] ✨ feat(agent): keep agents without a target off
+Date: Sun, 27 Dec 2026 23:21:01 +0000
+Subject: [PATCH 25/30] ✨ feat(agent): keep agents without a target off
  devices and the sandbox
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -11279,9 +11518,10 @@ execution environment again, and every picker offers that choice:
   calls on tools the agent never turned on.
 - The create form defaults to no device on web, and a new agent without
   one opens on its profile.
-- The environment panel offers "Chat only" again, the workspace policy
-  card and the CLI-agent target select list "No device", and the composer
-  switcher shows it while it is the current target.
+- The environment picker on the profile offers "Chat only" to LobeHub
+  agents, can undo back to it and names it in the save message. The
+  workspace policy card lists "No device", and the composer switcher shows
+  it while it is the current target.
 
 Explicit picks (auto, a device, the sandbox, this computer on desktop)
 and the bot upgrade of `local` to `auto` work as upstream has them.
@@ -11289,7 +11529,7 @@ and the bot upgrade of `local` to `auto` work as upstream has them.
 This undoes the behavior of upstream #24994 and #25010 and keeps
 everything upstream changed in those files since.
 
-Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
 ---
  .../__tests__/fixedNone.test.ts               |  44 -------
  .../AgentToolsEngine/__tests__/index.test.ts  |   8 +-
@@ -11297,11 +11537,11 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  .../pipeline/toolDiscovery/devicePlan.test.ts |  17 ++-
  .../toolDiscovery/index.branches.test.ts      |   8 +-
  locales/en-US/chat.json                       |   1 +
- locales/en-US/setting.json                    |   6 +-
+ locales/en-US/setting.json                    |   7 +-
  locales/zh-CN/chat.json                       |   1 +
- locales/zh-CN/setting.json                    |   6 +-
+ locales/zh-CN/setting.json                    |   7 +-
  packages/locales/src/default/chat.ts          |   1 +
- packages/locales/src/default/setting.ts       |   6 +-
+ packages/locales/src/default/setting.ts       |   7 +-
  .../AgentIdentityModal/createDevice.test.ts   |  47 ++++----
  .../AgentIdentityModal/createDevice.ts        |  21 ++--
  .../useCreateAgentIdentityForm.test.ts        |  22 ++--
@@ -11312,12 +11552,15 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  .../HeteroDeviceSwitcher.sandboxMode.test.tsx |   5 +-
  .../ExecutionTargetPicker/index.test.ts       |  22 +---
  src/features/ExecutionTargetPicker/index.tsx  |  34 ++----
- .../AgentEnvironmentPanel.tsx                 |  23 +++-
- .../HeteroExecutionTargetSelect.tsx           |   9 +-
+ .../ExecutionEnvironment/AgentEnvironment.tsx |   2 +-
+ .../ExecutionEnvironment/EnvironmentRow.tsx   |   4 +-
+ .../EnvironmentTargetSelect.tsx               |  18 ++-
  .../heteroTargetSelection.test.ts             |   4 +-
  .../heteroTargetSelection.ts                  |   7 +-
+ .../useEnvironmentPick.ts                     |  18 ++-
  .../useProfileExecutionTarget.test.ts         |   8 +-
  .../useProfileExecutionTarget.ts              |   2 +-
+ .../ExecutionEnvironment/useTargetName.ts     |  11 +-
  .../HomeSidebar/Body/Agent/ModalProvider.tsx  |   2 +-
  .../useAgentSelectionPolicies.test.ts         |   4 +-
  .../useAgentSelectionPolicies.ts              |   1 -
@@ -11326,7 +11569,7 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  src/helpers/executionTarget.test.ts           |  59 +++++++--
  src/helpers/executionTarget.ts                | 102 ++++++----------
  .../WorkspaceAgentDevicePolicy.tsx            |  13 +-
- 35 files changed, 280 insertions(+), 418 deletions(-)
+ 38 files changed, 296 insertions(+), 426 deletions(-)
  delete mode 100644 apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/fixedNone.test.ts
  delete mode 100644 src/helpers/executionTarget.noneFallback.test.ts
 
@@ -11381,7 +11624,7 @@ index dd9b761577b..00000000000
 -  });
 -});
 diff --git a/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts b/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts
-index 73793a93036..d2ce27828c3 100644
+index a674b318f7c..20d0d73124b 100644
 --- a/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts
 +++ b/apps/server/src/modules/Mecha/AgentToolsEngine/__tests__/index.test.ts
 @@ -1007,7 +1007,7 @@ describe('createServerAgentToolsEngine', () => {
@@ -11501,10 +11744,10 @@ index 87d7dd5b6e5..1c674abbeea 100644
      const desktop = await resolveDevicePlan(
        deps,
 diff --git a/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.branches.test.ts b/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.branches.test.ts
-index 483c33df214..d1950b2298d 100644
+index d713058495a..67d3c346b75 100644
 --- a/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.branches.test.ts
 +++ b/apps/server/src/services/aiAgent/pipeline/toolDiscovery/index.branches.test.ts
-@@ -578,7 +578,7 @@ describe('discoverTools — device routing', () => {
+@@ -589,7 +589,7 @@ describe('discoverTools — device routing', () => {
      expect(result.executionPlan).toEqual({ deviceId: 'dev-1', kind: 'device', target: 'device' });
    });
  
@@ -11513,7 +11756,7 @@ index 483c33df214..d1950b2298d 100644
      deviceGatewayState.isConfigured = true;
      vi.mocked(getScopedOnlineDevices).mockResolvedValue([
        { deviceId: 'dev-old', online: false, scope: 'personal' },
-@@ -586,11 +586,7 @@ describe('discoverTools — device routing', () => {
+@@ -597,11 +597,7 @@ describe('discoverTools — device routing', () => {
  
      const result = await run({ agentConfig: { agencyConfig: {} }, canUseDevice: true }).promise;
  
@@ -11527,10 +11770,10 @@ index 483c33df214..d1950b2298d 100644
  
    it('lists every online device in the RemoteDevice systemRole when none is routed', async () => {
 diff --git a/locales/en-US/chat.json b/locales/en-US/chat.json
-index 52d2df3f2f4..b6a1878333b 100644
+index cbea2f2d33f..2dca5a17baf 100644
 --- a/locales/en-US/chat.json
 +++ b/locales/en-US/chat.json
-@@ -1745,6 +1745,7 @@
+@@ -1742,6 +1742,7 @@
    "heteroAgent.executionTarget.noDevices": "No other devices yet. Run lh connect on another computer to add one.",
    "heteroAgent.executionTarget.noWorkspaceDevices": "No workspace devices yet. Run `{{cmd}}` on a machine to enroll it for every member.",
    "heteroAgent.executionTarget.none": "No device",
@@ -11539,10 +11782,10 @@ index 52d2df3f2f4..b6a1878333b 100644
    "heteroAgent.executionTarget.online": "Online",
    "heteroAgent.executionTarget.onlineConnections_one": "Online · {{count}} connection",
 diff --git a/locales/en-US/setting.json b/locales/en-US/setting.json
-index bbb5a46b8af..6348649cd89 100644
+index 57834817cf1..ac89d961945 100644
 --- a/locales/en-US/setting.json
 +++ b/locales/en-US/setting.json
-@@ -1911,14 +1911,14 @@
+@@ -1997,14 +1997,14 @@
    "settingAgent.description.label": "Description",
    "settingAgent.description.placeholder": "Enter agent description",
    "settingAgent.description.title": "Agent description",
@@ -11559,7 +11802,7 @@ index bbb5a46b8af..6348649cd89 100644
    "settingAgent.device.preboundDesc": "The new agent will run its files and commands on this device.",
    "settingAgent.device.sandbox.desc": "A temporary environment; its files are discarded when the session ends.",
    "settingAgent.device.sandbox.free": "Free for now",
-@@ -1983,6 +1983,8 @@
+@@ -2084,6 +2084,8 @@
    "settingAgent.envPage.modes.cloud.title": "Cloud machine",
    "settingAgent.envPage.modes.device.desc": "Runs on your own computer. Pauses when offline or asleep.",
    "settingAgent.envPage.modes.device.title": "My devices",
@@ -11568,11 +11811,19 @@ index bbb5a46b8af..6348649cd89 100644
    "settingAgent.envPage.modes.sandbox.badge": "Free for now",
    "settingAgent.envPage.modes.sandbox.desc": "Temporary cloud workspace. Files clear when the session ends.",
    "settingAgent.envPage.modes.sandbox.title": "Cloud sandbox",
+@@ -2095,6 +2097,7 @@
+   "settingAgent.envPage.row.workspaceDesc": "For all members",
+   "settingAgent.envPage.saved": "New topics will run on {{name}}",
+   "settingAgent.envPage.savedFollow": "Now following the workspace default",
++  "settingAgent.envPage.savedNone": "New topics will be chat only",
+   "settingAgent.envPage.undo": "Undo",
+   "settingAgent.envPage.workingDirectory.desc": "Folder where new conversations start on this device. Each conversation can still switch folders on its own.",
+   "settingAgent.envPage.workingDirectory.title": "Default working directory",
 diff --git a/locales/zh-CN/chat.json b/locales/zh-CN/chat.json
-index 4ac236d563b..7c4b2d46873 100644
+index 0c49d4c617a..938b7a3d460 100644
 --- a/locales/zh-CN/chat.json
 +++ b/locales/zh-CN/chat.json
-@@ -1745,6 +1745,7 @@
+@@ -1742,6 +1742,7 @@
    "heteroAgent.executionTarget.noDevices": "暂无其他设备。在另一台电脑上执行 lh connect 即可接入。",
    "heteroAgent.executionTarget.noWorkspaceDevices": "暂无工作区设备。在一台机器上执行 `{{cmd}}` 即可注册,供所有成员使用。",
    "heteroAgent.executionTarget.none": "无设备",
@@ -11581,10 +11832,10 @@ index 4ac236d563b..7c4b2d46873 100644
    "heteroAgent.executionTarget.online": "在线",
    "heteroAgent.executionTarget.onlineConnections_one": "在线 · {{count}} 个连接",
 diff --git a/locales/zh-CN/setting.json b/locales/zh-CN/setting.json
-index 2d9fec77b58..fec23b277b0 100644
+index aee717ccbb2..5b0f9b885c6 100644
 --- a/locales/zh-CN/setting.json
 +++ b/locales/zh-CN/setting.json
-@@ -1911,14 +1911,14 @@
+@@ -1997,14 +1997,14 @@
    "settingAgent.description.label": "描述",
    "settingAgent.description.placeholder": "请输入助理描述",
    "settingAgent.description.title": "助理描述",
@@ -11601,7 +11852,7 @@ index 2d9fec77b58..fec23b277b0 100644
    "settingAgent.device.preboundDesc": "新建的 Agent 将直接在这台设备上读写文件和运行命令。",
    "settingAgent.device.sandbox.desc": "临时环境，会话结束后文件不保留。",
    "settingAgent.device.sandbox.free": "限时免费",
-@@ -1983,6 +1983,8 @@
+@@ -2084,6 +2084,8 @@
    "settingAgent.envPage.modes.cloud.title": "云主机",
    "settingAgent.envPage.modes.device.desc": "在你的电脑或设备上运行，离线或休眠时中断。",
    "settingAgent.envPage.modes.device.title": "我的设备",
@@ -11610,11 +11861,19 @@ index 2d9fec77b58..fec23b277b0 100644
    "settingAgent.envPage.modes.sandbox.badge": "限时免费",
    "settingAgent.envPage.modes.sandbox.desc": "临时云端环境，会话结束后自动回收。",
    "settingAgent.envPage.modes.sandbox.title": "云端沙箱",
+@@ -2095,6 +2097,7 @@
+   "settingAgent.envPage.row.workspaceDesc": "所有成员",
+   "settingAgent.envPage.saved": "新话题将在 {{name}} 上运行",
+   "settingAgent.envPage.savedFollow": "已改为跟随工作区默认",
++  "settingAgent.envPage.savedNone": "新话题将仅对话",
+   "settingAgent.envPage.undo": "撤销",
+   "settingAgent.envPage.workingDirectory.desc": "新对话在此设备上默认从这里开始，每个对话仍可单独切换目录。",
+   "settingAgent.envPage.workingDirectory.title": "默认工作目录",
 diff --git a/packages/locales/src/default/chat.ts b/packages/locales/src/default/chat.ts
-index d2409890bc3..45ba060000d 100644
+index dd6e6e64989..23b773b6ef0 100644
 --- a/packages/locales/src/default/chat.ts
 +++ b/packages/locales/src/default/chat.ts
-@@ -1142,6 +1142,7 @@ export default {
+@@ -1152,6 +1152,7 @@ export default {
    'heteroAgent.executionTarget.noWorkspaceDevices':
      'No workspace devices yet. Run `{{cmd}}` on a machine to enroll it for every member.',
    'heteroAgent.executionTarget.none': 'No device',
@@ -11623,19 +11882,27 @@ index d2409890bc3..45ba060000d 100644
    'heteroAgent.executionTarget.online': 'Online',
    'heteroAgent.executionTarget.onlineConnections_one': 'Online · {{count}} connection',
 diff --git a/packages/locales/src/default/setting.ts b/packages/locales/src/default/setting.ts
-index 827a547944e..5917a63dcf3 100644
+index 0319493eac0..be01eec1c16 100644
 --- a/packages/locales/src/default/setting.ts
 +++ b/packages/locales/src/default/setting.ts
-@@ -1698,6 +1698,8 @@ export default {
+@@ -1818,6 +1818,8 @@ export default {
    'settingAgent.envPage.modes.device.title': 'My devices',
    'settingAgent.envPage.modes.device.desc':
      'Runs on your own computer. Pauses when offline or asleep.',
 +  'settingAgent.envPage.modes.none.title': 'Chat only',
 +  'settingAgent.envPage.modes.none.desc': 'Text conversation only. No file access or commands.',
-   'settingAgent.envPage.cloud.listTitle': 'Select a cloud machine',
-   'settingAgent.envPage.cloud.manageAction': 'Manage cloud machines',
-   'settingAgent.envPage.cloud.createAction': 'Create cloud machine',
-@@ -1807,8 +1809,8 @@ export default {
+   'settingAgent.envPage.configDir.codingPlanHint':
+     'Credentials are injected by your Coding Plan; this directory stores sessions and settings.',
+   'settingAgent.envPage.configDir.defaultTag': 'Default',
+@@ -1863,6 +1865,7 @@ export default {
+   'settingAgent.envPage.row.workspaceDesc': 'For all members',
+   'settingAgent.envPage.saved': 'New topics will run on {{name}}',
+   'settingAgent.envPage.savedFollow': 'Now following the workspace default',
++  'settingAgent.envPage.savedNone': 'New topics will be chat only',
+   'settingAgent.envPage.undo': 'Undo',
+   'settingAgent.envPage.fixedNotice':
+     'This environment is fixed by workspace policy. Members cannot switch it.',
+@@ -1943,8 +1946,8 @@ export default {
    'settingAgent.device.sandbox.free': 'Free for now',
    'settingAgent.device.local.title': 'This computer',
    'settingAgent.device.local.desc': 'Uses the files and tools on this computer.',
@@ -11923,7 +12190,7 @@ index ea5a443fc29..2159b5a7dc8 100644
  
    it('binds a pre-existing device directly on create without provisioning a second cloud host', async () => {
 diff --git a/src/features/AgentIdentityModal/useCreateAgentIdentityForm.ts b/src/features/AgentIdentityModal/useCreateAgentIdentityForm.ts
-index fff41c8bb9b..95065ef3c8a 100644
+index 5e30c25a4dc..ed3b7b167d4 100644
 --- a/src/features/AgentIdentityModal/useCreateAgentIdentityForm.ts
 +++ b/src/features/AgentIdentityModal/useCreateAgentIdentityForm.ts
 @@ -126,7 +126,7 @@ export const useCreateAgentIdentityForm = ({
@@ -11997,10 +12264,10 @@ index 35218cbd203..a85a173d2c1 100644
      },
      [canCreate, navigate],
 diff --git a/src/features/ChatInput/ControlBar/HeteroDeviceSwitcher.tsx b/src/features/ChatInput/ControlBar/HeteroDeviceSwitcher.tsx
-index 857c9831c48..6f66ba39ff2 100644
+index bd19bd0ab09..36c7c0fffce 100644
 --- a/src/features/ChatInput/ControlBar/HeteroDeviceSwitcher.tsx
 +++ b/src/features/ChatInput/ControlBar/HeteroDeviceSwitcher.tsx
-@@ -772,10 +772,22 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
+@@ -791,10 +791,22 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
            thisComputer: !showLocalRow,
          }),
        )}
@@ -12028,10 +12295,10 @@ index 857c9831c48..6f66ba39ff2 100644
          <OptionRow
            compact
 diff --git a/src/features/ChatInput/ControlBar/__tests__/HeteroDeviceSwitcher.sandboxMode.test.tsx b/src/features/ChatInput/ControlBar/__tests__/HeteroDeviceSwitcher.sandboxMode.test.tsx
-index 74d90d44431..f80d9c5cb55 100644
+index 321e758f266..53fc5344c1f 100644
 --- a/src/features/ChatInput/ControlBar/__tests__/HeteroDeviceSwitcher.sandboxMode.test.tsx
 +++ b/src/features/ChatInput/ControlBar/__tests__/HeteroDeviceSwitcher.sandboxMode.test.tsx
-@@ -265,12 +265,11 @@ describe('HeteroDeviceSwitcher — first level', () => {
+@@ -292,12 +292,11 @@ describe('HeteroDeviceSwitcher — first level', () => {
      expect(screen.queryByText('heteroAgent.executionTarget.none')).toBeNull();
    });
  
@@ -12094,7 +12361,7 @@ index 182f9f88f75..f86ff575a42 100644
        expect(
          resolveExecutionTargetSelection({
 diff --git a/src/features/ExecutionTargetPicker/index.tsx b/src/features/ExecutionTargetPicker/index.tsx
-index 51256a2ee07..93343b4e763 100644
+index 4c9a4407dd8..e7d8fe1bc42 100644
 --- a/src/features/ExecutionTargetPicker/index.tsx
 +++ b/src/features/ExecutionTargetPicker/index.tsx
 @@ -1,10 +1,6 @@
@@ -12178,101 +12445,99 @@ index 51256a2ee07..93343b4e763 100644
  };
  
  export const groupExecutionTargetDevices = (devices: DeviceListItem[] | undefined) => ({
-diff --git a/src/features/HeterogeneousAgent/ExecutionEnvironment/AgentEnvironmentPanel.tsx b/src/features/HeterogeneousAgent/ExecutionEnvironment/AgentEnvironmentPanel.tsx
-index a2564fc8048..2db563bf85f 100644
---- a/src/features/HeterogeneousAgent/ExecutionEnvironment/AgentEnvironmentPanel.tsx
-+++ b/src/features/HeterogeneousAgent/ExecutionEnvironment/AgentEnvironmentPanel.tsx
-@@ -20,6 +20,7 @@ import {
-   HardDriveIcon,
-   LaptopIcon,
-   LockIcon,
-+  MonitorOffIcon,
-   MonitorSmartphoneIcon,
-   SettingsIcon,
-   ZapIcon,
-@@ -260,15 +261,14 @@ const resolveInitialMode = ({
-   if (target === 'device' && boundDevice && isManagedCloudDevice(boundDevice)) return 'cloud';
-   if (target === 'sandbox') return 'sandbox';
-   if (target === 'auto') return 'auto';
--  // Only a heterogeneous device-only provider still resolves `none`: its
--  // pending selection, where no card is active until the user picks a device.
-   if (target === 'none') return 'none';
-   return 'device';
- };
+diff --git a/src/features/HeterogeneousAgent/ExecutionEnvironment/AgentEnvironment.tsx b/src/features/HeterogeneousAgent/ExecutionEnvironment/AgentEnvironment.tsx
+index 54a0e10a7de..7c37725f36d 100644
+--- a/src/features/HeterogeneousAgent/ExecutionEnvironment/AgentEnvironment.tsx
++++ b/src/features/HeterogeneousAgent/ExecutionEnvironment/AgentEnvironment.tsx
+@@ -51,7 +51,7 @@ const AgentEnvironment = ({
+ }: AgentEnvironmentProps) => {
+   const { t } = useTranslation('setting');
+   const navigate = useWorkspaceAwareNavigate();
+-  const targetName = useTargetName();
++  const targetName = useTargetName(!providerType);
+   const { canEditPolicies } = useAgentSelectionPolicies(agentId);
+   const { error, mutate } = useDeviceList();
+   const { isPending } = executionTarget;
+diff --git a/src/features/HeterogeneousAgent/ExecutionEnvironment/EnvironmentRow.tsx b/src/features/HeterogeneousAgent/ExecutionEnvironment/EnvironmentRow.tsx
+index 7034854fb4d..c49354e4456 100644
+--- a/src/features/HeterogeneousAgent/ExecutionEnvironment/EnvironmentRow.tsx
++++ b/src/features/HeterogeneousAgent/ExecutionEnvironment/EnvironmentRow.tsx
+@@ -74,9 +74,9 @@ const EnvironmentRow = ({
+   const { t } = useTranslation(['setting', 'device']);
+   const selectId = useId();
+   const navigate = useWorkspaceAwareNavigate();
+-  const targetName = useTargetName();
++  const targetName = useTargetName(!providerType);
+   const { data: devices } = useDeviceList();
+-  const pick = useEnvironmentPick(agentId, scope, value ?? 'follow');
++  const pick = useEnvironmentPick(agentId, scope, value ?? 'follow', !providerType);
+   const directory = useAgentDefaultWorkingDirectory({
+     agentId,
+     deviceId: value?.deviceId,
+diff --git a/src/features/HeterogeneousAgent/ExecutionEnvironment/EnvironmentTargetSelect.tsx b/src/features/HeterogeneousAgent/ExecutionEnvironment/EnvironmentTargetSelect.tsx
+index c6a8af58725..75119d1d733 100644
+--- a/src/features/HeterogeneousAgent/ExecutionEnvironment/EnvironmentTargetSelect.tsx
++++ b/src/features/HeterogeneousAgent/ExecutionEnvironment/EnvironmentTargetSelect.tsx
+@@ -79,6 +79,8 @@ const styles = stylex.create({
  
- /**
-  * Full-page visual execution-environment selector for an Agent:
-- * lays out Auto-select (LobeHub agents only), Cloud Machine, Cloud Sandbox, and My Devices as scannable
-+ * lays out Auto-select (LobeHub agents only), Cloud Machine, Cloud Sandbox, My Devices, and
-+ * Chat Only as scannable
-  * decision cards, followed by the contextual configuration / summary panel for
-  * the selected mode.
-  */
-@@ -410,6 +410,13 @@ const AgentEnvironmentPanel = ({
-       return;
-     }
+ export type EnvironmentPick = ScopedTarget | 'follow';
  
-+    if (mode === 'none') {
-+      if (!builtin) return;
-+      setPreviewMode(null);
-+      void selectExecutionTarget('none');
-+      return;
-+    }
++type FixedTarget = Exclude<DeviceExecutionTarget, 'device'>;
 +
-     // mode === 'device'
-     setPreviewMode('device');
-     if (target !== 'local' && !(target === 'device' && !selectedCloudDevice)) {
-@@ -480,6 +487,16 @@ const AgentEnvironmentPanel = ({
-       key: 'device',
-       title: t('settingAgent.envPage.modes.device.title'),
-     },
-+    ...(builtin
-+      ? [
-+          {
-+            desc: t('settingAgent.envPage.modes.none.desc'),
-+            icon: <Icon icon={MonitorOffIcon} size={ICON_SIZE.md} />,
-+            key: 'none' as const,
-+            title: t('settingAgent.envPage.modes.none.title'),
-+          },
-+        ]
-+      : []),
-   ];
- 
-   const renderDeviceRow = (device: DeviceListItem) => {
-diff --git a/src/features/HeterogeneousAgent/ExecutionEnvironment/HeteroExecutionTargetSelect.tsx b/src/features/HeterogeneousAgent/ExecutionEnvironment/HeteroExecutionTargetSelect.tsx
-index 26b11e73b3c..5a8b26582dc 100644
---- a/src/features/HeterogeneousAgent/ExecutionEnvironment/HeteroExecutionTargetSelect.tsx
-+++ b/src/features/HeterogeneousAgent/ExecutionEnvironment/HeteroExecutionTargetSelect.tsx
-@@ -45,7 +45,7 @@ const styles = stylex.create({
-   },
- });
- 
--type FixedTarget = Extract<DeviceExecutionTarget, 'auto' | 'local' | 'sandbox'>;
-+type FixedTarget = Extract<DeviceExecutionTarget, 'auto' | 'local' | 'none' | 'sandbox'>;
- 
- interface HeteroExecutionTargetSelectProps {
+ interface EnvironmentTargetSelectProps {
    agentId: string;
-@@ -108,6 +108,10 @@ export const HeteroExecutionTargetSelect = memo<HeteroExecutionTargetSelectProps
-         description: t('chat:heteroAgent.executionTarget.localDesc'),
-         label: t('chat:heteroAgent.executionTarget.local'),
-       },
-+      none: {
-+        description: t('chat:heteroAgent.executionTarget.noneDesc'),
-+        label: t('chat:heteroAgent.executionTarget.none'),
-+      },
-       sandbox: {
-         description: t(
-           supportsSandbox
-@@ -225,8 +229,7 @@ export const HeteroExecutionTargetSelect = memo<HeteroExecutionTargetSelectProps
-       value: executionTargetValue(fixedTarget),
-     });
-     const fixedTargetOptions: SelectOption<string>[] = [
--      // "No device" is never a choice: a built-in agent's `none` runs as `auto`.
--      ...(builtin ? [fixedTargetOption('auto')] : []),
-+      ...(builtin ? [fixedTargetOption('none'), fixedTargetOption('auto')] : []),
-       ...(isDesktop
-         ? [
-             {
+   disabled?: boolean;
+@@ -191,7 +193,7 @@ const EnvironmentTargetSelect = ({
+       </>,
+     );
+ 
+-  const fixedTargets: Record<'auto' | 'local' | 'sandbox', { extra?: ReactNode; name: string }> = {
++  const fixedTargets: Record<FixedTarget, { extra?: ReactNode; name: string }> = {
+     auto: {
+       extra: (
+         <Text ellipsis fontSize={12} type={'secondary'}>
+@@ -201,6 +203,14 @@ const EnvironmentTargetSelect = ({
+       name: t('chat:heteroAgent.executionTarget.auto'),
+     },
+     local: { name: t('chat:heteroAgent.executionTarget.local') },
++    none: {
++      extra: (
++        <Text ellipsis fontSize={12} type={'secondary'}>
++          {t('settingAgent.envPage.modes.none.desc')}
++        </Text>
++      ),
++      name: t('settingAgent.envPage.modes.none.title'),
++    },
+     sandbox: {
+       extra: supportsSandbox ? (
+         <Tag color={'green'} size={'small'}>
+@@ -216,7 +226,7 @@ const EnvironmentTargetSelect = ({
+       name: t('settingAgent.envPage.modes.sandbox.title'),
+     },
+   };
+-  const renderFixed = (target: 'auto' | 'local' | 'sandbox') =>
++  const renderFixed = (target: FixedTarget) =>
+     renderRow(
+       <ExecutionTargetIcon target={target} />,
+       fixedTargets[target].name,
+@@ -224,7 +234,7 @@ const EnvironmentTargetSelect = ({
+     );
+ 
+   const fixedOption = (
+-    target: 'auto' | 'local' | 'sandbox',
++    target: FixedTarget,
+     optionDisabled = false,
+   ): SelectOption<string> => ({
+     disabled: optionDisabled,
+@@ -279,7 +289,7 @@ const EnvironmentTargetSelect = ({
+           },
+         ]
+       : []),
+-    ...(builtin ? [fixedOption('auto')] : []),
++    ...(builtin ? [fixedOption('none'), fixedOption('auto')] : []),
+     ...(groups.cloud.length > 0 || managedDevicesEnabled
+       ? [
+           {
 diff --git a/src/features/HeterogeneousAgent/ExecutionEnvironment/heteroTargetSelection.test.ts b/src/features/HeterogeneousAgent/ExecutionEnvironment/heteroTargetSelection.test.ts
 index c20fa023707..c55ad46dfd3 100644
 --- a/src/features/HeterogeneousAgent/ExecutionEnvironment/heteroTargetSelection.test.ts
@@ -12313,6 +12578,57 @@ index c94041422b2..f458058f572 100644
  };
  
  export type TargetHint = 'default' | 'fixed' | 'overridden';
+diff --git a/src/features/HeterogeneousAgent/ExecutionEnvironment/useEnvironmentPick.ts b/src/features/HeterogeneousAgent/ExecutionEnvironment/useEnvironmentPick.ts
+index 06ffbe83d33..625dcee1492 100644
+--- a/src/features/HeterogeneousAgent/ExecutionEnvironment/useEnvironmentPick.ts
++++ b/src/features/HeterogeneousAgent/ExecutionEnvironment/useEnvironmentPick.ts
+@@ -11,9 +11,15 @@ import type { EnvironmentPick } from './EnvironmentTargetSelect';
+ import type { ExecutionScope, ScopedTarget } from './executionScope';
+ import { useTargetName } from './useTargetName';
+ 
+-const isRestorable = (pick: Partial<ScopedTarget> | 'follow'): pick is EnvironmentPick =>
++/** For a LobeHub agent `none` ("Chat only") is a pick; for a CLI agent it means nothing is picked. */
++const isRestorable = (
++  pick: Partial<ScopedTarget> | 'follow',
++  builtin: boolean,
++): pick is EnvironmentPick =>
+   pick === 'follow' ||
+-  (!!pick.target && pick.target !== 'none' && (pick.target !== 'device' || !!pick.deviceId));
++  (!!pick.target &&
++    (builtin || pick.target !== 'none') &&
++    (pick.target !== 'device' || !!pick.deviceId));
+ 
+ /**
+  * Saves a row's pick and offers to undo it. A pick moves every later topic, on
+@@ -23,6 +29,8 @@ export const useEnvironmentPick = (
+   agentId: string,
+   scope: ExecutionScope | undefined,
+   current: Partial<ScopedTarget> | 'follow',
++  /** The agent runs on LobeHub's own runtime, not a CLI. */
++  builtin = false,
+ ) => {
+   const { t } = useTranslation(['setting', 'common']);
+   const targetName = useTargetName();
+@@ -43,7 +51,7 @@ export const useEnvironmentPick = (
+     if (!(await apply(pick))) return;
+ 
+     const saved = toast.success({
+-      actions: isRestorable(previous)
++      actions: isRestorable(previous, builtin)
+         ? [
+             {
+               label: t('settingAgent.envPage.undo'),
+@@ -58,7 +66,9 @@ export const useEnvironmentPick = (
+       title:
+         pick === 'follow'
+           ? t('settingAgent.envPage.savedFollow')
+-          : t('settingAgent.envPage.saved', { name: targetName(pick) }),
++          : pick.target === 'none'
++            ? t('settingAgent.envPage.savedNone')
++            : t('settingAgent.envPage.saved', { name: targetName(pick) }),
+     });
+   };
+ };
 diff --git a/src/features/HeterogeneousAgent/ExecutionEnvironment/useProfileExecutionTarget.test.ts b/src/features/HeterogeneousAgent/ExecutionEnvironment/useProfileExecutionTarget.test.ts
 index 48de7b5a8e9..48da9ffbfb4 100644
 --- a/src/features/HeterogeneousAgent/ExecutionEnvironment/useProfileExecutionTarget.test.ts
@@ -12363,6 +12679,35 @@ index ca577200f36..faebbb72ac7 100644
    // computer on desktop by default); a heterogeneous one keeps its own local/sandbox fallback.
    const target = resolveExecutionTarget(agencyConfig, {
      clientExecutionAvailable: isDesktop,
+diff --git a/src/features/HeterogeneousAgent/ExecutionEnvironment/useTargetName.ts b/src/features/HeterogeneousAgent/ExecutionEnvironment/useTargetName.ts
+index 78d31f46392..730828bd1d2 100644
+--- a/src/features/HeterogeneousAgent/ExecutionEnvironment/useTargetName.ts
++++ b/src/features/HeterogeneousAgent/ExecutionEnvironment/useTargetName.ts
+@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next';
+ 
+ import { useDeviceList } from '@/store/device';
+ 
+-/** The name a run location goes by in the environment settings. */
+-export const useTargetName = () => {
++/**
++ * The name a run location goes by in the environment settings. A LobeHub agent (`builtin`) picks
++ * `none` as "Chat only"; for a CLI agent it means that no device is picked yet.
++ */
++export const useTargetName = (builtin = false) => {
+   const { t } = useTranslation(['setting', 'chat']);
+   const { data: devices } = useDeviceList();
+ 
+@@ -24,7 +27,9 @@ export const useTargetName = () => {
+         return t('chat:heteroAgent.executionTarget.auto');
+       }
+       default: {
+-        return t('chat:heteroAgent.executionTarget.none');
++        return builtin
++          ? t('settingAgent.envPage.modes.none.title')
++          : t('chat:heteroAgent.executionTarget.none');
+       }
+     }
+   };
 diff --git a/src/features/HomeSidebar/Body/Agent/ModalProvider.tsx b/src/features/HomeSidebar/Body/Agent/ModalProvider.tsx
 index efa7a8f2785..76864c9c4ae 100644
 --- a/src/features/HomeSidebar/Body/Agent/ModalProvider.tsx
@@ -12399,10 +12744,10 @@ index 0e1ea1011ff..b0db3dea0a4 100644
        }),
      });
 diff --git a/src/features/ResourcePermission/useAgentSelectionPolicies.ts b/src/features/ResourcePermission/useAgentSelectionPolicies.ts
-index 14e3e9bf169..9b370fb352c 100644
+index 404dfcccb9c..f03d6cca273 100644
 --- a/src/features/ResourcePermission/useAgentSelectionPolicies.ts
 +++ b/src/features/ResourcePermission/useAgentSelectionPolicies.ts
-@@ -81,7 +81,6 @@ export const useAgentSelectionPolicies = (agentId: string): AgentSelectionPolici
+@@ -90,7 +90,6 @@ export const useAgentSelectionPolicies = (agentId: string): AgentSelectionPolici
      configuredTarget: agencyConfig?.executionTarget,
      devices: publicWorkspaceDevices,
      isHeterogeneous: !!heterogeneousType,
@@ -13011,10 +13356,10 @@ index fce50a4ecdc..7832c24194b 100644
 2.39.5
 
 
-From 050c9938815d11e75301a74b09ec743402dc4365 Mon Sep 17 00:00:00 2001
+From 9bf11fd141056089e8765cb815bbd6459fdd5b2f Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 06:28:31 +0000
-Subject: [PATCH 26/28] ✨ feat(ui): list API topics in the sidebar by default
+Subject: [PATCH 26/30] ✨ feat(ui): list API topics in the sidebar by default
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -13026,30 +13371,35 @@ whose sources were already picked keeps its own choice.
 
 Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
 ---
- src/const/topic.ts                   | 7 +++++--
- src/hooks/chatTopicListQuery.test.ts | 7 ++++---
- 2 files changed, 9 insertions(+), 5 deletions(-)
+ src/const/topic.ts                   | 12 ++++++++++--
+ src/hooks/chatTopicListQuery.test.ts | 11 ++++++-----
+ 2 files changed, 16 insertions(+), 7 deletions(-)
 
 diff --git a/src/const/topic.ts b/src/const/topic.ts
-index ff02ec01a1a..1976af2d36d 100644
+index dca4d707004..8ad979c155a 100644
 --- a/src/const/topic.ts
 +++ b/src/const/topic.ts
-@@ -66,8 +66,11 @@ export const SIDEBAR_TOPIC_SOURCES: SidebarTopicSource[] = [
+@@ -66,8 +66,16 @@ export const SIDEBAR_TOPIC_SOURCES: SidebarTopicSource[] = [
    'eval',
  ];
  
 -/** What the sidebar shows until the user picks other sources. */
--export const DEFAULT_SIDEBAR_TOPIC_SOURCES: SidebarTopicSource[] = ['chat', 'bot'];
+-export const DEFAULT_SIDEBAR_TOPIC_SOURCES: SidebarTopicSource[] = ['chat', 'channel', 'bot'];
 +/**
 + * What the sidebar shows until the user picks other sources. MSM: topics started through
-+ * the API are listed by default too, next to chats and bot conversations.
++ * the API are listed by default too.
 + */
-+export const DEFAULT_SIDEBAR_TOPIC_SOURCES: SidebarTopicSource[] = ['chat', 'bot', 'api'];
++export const DEFAULT_SIDEBAR_TOPIC_SOURCES: SidebarTopicSource[] = [
++  'chat',
++  'channel',
++  'bot',
++  'api',
++];
  
  /**
   * Triggers that never show in the agent sidebar whatever sources are picked:
 diff --git a/src/hooks/chatTopicListQuery.test.ts b/src/hooks/chatTopicListQuery.test.ts
-index 3c0090f9b02..0bbe4e1fccd 100644
+index 4efe0ad65ba..b5ef237bedf 100644
 --- a/src/hooks/chatTopicListQuery.test.ts
 +++ b/src/hooks/chatTopicListQuery.test.ts
 @@ -202,7 +202,8 @@ describe('getSidebarTopicListParams', () => {
@@ -13071,22 +13421,33 @@ index 3c0090f9b02..0bbe4e1fccd 100644
      );
    });
  
-@@ -276,6 +277,6 @@ describe('normalizeSidebarTopicSources', () => {
+@@ -271,8 +272,8 @@ describe('getSidebarTopicListParams', () => {
+ });
+ 
+ describe('normalizeSidebarTopicSources', () => {
+-  it('defaults to chat, channel, and bot when unset', () => {
+-    expect(normalizeSidebarTopicSources(undefined)).toEqual(['chat', 'channel', 'bot']);
++  it('defaults to chat, channel, bot, and API when unset', () => {
++    expect(normalizeSidebarTopicSources(undefined)).toEqual(['chat', 'channel', 'bot', 'api']);
+   });
+ 
+   it('keeps the Channel source next to a topic-list source', () => {
+@@ -280,6 +281,6 @@ describe('normalizeSidebarTopicSources', () => {
    });
  
    it('falls back to the default when only the Channel source is stored', () => {
--    expect(normalizeSidebarTopicSources(['channel'])).toEqual(['chat', 'bot']);
-+    expect(normalizeSidebarTopicSources(['channel'])).toEqual(['chat', 'bot', 'api']);
+-    expect(normalizeSidebarTopicSources(['channel'])).toEqual(['chat', 'channel', 'bot']);
++    expect(normalizeSidebarTopicSources(['channel'])).toEqual(['chat', 'channel', 'bot', 'api']);
    });
  });
 -- 
 2.39.5
 
 
-From f150fa8217977e14bf3a228da9e6fd07388c387f Mon Sep 17 00:00:00 2001
+From 29f58148641f3cb0cb4e875d9a24d628fc974552 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 12:12:58 +0000
-Subject: [PATCH 27/28] ✨ feat(ui): drop Auto-select and the desktop app from
+Subject: [PATCH 27/30] ✨ feat(ui): drop Auto-select and the desktop app from
  the device switcher
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -13106,7 +13467,7 @@ Co-Authored-By: Claude Opus 5.5 <claude@anthropic.com.invalid>
  2 files changed, 47 insertions(+), 85 deletions(-)
 
 diff --git a/src/features/ChatInput/ControlBar/HeteroDeviceSwitcher.tsx b/src/features/ChatInput/ControlBar/HeteroDeviceSwitcher.tsx
-index 6f66ba39ff2..0cbb6f7f14c 100644
+index 36c7c0fffce..70de6e84de3 100644
 --- a/src/features/ChatInput/ControlBar/HeteroDeviceSwitcher.tsx
 +++ b/src/features/ChatInput/ControlBar/HeteroDeviceSwitcher.tsx
 @@ -9,9 +9,7 @@ import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
@@ -13127,7 +13488,7 @@ index 6f66ba39ff2..0cbb6f7f14c 100644
  import { useChatInputResourceAccess } from '@/features/ChatInput/hooks/useChatInputResourceAccess';
  import { useLocalSandboxCapability } from '@/features/ChatInput/hooks/useLocalSandboxCapability';
  import {
-@@ -124,20 +121,6 @@ const styles = stylex.create({
+@@ -125,20 +122,6 @@ const styles = stylex.create({
      fontSize: '12px',
      color: cssVar.colorTextQuaternary,
    },
@@ -13148,7 +13509,7 @@ index 6f66ba39ff2..0cbb6f7f14c 100644
    optionIcon: {
      display: 'flex',
      flex: 'none',
-@@ -169,15 +152,6 @@ const styles = stylex.create({
+@@ -170,15 +153,6 @@ const styles = stylex.create({
      color: { 'default': cssVar.colorTextQuaternary, ':hover': cssVar.colorTextSecondary },
      transition: 'color 0.2s',
    },
@@ -13164,7 +13525,7 @@ index 6f66ba39ff2..0cbb6f7f14c 100644
    headerTitle: { fontSize: '12px', fontWeight: 500, color: cssVar.colorTextTertiary },
    manageButton: {
      cursor: 'pointer',
-@@ -549,11 +523,8 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
+@@ -551,11 +525,8 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
    const hasCloudMachine = deviceRows.some(isManagedCloudDevice);
    const showCloudMachineCard =
      !hasCloudMachine && poolStatus !== 'loading' && poolStatus !== 'error';
@@ -13178,7 +13539,7 @@ index 6f66ba39ff2..0cbb6f7f14c 100644
    const showWorkspaceEnrollHint = isWorkspaceAgent && isPoolEmpty;
    const isThisComputerBound =
      isDesktop && !!boundDevice && isThisComputerDevice(boundDevice, localMachineDeviceIds);
-@@ -711,29 +682,18 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
+@@ -730,29 +701,18 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
              </span>
            </Tooltip>
          </Flexbox>
@@ -13220,7 +13581,7 @@ index 6f66ba39ff2..0cbb6f7f14c 100644
        </div>
        {scopeView.scoped && scopeView.scope ? (
          <ExecutionScopeSwitch
-@@ -788,7 +748,9 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
+@@ -807,7 +767,9 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
            onClick={() => void handleSelect('none')}
          />
        )}
@@ -13231,7 +13592,7 @@ index 6f66ba39ff2..0cbb6f7f14c 100644
          <OptionRow
            compact
            active={isActive('auto')}
-@@ -981,33 +943,6 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
+@@ -1002,33 +964,6 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
            }}
          />
        ) : null}
@@ -13266,10 +13627,10 @@ index 6f66ba39ff2..0cbb6f7f14c 100644
    );
  
 diff --git a/src/features/ChatInput/ControlBar/__tests__/HeteroDeviceSwitcher.sandboxMode.test.tsx b/src/features/ChatInput/ControlBar/__tests__/HeteroDeviceSwitcher.sandboxMode.test.tsx
-index f80d9c5cb55..90a04d1ab0d 100644
+index 53fc5344c1f..1d4051e4842 100644
 --- a/src/features/ChatInput/ControlBar/__tests__/HeteroDeviceSwitcher.sandboxMode.test.tsx
 +++ b/src/features/ChatInput/ControlBar/__tests__/HeteroDeviceSwitcher.sandboxMode.test.tsx
-@@ -251,9 +251,10 @@ describe('HeteroDeviceSwitcher — first level', () => {
+@@ -262,9 +262,10 @@ describe('HeteroDeviceSwitcher — first level', () => {
    });
  
    it('shows the first-level rows by title only', () => {
@@ -13281,7 +13642,7 @@ index f80d9c5cb55..90a04d1ab0d 100644
      expect(screen.queryByText('heteroAgent.executionTarget.noneDesc')).toBeNull();
      expect(screen.queryByText('heteroAgent.executionTarget.autoDesc')).toBeNull();
      expect(screen.queryByText('heteroAgent.executionTarget.sandboxDesc')).toBeNull();
-@@ -265,6 +266,30 @@ describe('HeteroDeviceSwitcher — first level', () => {
+@@ -292,6 +293,30 @@ describe('HeteroDeviceSwitcher — first level', () => {
      expect(screen.queryByText('heteroAgent.executionTarget.none')).toBeNull();
    });
  
@@ -13312,7 +13673,7 @@ index f80d9c5cb55..90a04d1ab0d 100644
    it('keeps "no device" listed while it is the current target', () => {
      state.agencyConfig = { executionTarget: 'none' };
      render(<HeteroDeviceSwitcher agentId="agent-1" />);
-@@ -273,9 +298,10 @@ describe('HeteroDeviceSwitcher — first level', () => {
+@@ -300,9 +325,10 @@ describe('HeteroDeviceSwitcher — first level', () => {
    });
  
    it('lists the cloud sandbox after auto and before the device groups', () => {
@@ -13324,7 +13685,7 @@ index f80d9c5cb55..90a04d1ab0d 100644
      const sandbox = screen.getAllByText(SANDBOX).at(-1)!;
      const devices = screen.getByText('heteroAgent.executionTarget.myDevicesGroup');
      expect(follows(auto, sandbox)).toBe(true);
-@@ -380,7 +406,8 @@ describe('HeteroDeviceSwitcher — local sandbox entry on desktop', () => {
+@@ -407,7 +433,8 @@ describe('HeteroDeviceSwitcher — local sandbox entry on desktop', () => {
  
      expect(screen.getByTestId('cloud-sandbox-row')).toBeInTheDocument();
      expect(screen.getByText('heteroAgent.executionTarget.local')).toBeInTheDocument();
@@ -13338,10 +13699,10 @@ index f80d9c5cb55..90a04d1ab0d 100644
 2.39.5
 
 
-From 94adf13c00e0a2ea22415f4a48aa9ff8f404abc3 Mon Sep 17 00:00:00 2001
+From 21a3f4e37f2bf659733761caf0f3c587d2b22992 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 25 Dec 2026 21:58:49 +0000
-Subject: [PATCH 28/28] ✨ feat(chat): render callout divs in messages
+Subject: [PATCH 28/30] ✨ feat(chat): render callout divs in messages
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -13872,6 +14233,362 @@ index 31d1850dbef..44132b89e55 100644
        )}
      </Flexbox>
    );
+-- 
+2.39.5
+
+
+From a5e4b9dc4addc61ed19865f716def51c29378e0e Mon Sep 17 00:00:00 2001
+From: MaySoMusician <maysomusician@gmail.com>
+Date: Sun, 27 Dec 2026 23:21:06 +0000
+Subject: [PATCH 29/30] ✨ feat(agent): make nightly review opt-in
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Upstream runs the nightly self-review for every user who has not switched it
+off. It reads conversations with a model and can save skills that then appear
+in the agent's prompt. It now runs only when the user switched
+lab.enableNightlyReview on: the server gate, the scheduler's user query and
+the settings switch share that default.
+
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
+---
+ .../agentSignal/__tests__/featureGate.test.ts | 10 +++----
+ .../src/services/agentSignal/featureGate.ts   | 11 ++++----
+ locales/en-US/labs.json                       |  2 +-
+ locales/zh-CN/labs.json                       |  2 +-
+ .../__tests__/nightlyReview.test.ts           | 26 ++++++++-----------
+ .../src/models/agentSignal/nightlyReview.ts   | 12 ++++-----
+ packages/locales/src/default/labs.ts          |  2 +-
+ packages/types/src/user/preference.ts         |  5 ++--
+ .../slices/preference/selectors/labPrefer.ts  |  4 +--
+ 9 files changed, 33 insertions(+), 41 deletions(-)
+
+diff --git a/apps/server/src/services/agentSignal/__tests__/featureGate.test.ts b/apps/server/src/services/agentSignal/__tests__/featureGate.test.ts
+index 04d7281d5b8..a55add593c3 100644
+--- a/apps/server/src/services/agentSignal/__tests__/featureGate.test.ts
++++ b/apps/server/src/services/agentSignal/__tests__/featureGate.test.ts
+@@ -104,13 +104,13 @@ describe('isNightlyReviewEnabledForUser', () => {
+   });
+ 
+   /**
+-   * Nightly review is the one Self-evolving path on by default: Labs off, or no preference at
+-   * all, still runs it. Only its own switch set to `false` turns it off.
++   * MSM: nightly review is opt-in. Neither no preference nor the Self-evolving switch runs it;
++   * only its own switch set to `true` does.
+    */
+   it.each([
+-    [undefined, true],
+-    [{}, true],
+-    [{ lab: { enableSelfLearning: false } }, true],
++    [undefined, false],
++    [{}, false],
++    [{ lab: { enableSelfLearning: true } }, false],
+     [{ lab: { enableNightlyReview: true } }, true],
+     [{ lab: { enableNightlyReview: false, enableSelfLearning: true } }, false],
+   ])('reads %j as %s', async (preference, expected) => {
+diff --git a/apps/server/src/services/agentSignal/featureGate.ts b/apps/server/src/services/agentSignal/featureGate.ts
+index 5330a975e3f..fc7e2871097 100644
+--- a/apps/server/src/services/agentSignal/featureGate.ts
++++ b/apps/server/src/services/agentSignal/featureGate.ts
+@@ -97,16 +97,15 @@ export const isAgentSignalEnabledForUser = async (
+ /**
+  * Reads the nightly-review switch out of a loaded user preference.
+  *
+- * Nightly review is the one Self-evolving path on by default: it runs once a night per active
+- * agent, so it does not add a model call to every message the way the realtime path does.
+- * `lab.enableNightlyReview` is its own switch, and only an explicit `false` turns it off.
++ * MSM: nightly review is opt-in. It reads conversations and can save skills that then appear in
++ * the agent's prompt, so only an explicit `lab.enableNightlyReview: true` turns it on.
+  *
+  * Returns:
+- * - `false` only when the user switched nightly review off
++ * - `true` only when the user switched nightly review on
+  */
+ export const isNightlyReviewEnabledInPreference = (
+   preference: Pick<UserPreference, 'lab'> | null | undefined,
+-) => preference?.lab?.enableNightlyReview !== false;
++) => preference?.lab?.enableNightlyReview === true;
+ 
+ /**
+  * Resolves whether nightly review may run for one user.
+@@ -115,7 +114,7 @@ export const isNightlyReviewEnabledInPreference = (
+  * - A nightly-review entrypoint (scheduler, workflow, review handler, brief approval) gates work
+  *
+  * Returns:
+- * - `true` unless the user switched nightly review off; read failures resolve to `false`
++ * - `true` only when the user switched nightly review on; read failures resolve to `false`
+  */
+ export const isNightlyReviewEnabledForUser = async (
+   db: LobeChatDatabase,
+diff --git a/locales/en-US/labs.json b/locales/en-US/labs.json
+index ece83aa95f4..41e857f6a44 100644
+--- a/locales/en-US/labs.json
++++ b/locales/en-US/labs.json
+@@ -28,7 +28,7 @@
+   "features.imessage.title": "iMessage channel",
+   "features.inAppBrowser.desc": "Show the Browser tab in the conversation side panel: an embedded browser that opens search results in place and lets agents browse visibly.",
+   "features.inAppBrowser.title": "In-app browser",
+-  "features.nightlyReview.desc": "Each night, agents look back at the day: they save repeated work as skills, remember your lasting preferences and suggest changes to their prompts. On by default.",
++  "features.nightlyReview.desc": "Each night, agents look back at the day: they save repeated work as skills, remember your lasting preferences and suggest changes to their prompts. Off by default.",
+   "features.nightlyReview.note": "Paid plans only. Runs model calls each night for agents you used that day and uses a little quota. Each night covers up to 50 conversations. If you turned Self-evolving off, it only saves repeated work as skills.",
+   "features.nightlyReview.title": "Nightly review",
+   "features.oauthApps.desc": "Show OAuth app management in personal and workspace settings. This feature is hidden by default.",
+diff --git a/locales/zh-CN/labs.json b/locales/zh-CN/labs.json
+index 04ada6331e1..0a80a3878c0 100644
+--- a/locales/zh-CN/labs.json
++++ b/locales/zh-CN/labs.json
+@@ -28,7 +28,7 @@
+   "features.imessage.title": "iMessage 渠道",
+   "features.inAppBrowser.desc": "在会话侧边栏显示「浏览器」标签页:内嵌浏览器可就地打开搜索结果,并让 Agent 的浏览操作实时可见。",
+   "features.inAppBrowser.title": "内置浏览器",
+-  "features.nightlyReview.desc": "每晚回看助手当天的对话：把重复的工作存成技能，记住你的长期偏好，并提出助手设定的修改建议。默认开启。",
++  "features.nightlyReview.desc": "每晚回看助手当天的对话：把重复的工作存成技能，记住你的长期偏好，并提出助手设定的修改建议。默认关闭。",
+   "features.nightlyReview.note": "仅限付费套餐。当天用过的助手，每晚都会调用模型，消耗少量额度；每晚最多处理 50 个话题。如果你关闭了「自进化」，则只会把重复的工作存成技能。",
+   "features.nightlyReview.title": "夜间复盘",
+   "features.oauthApps.desc": "在个人和工作区设置中显示 OAuth 应用管理入口。此功能默认隐藏。",
+diff --git a/packages/database/src/models/agentSignal/__tests__/nightlyReview.test.ts b/packages/database/src/models/agentSignal/__tests__/nightlyReview.test.ts
+index c7398522067..6d5b94bca0a 100644
+--- a/packages/database/src/models/agentSignal/__tests__/nightlyReview.test.ts
++++ b/packages/database/src/models/agentSignal/__tests__/nightlyReview.test.ts
+@@ -23,8 +23,8 @@ const enabledUserWithoutTimezoneId = 'nightly-review-enabled-user-utc';
+ const disabledUserId = 'nightly-review-disabled-user';
+ const otherUserId = 'nightly-review-other-user';
+ 
+-/** A user with Labs → Self-evolving on; nightly review lists them by default as well. */
+-const SELF_LEARNING_ON = { lab: { enableSelfLearning: true } };
++/** A user with Labs → Self-evolving and nightly review on. */
++const SELF_LEARNING_ON = { lab: { enableNightlyReview: true, enableSelfLearning: true } };
+ 
+ const withSelfLearning = <T extends object>(rows: T | T[]) =>
+   (Array.isArray(rows) ? rows : [rows]).map((row) => ({ preference: SELF_LEARNING_ON, ...row }));
+@@ -36,13 +36,13 @@ beforeEach(async () => {
+ describe('AgentSignalNightlyReviewModel', () => {
+   describe('listEligibleUsers', () => {
+     /**
+-     * Nightly review is on by default: only an explicit `lab.enableNightlyReview = false` keeps a
+-     * user out of the fan-out. The Labs → Self-evolving switch no longer gates it either way.
++     * MSM: nightly review is opt-in: only an explicit `lab.enableNightlyReview = true` puts a
++     * user in the fan-out. The Labs → Self-evolving switch does not gate it either way.
+      *
+      * @example
+-     * expect(result.map((user) => user.id)).toEqual([enabledUserId, enabledUserWithoutTimezoneId, otherUserId]);
++     * expect(result.map((user) => user.id)).toEqual([enabledUserId, enabledUserWithoutTimezoneId]);
+      */
+-    it('lists every user except those who switched nightly review off', async () => {
++    it('lists only users who switched nightly review on', async () => {
+       await serverDB.insert(users).values(
+         withSelfLearning([
+           {
+@@ -53,7 +53,7 @@ describe('AgentSignalNightlyReviewModel', () => {
+             createdAt: new Date('2026-05-02T00:00:00.000Z'),
+             id: enabledUserWithoutTimezoneId,
+             // Labs off does not turn nightly review off.
+-            preference: { lab: { enableSelfLearning: false } },
++            preference: { lab: { enableNightlyReview: true, enableSelfLearning: false } },
+           },
+           {
+             createdAt: new Date('2026-05-03T00:00:00.000Z'),
+@@ -63,7 +63,8 @@ describe('AgentSignalNightlyReviewModel', () => {
+           {
+             createdAt: new Date('2026-05-04T00:00:00.000Z'),
+             id: otherUserId,
+-            preference: {},
++            // Self-evolving on does not turn nightly review on.
++            preference: { lab: { enableSelfLearning: true } },
+           },
+         ]),
+       );
+@@ -87,22 +88,17 @@ describe('AgentSignalNightlyReviewModel', () => {
+           id: enabledUserWithoutTimezoneId,
+           timezone: 'UTC',
+         },
+-        {
+-          createdAt: new Date('2026-05-04T00:00:00.000Z'),
+-          id: otherUserId,
+-          timezone: 'UTC',
+-        },
+       ]);
+     });
+ 
+-    it('lists users with no stored preference (nightly review defaults on)', async () => {
++    it('leaves out users with no stored preference (nightly review defaults off)', async () => {
+       await serverDB
+         .insert(users)
+         .values([{ createdAt: new Date('2026-05-01T00:00:00.000Z'), id: otherUserId }]);
+ 
+       const model = new AgentSignalNightlyReviewModel(serverDB);
+ 
+-      expect((await model.listEligibleUsers()).map((user) => user.id)).toEqual([otherUserId]);
++      expect(await model.listEligibleUsers()).toEqual([]);
+     });
+ 
+     it('drops whitelisted users who switched nightly review off', async () => {
+diff --git a/packages/database/src/models/agentSignal/nightlyReview.ts b/packages/database/src/models/agentSignal/nightlyReview.ts
+index 94385fb78d8..6af94fe14bb 100644
+--- a/packages/database/src/models/agentSignal/nightlyReview.ts
++++ b/packages/database/src/models/agentSignal/nightlyReview.ts
+@@ -152,7 +152,7 @@ export interface AgentSignalNightlyReviewTarget {
+  * - Nightly review needs active agent targets for a local-day window
+  *
+  * Expects:
+- * - The user-level nightly review switch (on by default) is applied by `listEligibleUsers`
++ * - The user-level nightly review switch (MSM: off by default) is applied by `listEligibleUsers`
+  * - There is no agent-level opt-in; every active non-virtual agent (and Lobe AI) is a target
+  *
+  * Returns:
+@@ -173,9 +173,8 @@ export class AgentSignalNightlyReviewModel {
+    * - Backfills need to restrict scheduling to a user allowlist
+    *
+    * Expects:
+-   * - Users who switched nightly review off (`preference.lab.enableNightlyReview = false`) are
+-   *   left out, whitelist runs included; everyone else is listed (it is on by default), and
+-   *   the enqueue path re-checks the same switch
++   * - MSM: only users who switched nightly review on (`preference.lab.enableNightlyReview =
++   *   true`) are listed, whitelist runs included, and the enqueue path re-checks the same switch
+    * - Missing user timezone falls back to UTC
+    * - `activeSince` is supplied by the scheduler; it is a superset of the per-user review
+    *   window re-applied downstream, and it is skipped for whitelist runs
+@@ -247,9 +246,8 @@ export class AgentSignalNightlyReviewModel {
+       .leftJoin(userSettings, eq(users.id, userSettings.id))
+       .where(
+         and(
+-          // Nightly review has its own switch, on unless the user set it to `false`. The
+-          // activity join above already narrows the fan-out to users active in the window.
+-          sql`COALESCE(${users.preference}->'lab'->>'enableNightlyReview', 'true') <> 'false'`,
++          // MSM: nightly review has its own switch, off unless the user set it to `true`.
++          sql`${users.preference}->'lab'->>'enableNightlyReview' = 'true'`,
+           cursorCondition,
+           whitelistCondition,
+           localHourCondition,
+diff --git a/packages/locales/src/default/labs.ts b/packages/locales/src/default/labs.ts
+index 938fe26bd54..d403e337e98 100644
+--- a/packages/locales/src/default/labs.ts
++++ b/packages/locales/src/default/labs.ts
+@@ -55,7 +55,7 @@ export default {
+     'Add an Acceptance section to the task detail: describe acceptance in one sentence and let AI generate editable verify criteria.',
+   'features.taskVerify.title': 'Acceptance',
+   'features.nightlyReview.desc':
+-    'Each night, agents look back at the day: they save repeated work as skills, remember your lasting preferences and suggest changes to their prompts. On by default.',
++    'Each night, agents look back at the day: they save repeated work as skills, remember your lasting preferences and suggest changes to their prompts. Off by default.',
+   'features.nightlyReview.note':
+     'Paid plans only. Runs model calls each night for agents you used that day and uses a little quota. Each night covers up to 50 conversations. If you turned Self-evolving off, it only saves repeated work as skills.',
+   'features.nightlyReview.title': 'Nightly review',
+diff --git a/packages/types/src/user/preference.ts b/packages/types/src/user/preference.ts
+index accbc49ce1a..eba0fd39d69 100644
+--- a/packages/types/src/user/preference.ts
++++ b/packages/types/src/user/preference.ts
+@@ -276,9 +276,8 @@ export const UserLabSchema = z.object({
+   enableIntegrations: z.boolean().optional(),
+   /**
+    * nightly review: once a night, look back at each active agent's day, save the tool workflows
+-   * it keeps repeating as skills, remember lasting preferences and suggest prompt changes. On
+-   * unless explicitly `false` — unlike `enableSelfLearning`, which stays opt-in because it runs a
+-   * model on every message. An explicit `enableSelfLearning: false` keeps only the skill saving.
++   * it keeps repeating as skills, remember lasting preferences and suggest prompt changes. MSM:
++   * opt-in, like `enableSelfLearning`: only an explicit `true` turns it on. An explicit `enableSelfLearning: false` keeps only the skill saving.
+    */
+   enableNightlyReview: z.boolean().optional(),
+   /**
+diff --git a/src/store/user/slices/preference/selectors/labPrefer.ts b/src/store/user/slices/preference/selectors/labPrefer.ts
+index 018d1530634..0f6c0d827e4 100644
+--- a/src/store/user/slices/preference/selectors/labPrefer.ts
++++ b/src/store/user/slices/preference/selectors/labPrefer.ts
+@@ -19,8 +19,8 @@ export const labPreferSelectors = {
+     s.preference.lab?.enableDesktopSplitView ?? false,
+   enableEvalCapture: (s: UserState): boolean => s.preference.lab?.enableEvalCapture ?? false,
+   enableImessage: (s: UserState): boolean => s.preference.lab?.enableImessage ?? false,
+-  /** On by default: only an explicit `false` turns nightly review off (see the server gate). */
+-  enableNightlyReview: (s: UserState): boolean => s.preference.lab?.enableNightlyReview ?? true,
++  /** MSM: opt-in, only an explicit `true` turns nightly review on (see the server gate). */
++  enableNightlyReview: (s: UserState): boolean => s.preference.lab?.enableNightlyReview ?? false,
+   enablePageCollab: (s: UserState): boolean => s.preference.lab?.enablePageCollab ?? false,
+   enableOAuthApps: (s: UserState): boolean => s.preference.lab?.enableOAuthApps ?? false,
+   enableSelfLearning: (s: UserState): boolean => s.preference.lab?.enableSelfLearning ?? false,
+-- 
+2.39.5
+
+
+From d1973d811629d13fedd7966d2809923773a9d19b Mon Sep 17 00:00:00 2001
+From: MaySoMusician <maysomusician@gmail.com>
+Date: Sun, 27 Dec 2026 23:06:57 +0000
+Subject: [PATCH 30/30] ✨ feat(ui): read kanji-heavy pages as Japanese
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The page editor picks its fonts from the language of the text, and took any
+Han text with little kana for Simplified Chinese. Kanji-heavy Japanese pages
+got Chinese glyphs and punctuation. Such text is now Japanese unless the
+interface language is Chinese.
+
+Co-Authored-By: Claude Opus 5.6 <claude@anthropic.com.invalid>
+---
+ .../contentTypography/detectContentLang.test.ts     | 13 ++++++++++---
+ .../contentTypography/detectContentLang.ts          |  6 +++++-
+ 2 files changed, 15 insertions(+), 4 deletions(-)
+
+diff --git a/src/features/PageEditor/contentTypography/detectContentLang.test.ts b/src/features/PageEditor/contentTypography/detectContentLang.test.ts
+index f0e08c44066..7d54c024293 100644
+--- a/src/features/PageEditor/contentTypography/detectContentLang.test.ts
++++ b/src/features/PageEditor/contentTypography/detectContentLang.test.ts
+@@ -3,15 +3,22 @@ import { describe, expect, it } from 'vitest';
+ import { detectContentLang } from './detectContentLang';
+ 
+ describe('detectContentLang', () => {
+-  it('reads Chinese prose with English terms in it as Chinese', () => {
++  it('reads Chinese prose with English terms in it as Chinese for a Chinese interface', () => {
+     expect(
+       detectContentLang(
+         '在 React 19 里用 useState 管理状态，单页上限是 512 KiB，超过后不能再变大。',
+-        'en-US',
++        'zh-CN',
+       ),
+     ).toBe('zh-CN');
+   });
+ 
++  it('MSM: reads kanji-heavy text as Japanese unless the interface is Chinese', () => {
++    const text = '議事録：来週月曜日、東京本社会議室。参加者三名、資料事前配布済み。';
++    expect(detectContentLang(text, 'ja-JP')).toBe('ja');
++    expect(detectContentLang(text, 'en-US')).toBe('ja');
++    expect(detectContentLang(text, 'zh-CN')).toBe('zh-CN');
++  });
++
+   it("keeps the reader's Chinese variant when the interface is Chinese", () => {
+     expect(detectContentLang('這是一段繁體中文的內容，用來測試語言判斷。', 'zh-TW')).toBe('zh-TW');
+   });
+@@ -38,6 +45,6 @@ describe('detectContentLang', () => {
+ 
+   it('only reads the start of a long page', () => {
+     const text = '中文开头的长文档。'.repeat(500) + 'English tail. '.repeat(5000);
+-    expect(detectContentLang(text, 'en-US')).toBe('zh-CN');
++    expect(detectContentLang(text, 'zh-CN')).toBe('zh-CN');
+   });
+ });
+diff --git a/src/features/PageEditor/contentTypography/detectContentLang.ts b/src/features/PageEditor/contentTypography/detectContentLang.ts
+index 5766ab8724e..6852130fd1c 100644
+--- a/src/features/PageEditor/contentTypography/detectContentLang.ts
++++ b/src/features/PageEditor/contentTypography/detectContentLang.ts
+@@ -21,6 +21,10 @@ const isCjkLocale = (locale: string) => /^(?:zh|ja|ko)(?:-|$)/i.test(locale);
+  * its Latin letters. A Chinese page keeps the reader's Chinese variant (zh-TW
+  * fonts for a zh-TW reader); a Latin page keeps the reader's locale unless that
+  * is a CJK one.
++ *
++ * MSM: Han text without enough kana to tell is Japanese unless the interface is
++ * Chinese. Kanji-heavy Japanese (notes, tables, headings) looks the same as
++ * Chinese here, and would otherwise get Simplified Chinese glyphs.
+  */
+ export const detectContentLang = (text: string, uiLocale: string): string | undefined => {
+   const sample = text.slice(0, SAMPLE_LENGTH);
+@@ -35,7 +39,7 @@ export const detectContentLang = (text: string, uiLocale: string): string | unde
+   if (cjk > 0 && cjk * 4 >= latin) {
+     if (hangul * 2 >= cjk) return 'ko';
+     if (kana * 20 >= cjk * 3) return 'ja';
+-    return /^zh(?:-|$)/i.test(uiLocale) ? uiLocale : 'zh-CN';
++    return /^zh(?:-|$)/i.test(uiLocale) ? uiLocale : 'ja';
+   }
+ 
+   return isCjkLocale(uiLocale) ? 'en' : uiLocale;
 -- 
 2.39.5
 

@@ -27,7 +27,7 @@ vi.mock('../../_utils/workspace', () => ({
   resolveValidWorkspaceIdFromRequest: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { maxDuration, POST } from './route';
+import { POST } from './route';
 
 describe('msm chat route', () => {
   let request: Request;
@@ -52,11 +52,7 @@ describe('msm chat route', () => {
     delete (globalThis as typeof globalThis & { __LOBE_UNDICI__?: unknown }).__LOBE_UNDICI__;
   });
 
-  it('exports a 1-hour maxDuration', () => {
-    expect(maxDuration).toBe(3600);
-  });
-
-  it('sets X-Lobe-Undici to 0 when undici is not installed on globalThis', async () => {
+  it('sets X-Lobe-Undici to 0 when the one-hour dispatcher is not installed', async () => {
     const mockChatResponse = new Response(JSON.stringify({ success: true }), {
       headers: { 'Content-Type': 'application/json' },
       status: 200,
@@ -74,11 +70,8 @@ describe('msm chat route', () => {
     expect(response.headers.get('X-Lobe-Undici')).toBe('0');
   });
 
-  it('sets X-Lobe-Undici to 1 when undici is installed on globalThis', async () => {
-    (globalThis as typeof globalThis & { __LOBE_UNDICI__?: unknown }).__LOBE_UNDICI__ = {
-      Agent: vi.fn(),
-      fetch: vi.fn(),
-    };
+  it('sets X-Lobe-Undici to 1 when the one-hour dispatcher is installed', async () => {
+    (globalThis as typeof globalThis & { __LOBE_UNDICI__?: unknown }).__LOBE_UNDICI__ = true;
 
     const mockChatResponse = new Response(JSON.stringify({ success: true }), {
       headers: { 'Content-Type': 'application/json' },

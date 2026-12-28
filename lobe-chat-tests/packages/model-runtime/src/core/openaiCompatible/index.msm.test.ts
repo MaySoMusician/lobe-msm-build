@@ -70,7 +70,7 @@ describe('msm openaiCompatible', () => {
         maxRetries: 0,
         timeout: DEFAULT_OPENAI_TIMEOUT,
       });
-      // The instrumentation fetch is global: the client must not pin it, or the
+      // The one-hour dispatcher sits behind the global fetch: the client must not pin a fetch, or the
       // server's SSRF guard (which wraps globalThis.fetch) would be bypassed.
       expect(rebuilt.fetch).toBeUndefined();
       expect(rebuilt.fetchOptions).toBeUndefined();

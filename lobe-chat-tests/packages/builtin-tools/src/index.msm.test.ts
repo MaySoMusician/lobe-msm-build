@@ -10,7 +10,7 @@ describe('msm alwaysOnToolIds', () => {
 });
 
 describe('msm opt-in tool visibility', () => {
-  it.each(['lobe-verify', 'lobe-activator', 'lobe-user-interaction', SkillsManifest.identifier])(
+  it.each(['builtin-verify', 'lobe-activator', 'lobe-user-interaction', SkillsManifest.identifier])(
     'exposes %s',
     (identifier) => {
       const tool = builtinTools.find((item) => item.identifier === identifier);

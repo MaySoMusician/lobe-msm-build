@@ -15,6 +15,7 @@ describe('msm openai GPT model registrations', () => {
     'gpt-6.1-terra',
     'gpt-6.2-astra',
     'gpt-6.2-sol',
+    'gpt-6.3-astra',
   ] as const;
 
   it('disables streaming for registered GPT-5 and GPT-6 ids', () => {

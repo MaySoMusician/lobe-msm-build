@@ -1,8 +1,9 @@
 import { AgentEmailIdentifier } from '@lobechat/builtin-tool-agent-email';
 import { McpEventsIdentifier } from '@lobechat/builtin-tool-mcp-events';
+import { getUnavailableBuiltinToolIds } from '@lobechat/builtin-tools';
 import { describe, expect, it } from 'vitest';
 
-import { resolveToolRules } from './resolveToolRules';
+import { areLibraryToolsMerged, resolveToolRules } from './resolveToolRules';
 import type { ResolvedToolRules, ToolRuleRequest } from './types';
 
 const CLOUD_SANDBOX = 'lobe-cloud-sandbox';
@@ -126,5 +127,25 @@ describe('msm resolveToolRules — behind a gateway with no device, one question
     );
 
     expect(enabledByDefault(resolved)).toEqual([WEB_BROWSING]);
+  });
+});
+
+describe('msm merged library tool stays user-controlled', () => {
+  // Both hosts wall off the on-demand builtins the agent did not turn on before they ask
+  // whether documents and knowledge bases become one tool.
+  const merged = (turnedOn: string[]) =>
+    areLibraryToolsMerged({
+      chatConfig: { enableAgentMode: true },
+      disabledPluginIds: getUnavailableBuiltinToolIds(turnedOn, { enableAgentMode: true }),
+      enabled: true,
+    });
+
+  it('does not bring in Agent Documents for an agent that only links a knowledge base', () => {
+    expect(merged([])).toBe(false);
+    expect(merged(['builtin-knowledge-base'])).toBe(false);
+  });
+
+  it('merges once the agent turned Agent Documents on', () => {
+    expect(merged(['lobe-agent-documents'])).toBe(true);
   });
 });

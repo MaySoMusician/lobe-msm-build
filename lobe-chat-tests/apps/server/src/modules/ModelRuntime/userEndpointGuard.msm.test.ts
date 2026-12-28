@@ -7,12 +7,11 @@ import { ModelProvider } from 'model-bank';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
- * MSM keeps OpenAI-compatible clients on the global fetch that
- * `src/instrumentation.ts` installs (undici with a one-hour dispatcher), so the
- * upstream SSRF guard for user-supplied endpoints — which wraps
- * `globalThis.fetch` — still sees every request. Install undici exactly as the
- * instrumentation does before the runtime module loads, then drive real
- * requests against a loopback model server.
+ * MSM keeps OpenAI-compatible clients on the global fetch, whose requests go
+ * through the one-hour dispatcher the server entry installs, so the upstream
+ * SSRF guard for user-supplied endpoints — which wraps `globalThis.fetch` —
+ * still sees every request. Load the server's own install module before the
+ * runtime module, then drive real requests against a loopback model server.
  */
 type UndiciGlobal = typeof globalThis & { __LOBE_UNDICI__?: unknown };
 
@@ -31,7 +30,6 @@ vi.mock('@/server/globalConfig', () => ({ getServerAiProviderConfig: vi.fn() }))
 let hits: string[] = [];
 let server: http.Server;
 let baseURL: string;
-let nodeFetch: typeof fetch;
 let initModelRuntimeWithUserPayload: typeof import('./index').initModelRuntimeWithUserPayload;
 
 const sseCompletion = [
@@ -42,13 +40,7 @@ const sseCompletion = [
 ].join('\n\n');
 
 beforeAll(async () => {
-  const undici = await import('undici');
-  undici.setGlobalDispatcher(
-    new undici.Agent({ bodyTimeout: 3_600_000, headersTimeout: 3_600_000 }),
-  );
-  nodeFetch = globalThis.fetch;
-  globalThis.fetch = undici.fetch as unknown as typeof fetch;
-  (globalThis as UndiciGlobal).__LOBE_UNDICI__ = undici;
+  await import('../../router-hono/installUndici');
 
   ({ initModelRuntimeWithUserPayload } = await import('./index'));
 
@@ -70,7 +62,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
-  globalThis.fetch = nodeFetch;
   delete (globalThis as UndiciGlobal).__LOBE_UNDICI__;
 });
 
@@ -91,7 +82,7 @@ const chat = (endpoint: string) =>
     temperature: 0,
   });
 
-describe('msm SSRF guard with the instrumentation undici fetch', () => {
+describe('msm SSRF guard with the one-hour dispatcher', () => {
   it('cloud refuses a loopback endpoint; the server is never contacted', async () => {
     edition.cloud = true;
 
