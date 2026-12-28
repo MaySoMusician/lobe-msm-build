@@ -14,6 +14,8 @@ vi.mock('../useMarkdown', () => ({
   useMarkdown: () => ({}),
 }));
 
+// The rich renderer upstream would pick for this data.
+vi.mock('./RichTextMessage', () => ({ default: () => <div data-testid="rich-message" /> }));
 vi.mock('./FileListViewer', () => ({ default: () => null }));
 vi.mock('./ImageFileListViewer', () => ({ default: () => null }));
 vi.mock('./VideoFileListViewer', () => ({ default: () => null }));
@@ -32,7 +34,13 @@ describe('msm User MessageContent markdown', () => {
       <MessageContent
         content={'markdown-content'}
         createdAt={Date.now()}
-        editorData={{ root: { children: [], type: 'root', version: 1 } }}
+        editorData={{
+          root: {
+            children: [{ children: [{ text: 'rich', type: 'text' }], type: 'paragraph' }],
+            type: 'root',
+            version: 1,
+          },
+        }}
         id={'msg-1'}
         role={'user'}
         updatedAt={Date.now()}

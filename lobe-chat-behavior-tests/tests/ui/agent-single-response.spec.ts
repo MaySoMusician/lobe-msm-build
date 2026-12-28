@@ -11,7 +11,7 @@ import { findChatInput, gotoInbox, sendMessage, waitForAssistantText } from '../
 
 // MSM: one question gets one answer. Upstream retired Chat mode, so every agent runs in Agent
 // mode; with nothing turned on there is no tool to call, so the model is asked exactly once and
-// nothing but the user's own text reaches it: no tool prompt and no send-time tag. The agent's
+// nothing but the user's own text reaches it: no tool prompt, model card or send-time tag. The agent's
 // chat config and plugins are written directly.
 
 const REPLY = 'MSM single response reply';
@@ -97,6 +97,10 @@ test.describe('Agent mode answers one question with one model call', () => {
     expect(context).not.toContain('<tools description=');
     expect(context).not.toContain('<available_tools');
     expect(context).not.toContain('<sent_at');
+    // Upstream's model card. The media line is always part of it, the others depend on the model.
+    expect(context).not.toContain('Native media input capabilities:');
+    expect(context).not.toContain('Current model:');
+    expect(context).not.toContain('Model knowledge cutoff:');
 
     // No request continues a tool loop.
     for (const request of chat.requests) {

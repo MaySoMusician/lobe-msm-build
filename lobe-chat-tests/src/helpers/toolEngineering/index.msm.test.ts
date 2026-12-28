@@ -49,6 +49,23 @@ vi.mock('@/store/tool', () => ({
         } as unknown as ToolManifest,
         type: 'builtin' as const,
       },
+      // Upstream enables this one in every Agent mode run.
+      {
+        identifier: 'lobe-activator',
+        manifest: {
+          api: [
+            {
+              description: 'Activate tools',
+              name: 'activateTools',
+              parameters: { properties: {}, type: 'object' },
+            },
+          ],
+          identifier: 'lobe-activator',
+          meta: { avatar: 'A', title: 'Activator' },
+          type: 'builtin',
+        } as unknown as ToolManifest,
+        type: 'builtin' as const,
+      },
     ],
     connectors: [],
   }),
@@ -135,7 +152,8 @@ describe('msm createAgentToolsEngine image generation only when pinned', () => {
     const result = toolsEngine.generateToolsDetailed({
       model: 'claude-sonnet',
       provider: 'anthropic',
-      toolIds: [],
+      // Asked for, but not pinned: an empty list could never enable it.
+      toolIds: ['lobe-image-generation'],
     });
 
     expect(result.enabledToolIds).not.toContain('lobe-image-generation');
@@ -170,7 +188,7 @@ describe('msm createAgentToolsEngine Agent mode opt-in', () => {
 
   // A run hands the engine the ids `resolveAgentConfig` resolved: every entry the
   // agent turned on (see resolveAgentConfig.msm.test.ts).
-  const generate = (resolvedPluginIds: string[]) =>
+  const generate = (resolvedPluginIds: string[], toolIds = resolvedPluginIds) =>
     createAgentToolsEngine(
       { model: 'claude-sonnet', provider: 'anthropic' },
       resolvedPluginIds,
@@ -179,7 +197,7 @@ describe('msm createAgentToolsEngine Agent mode opt-in', () => {
     ).generateToolsDetailed({
       model: 'claude-sonnet',
       provider: 'anthropic',
-      toolIds: resolvedPluginIds,
+      toolIds,
     });
 
   it('loads a builtin the agent turned on directly, without an activator', () => {
@@ -199,7 +217,7 @@ describe('msm createAgentToolsEngine Agent mode opt-in', () => {
   it('loads no builtin the agent did not turn on', () => {
     chatConfig.current = { enableAgentMode: true };
 
-    const result = generate([]);
+    const result = generate([], ['lobe-image-generation']);
 
     expect(result.enabledToolIds).not.toContain('lobe-image-generation');
     expect(result.enabledToolIds).not.toContain('lobe-activator');

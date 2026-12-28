@@ -60,6 +60,12 @@ test('hides the usage row once the user turns it off', async ({ page }) => {
 
   await sendMessage(page, 'MSM usage hidden');
   await waitForAssistantText(page, 'MSM deterministic assistant response');
+  // The usage arrives after the text. Once the reply is done and saved, a reload shows the
+  // message with everything it has.
+  await expect(page.getByTestId('chat-input-stop')).toBeHidden();
+  await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAssistantText(page, 'MSM deterministic assistant response');
 
   const message = messageWrapperWithText(page, 'MSM deterministic assistant response');
   await expect(message).toBeVisible();

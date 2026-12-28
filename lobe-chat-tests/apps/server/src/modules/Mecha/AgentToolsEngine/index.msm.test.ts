@@ -31,7 +31,8 @@ describe('msm createServerAgentToolsEngine image generation only when pinned', (
     const result = engine.generateToolsDetailed({
       model: 'claude-sonnet',
       provider: 'anthropic',
-      toolIds: [],
+      // Asked for, but not pinned: an empty list could never enable it.
+      toolIds: [ImageGenerationManifest.identifier],
     });
 
     expect(result.enabledToolIds).not.toContain(ImageGenerationManifest.identifier);

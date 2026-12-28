@@ -8,7 +8,6 @@ import {
   messageWrapperWithText,
   openMessageActions,
   pasteText,
-  visibleButtonByIcon,
   waitForAssistantText,
 } from '../../support/ui.js';
 
@@ -35,13 +34,13 @@ test('the chat input offers no formatting toolbar', async ({ page }) => {
 
   await expect(chatInput.locator('svg.lucide-type')).toHaveCount(0);
 
-  const plus = await visibleButtonByIcon(chatInput, ['lucide-plus']);
-  if (plus) {
-    await plus.click();
-    await expect(page.getByRole('menu').first()).toBeVisible();
-    await expect(page.getByText(/^Formatting tool$/i)).toHaveCount(0);
-    await page.keyboard.press('Escape');
-  }
+  const plus = chatInput.locator('svg.lucide-plus').filter({ visible: true }).first();
+  await expect(plus).toBeVisible({ timeout: 30_000 });
+  await plus.click();
+  // The menu has rendered its rows before the missing one is looked for.
+  await expect(page.getByRole('menuitem').first()).toBeVisible();
+  await expect(page.getByText(/^Formatting tool$/i)).toHaveCount(0);
+  await page.keyboard.press('Escape');
 });
 
 test('typed Markdown and formatting hotkeys stay plain text and send verbatim', async ({
