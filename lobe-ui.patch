@@ -1,4 +1,4 @@
-From 47df5a5ac8bb7d6fd8bf75670d7605078a8015e1 Mon Sep 17 00:00:00 2001
+From e65d2c4a8e5ec44309bb1a5ea51a3c42df0cb66c Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 2 Nov 2026 03:54:27 +0000
 Subject: [PATCH 1/7] Change font list for Japanese
@@ -226,7 +226,7 @@ index 49ea42e3..526336cc 100644
 2.39.5
 
 
-From 26effcce56cc9fcb9d82e2f4fa21eaa7f1d10462 Mon Sep 17 00:00:00 2001
+From 6ffd9ce7c85b67350e8ce9158e80845525d95dd8 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Fri, 30 Oct 2026 04:07:12 +0000
 Subject: [PATCH 2/7] Do not load default EN & CN fonts
@@ -254,7 +254,7 @@ index 39130fef..be7989ef 100644
 2.39.5
 
 
-From d184fdf7606d364e7c0e086d6bbee10016e46245 Mon Sep 17 00:00:00 2001
+From ae970cf2710098320e0ec296f0ca247bd58d8b58 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Sat, 13 Dec 2025 07:36:47 +0000
 Subject: [PATCH 3/7] Change colorTextSecondary color
@@ -280,7 +280,7 @@ index 98af6a26..f5b0887b 100644
 2.39.5
 
 
-From b0f484c1e1f20e17d8680a2f0e6dfb31f3a227d4 Mon Sep 17 00:00:00 2001
+From cf734c62fcdb8990dc5f6466ed844a5968e7d914 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Sat, 10 Jan 2026 01:03:48 +0000
 Subject: [PATCH 4/7] Darken slate[12] dark color for text
@@ -306,7 +306,7 @@ index 7341851a..cb38fec6 100644
 2.39.5
 
 
-From 3128bf1c69eae9db3f64c948d6d3ed2a24923867 Mon Sep 17 00:00:00 2001
+From a4f57cd9220d843293c8d617850ef4dc15858619 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 27 Jul 2026 19:10:04 +0000
 Subject: [PATCH 5/7] Add workspaces config to package.json
@@ -316,7 +316,7 @@ Subject: [PATCH 5/7] Add workspaces config to package.json
  1 file changed, 3 insertions(+)
 
 diff --git a/package.json b/package.json
-index 5fb7de28..2b5d5c03 100644
+index d7fea532..776e46cd 100644
 --- a/package.json
 +++ b/package.json
 @@ -123,6 +123,9 @@
@@ -333,7 +333,7 @@ index 5fb7de28..2b5d5c03 100644
 2.39.5
 
 
-From 2de5b399a794d2acdd7e83f3ca9c82ac6add1733 Mon Sep 17 00:00:00 2001
+From c51eb2a2df71f8eabce143df45ffba9ed38ad2d5 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Wed, 23 Sep 2026 22:33:49 +0000
 Subject: [PATCH 6/7] Use the exact same package of this for dependencies
@@ -343,7 +343,7 @@ Subject: [PATCH 6/7] Use the exact same package of this for dependencies
  1 file changed, 3 insertions(+)
 
 diff --git a/package.json b/package.json
-index 2b5d5c03..9652de63 100644
+index 776e46cd..cb46556d 100644
 --- a/package.json
 +++ b/package.json
 @@ -175,6 +175,9 @@
@@ -360,7 +360,7 @@ index 2b5d5c03..9652de63 100644
 2.39.5
 
 
-From bba192c09b572968b2afc2a2d17dbb73beb4c2f1 Mon Sep 17 00:00:00 2001
+From c8b2a9adf724011c5089e7be73c9f83ec6ca9171 Mon Sep 17 00:00:00 2001
 From: MaySoMusician <maysomusician@gmail.com>
 Date: Mon, 21 Dec 2026 04:53:54 +0000
 Subject: [PATCH 7/7] 🔒️ build(deps): enforce a 7-day pnpm release age
